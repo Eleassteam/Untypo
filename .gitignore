@@ -15,5 +15,6 @@ settings.json
 history.json
 pockets.json
 node_modules/
+.lexicon-cache/
 docs/superpowers/
 /HANDOFF.md

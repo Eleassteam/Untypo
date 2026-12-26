@@ -6,10 +6,24 @@ const rules = {
   typos: { "превет": "привет", "незнаю": "не знаю", "ва скока": "во сколько", teh: "the" },
   layout: ["привет", "hello", "спасибо", "ещё", "пожалуйста", "сегодня"]
 };
+const { readFileSync } = require("node:fs");
+const { gunzipSync } = require("node:zlib");
+const { resolve } = require("node:path");
+
+let cachedShippedRules = null;
+function shippedRules() {
+  if (cachedShippedRules) return cachedShippedRules;
+  const base = resolve(__dirname, "../../browser");
+  const rules = JSON.parse(readFileSync(resolve(base, "rules.json"), "utf8"));
+  const lexicon = JSON.parse(gunzipSync(readFileSync(resolve(base, "lexicon.json.gz"))).toString("utf8"));
+  cachedShippedRules = { ...rules, lexicon };
+  return cachedShippedRules;
+}
+
 const edit = createEditor(rules);
 
 test("shipped dictionary works with layouts and mistaken Caps Lock", () => {
-  const correct = createEditor(require("../../browser/rules.json"));
+  const correct = createEditor(shippedRules());
   for (const [value, expected] of [["пРИВЕТ", "Привет"], ["пРЕВЕТ", "Привет"], ["hELLO", "Hello"],
     ["cgfcb,j", "спасибо"], ["превет", "привет"], ["ghbdtn", "привет"]])
     assert.equal(correct(value + " ")?.after, expected, value);
@@ -114,15 +128,21 @@ test("site activation is scoped to the exact origin", () => {
 
 
 test("shared C#/JS parity fixture produces identical narrow edits", () => {
-  const { readFileSync } = require("node:fs");
-  const { resolve } = require("node:path");
-  const cases = JSON.parse(readFileSync(resolve(__dirname, "../fixtures/caret_cases.json"), "utf8"));
-  for (const c of cases) {
-    const edit = createEditor(require("../../browser/rules.json"), {
-      layout: c.layout !== false, snippets: c.snippets || "", ignored: c.ignored || ""
-    });
-    assert.deepEqual(edit(c.text, c.caret), c.expected, JSON.stringify(c));
+  for (const file of ["caret_cases.json", "recognition_cases.json"]) {
+    const cases = JSON.parse(readFileSync(resolve(__dirname, "../fixtures", file), "utf8"));
+    for (const c of cases) {
+      const edit = createEditor(shippedRules(), {
+        layout: c.layout !== false, snippets: c.snippets || "", ignored: c.ignored || ""
+      });
+      const got = edit(c.text, c.caret) ?? null;
+      assert.deepEqual(got, c.expected, file + " " + JSON.stringify(c));
+    }
   }
+});
+
+test("full-text dictionary without lexicon object still works for curated rules", () => {
+  const plain = createEditor(require("../../browser/rules.json"));
+  assert.equal(plain("превет ")?.after, "привет");
 });
 
 test("snippet key/value limits and Unicode letters match desktop validation", () => {
@@ -135,7 +155,7 @@ test("snippet key/value limits and Unicode letters match desktop validation", ()
 });
 
 test("ignored list supports semicolon separators like desktop Preferences", () => {
-  const check = createEditor(require("../../browser/rules.json"), { ignored: "превет; teh" });
+  const check = createEditor(shippedRules(), { ignored: "превет; teh" });
   assert.equal(check("превет "), null);
   assert.equal(check("teh "), null);
 });

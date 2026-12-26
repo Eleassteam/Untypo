@@ -106,3 +106,31 @@ test("disabling site still finishes cleanly when browser refuses to drop host pe
   assert.deepEqual(Object.keys(settings), []);
   assert.match(fields.toggle.textContent, /Включить/);
 });
+test("worker serves full dictionary with lexicon once and caches it across tabs", async () => {
+  const zlib = require("node:zlib");
+  const listeners = {};
+  const fetchCalls = [];
+  const lexPayload = { params: { margin: 14 }, candRu: "привет", candEn: "hello" };
+  const gz = zlib.gzipSync(JSON.stringify(lexPayload));
+  const chrome = {
+    runtime: { id: "ext", getURL: f => "chrome-extension://ext/" + f, onMessage: { addListener(f) { listeners.message = f; } } },
+    commands: { onCommand: { addListener() {} } },
+    permissions: { onRemoved: { addListener() {} } },
+    storage: { local: {} }
+  };
+  const context = {
+    chrome, importScripts() {}, untypoEngine: { siteInfo }, DecompressionStream, Response,
+    fetch: async url => {
+      fetchCalls.push(String(url));
+      if (String(url).endsWith("rules.json")) return { json: async () => ({ typos: { teh: "the" }, layout: [] }) };
+      return { body: new Response(gz).body };
+    }
+  };
+  new Script(read("worker.js")).runInNewContext(context);
+  const ask = () => new Promise(resolve => listeners.message("dictionary", { id: "ext", frameId: 0 }, resolve));
+  const first = await ask(), second = await ask();
+  assert.equal(first.typos.teh, "the");
+  assert.equal(first.lexicon.candEn, "hello");
+  assert.deepEqual(JSON.parse(JSON.stringify(second)), JSON.parse(JSON.stringify(first)));
+  assert.equal(fetchCalls.length, 2);
+});

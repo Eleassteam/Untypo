@@ -10,10 +10,12 @@
     <MSBuild Projects="src/Desktop/Desktop.csproj" Targets="Publish"
              Properties="Configuration=Release;PublishDir=$(App)\;DebugType=None;DebugSymbols=false" />
     <ItemGroup>
-      <Files Include="browser\*.js;browser\popup.html;browser\manifest.json;browser\rules.json;browser\README.md" />
+      <Files Include="browser\*.js;browser\popup.html;browser\manifest.json;browser\rules.json;browser\lexicon.json.gz;browser\README.md" />
     </ItemGroup>
     <Copy SourceFiles="@(Files)" DestinationFolder="$(Extension)" />
     <Copy SourceFiles="README.md" DestinationFolder="$(App)" />
+    <Copy SourceFiles="THIRD_PARTY_NOTICES.md" DestinationFolder="$(App)" />
+    <Copy SourceFiles="THIRD_PARTY_NOTICES.md" DestinationFolder="$(Extension)" />
     <ZipDirectory SourceDirectory="$(App)" DestinationFile="$(PackageRoot)\untypo-windows-x64.zip" Overwrite="true" />
     <ZipDirectory SourceDirectory="$(Extension)" DestinationFile="$(PackageRoot)\untypo-browser.zip" Overwrite="true" />
   </Target>

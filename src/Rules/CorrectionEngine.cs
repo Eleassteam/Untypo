@@ -79,9 +79,17 @@ public sealed partial class CorrectionEngine
             int full = start;
             while (full > copied && end - full < 96 &&
                    (char.IsLetter(text[full - 1]) || "`,.;[]'".Contains(text[full - 1]))) full--;
-            if (CanStart(text, full) && !ignored.Contains(text[full..end]) &&
-                WrongLayout.TryGetValue(text[full..end].ToLowerInvariant(), out var word))
-                return WithCase(full, text[full..end], word);
+            if (CanStart(text, full) && !ignored.Contains(text[full..end]))
+            {
+                string fullLower = text[full..end].ToLowerInvariant();
+                if (WrongLayout.TryGetValue(fullLower, out var word))
+                    return WithCase(full, text[full..end], word);
+                if (AutoLayout && Generic is { } gLayout && gLayout.TryLayoutFull(fullLower, out var layoutCandidate))
+                {
+                    var layoutEdit = WithCase(full, text[full..end], layoutCandidate);
+                    if (layoutEdit != null) return layoutEdit;
+                }
+            }
         }
         if (start > copied && text[start - 1] == '/') start--;
         if (start == end || !CanStart(text, start)) return null;
@@ -120,6 +128,11 @@ public sealed partial class CorrectionEngine
         if (Words.Typos.TryGetValue(lower, out var replacement) ||
             AutoLayout && WrongLayout.TryGetValue(lower, out replacement))
             return WithCase(start, before, replacement);
+        if (Generic is { } generic)
+        {
+            var genericEdit = generic.TryEnding(this, text, start, end, ignored, WithCase);
+            if (genericEdit != null) return genericEdit;
+        }
         return null;
     }
 

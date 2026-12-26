@@ -87,8 +87,178 @@
     return { start, before, after };
   }
 
+
+  function hash32(str, seed) {
+    let h = (2166136261 ^ seed) >>> 0;
+    for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619) >>> 0;
+    h ^= (h >>> 16); h = Math.imul(h, 0x85EBCA6B) >>> 0;
+    h ^= (h >>> 13); h = Math.imul(h, 0xC2B2AE35) >>> 0;
+    h ^= (h >>> 16);
+    return h >>> 0;
+  }
+
+  function makeAdjacency(isRu) {
+    const rows = isRu ? ["йцукенгшщзхъ", "фывапролджэ", "ячсмитьбю"] : ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+    const offsets = [0, 1, 4];
+    const pos = new Map();
+    for (let r = 0; r < rows.length; r++)
+      for (let c = 0; c < rows[r].length; c++) pos.set(rows[r][c], [r, c * 4 + offsets[r]]);
+    const adj = new Map();
+    for (const [ch, [r1, x1]] of pos) {
+      const set = new Set();
+      for (const [ch2, [r2, x2]] of pos)
+        if (ch2 !== ch && Math.abs(r1 - r2) <= 1 && Math.abs(x1 - x2) <= 4) set.add(ch2);
+      adj.set(ch, set);
+    }
+    return adj;
+  }
+
+  const EN_SUFFIXES = ["es", "s", "ed", "ing"];
+  const genericCache = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+
+  function makeGenericSide(isRu, lexData) {
+    const p = lexData.params;
+    const cand = (isRu ? lexData.candRu : lexData.candEn).split("\n");
+    const rank = new Map();
+    for (let i = 0; i < cand.length; i++) rank.set(cand[i], i);
+    const b64 = isRu ? lexData.knownRuBloom : lexData.knownEnBloom;
+    const rawBytes = typeof Buffer !== "undefined" ? new Uint8Array(Buffer.from(b64, "base64")) :
+      Uint8Array.from(atob(b64), ch => ch.charCodeAt(0));
+    const alpha = isRu ? "абвгдежзийклмнопрстуфхцчшщъыьэюя" : "abcdefghijklmnopqrstuvwxyz";
+    return {
+      isRu,
+      cand,
+      rank,
+      layoutSet: new Set(cand.slice(0, Math.min(p.layoutCap, cand.length))),
+      bloomBytes: rawBytes,
+      bloomBits: isRu ? lexData.bloomBitsRu : lexData.bloomBitsEn,
+      never: new Set((isRu ? lexData.neverRu : lexData.neverEn).split("\n").filter(Boolean)),
+      adj: makeAdjacency(isRu),
+      alpha
+    };
+  }
+
+  function sideInBloom(side, k, w) {
+    const h1 = hash32(w, 0), h2 = hash32(w, 0x9E3779B9) || 1;
+    for (let i = 0; i < k; i++) {
+      const pos = ((h1 + Math.imul(i, h2)) >>> 0) % side.bloomBits;
+      if ((side.bloomBytes[pos >> 3] & (1 << (pos & 7))) === 0) return false;
+    }
+    return true;
+  }
+
+  function buildGeneric(lexData) {
+    if (!lexData || lexData.format !== 1 || !lexData.params) return null;
+    if (genericCache && genericCache.has(lexData)) return genericCache.get(lexData);
+    const p = lexData.params;
+    const k = lexData.bloomK;
+    const ru = makeGenericSide(true, lexData), en = makeGenericSide(false, lexData);
+    const isKnown = (side, w) => side.rank.has(w) || sideInBloom(side, k, w);
+    const isAllLatin = s => { if (!s.length) return false; for (let i = 0; i < s.length; i++) if (s.charCodeAt(i) < 97 || s.charCodeAt(i) > 122) return false; return true; };
+    const isAllRuCanon = s => { if (!s.length) return false; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if (c < 0x430 || c > 0x44F) return false; } return true; };
+
+    function suggest(side, wIn) {
+      const w = wIn.replaceAll("ё", "е");
+      const n = w.length;
+      if (n < p.minLen || n > p.maxLen || side.never.has(w) || isKnown(side, w)) return null;
+      if (!side.isRu) {
+        for (const suf of EN_SUFFIXES) {
+          if (w.endsWith(suf) && n - suf.length >= 4 && isKnown(side, w.slice(0, n - suf.length))) return null;
+        }
+      }
+      const found = new Map();
+      const add = (c, ec) => {
+        const r = side.rank.get(c);
+        if (r === undefined || r >= p.candCap) return;
+        const prev = found.get(c);
+        if (prev === undefined || ec < prev) found.set(c, ec);
+      };
+      for (let i = 0; i < n; i++) add(w.slice(0, i) + w.slice(i + 1), p.cDel);
+      for (let i = 0; i < n - 1; i++) {
+        if (w[i] !== w[i + 1]) {
+          const chars = w.split("");
+          [chars[i], chars[i + 1]] = [chars[i + 1], chars[i]];
+          add(chars.join(""), p.cTrans);
+        }
+      }
+      for (let i = 0; i < n; i++) {
+        const orig = w[i], prefix = w.slice(0, i), suffix = w.slice(i + 1);
+        const neighbors = side.adj.get(orig);
+        if (neighbors) for (const ch of neighbors) add(prefix + ch + suffix, p.cSubk);
+        if (side.isRu) {
+          const group = orig === "а" || orig === "о" ? ["а", "о"] : (orig === "е" || orig === "и" || orig === "ы" ? ["е", "и", "ы"] : []);
+          for (const ch of group) if (ch !== orig) add(prefix + ch + suffix, p.cSubv);
+        }
+      }
+      for (let i = 0; i <= n; i++) {
+        const prevChar = i > 0 ? w[i - 1] : "", nextChar = i < n ? w[i] : "";
+        const prevAdj = i > 0 ? side.adj.get(prevChar) : undefined;
+        const nextAdj = i < n ? side.adj.get(nextChar) : undefined;
+        for (let a = 0; a < side.alpha.length; a++) {
+          const ch = side.alpha[a];
+          const keyAdj = (prevAdj && prevAdj.has(ch)) || (nextAdj && nextAdj.has(ch));
+          let ec = keyAdj ? p.cInsk : p.cInsn;
+          if (ch === prevChar || ch === nextChar) ec += p.dupInsPenalty;
+          add(w.slice(0, i) + ch + w.slice(i), ec);
+        }
+      }
+      if (!found.size) return null;
+      const arr = [];
+      for (const [c, ec] of found) arr.push([ec, side.rank.get(c), c]);
+      arr.sort((a, b) => a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0));
+      const bestScore = arr[0][0], secondScore = arr.length > 1 ? arr[1][0] : 1073741823;
+      if (bestScore > p.maxScore || secondScore - bestScore < p.margin) return null;
+      return arr[0][2];
+    }
+
+    function tryLayoutFull(fullLower) {
+      for (const seg of fullLower.split("."))
+        if (seg.length >= 3 && isAllLatin(seg) && isKnown(en, seg)) return null;
+      const sw = switchLayout(fullLower).replaceAll("ё", "е");
+      if (sw.length < 3 || sw.length > 24 || !isAllRuCanon(sw) || !ru.layoutSet.has(sw)) return null;
+      return sw;
+    }
+
+    function tryEnding(text, start, end, layoutEnabled, ignored) {
+      const before = text.slice(start, end);
+      const lower = before.toLowerCase();
+      const lowerCanon = lower.replaceAll("ё", "е");
+      const isRu = isAllRuCanon(lowerCanon), isEn = isAllLatin(lower);
+      if (!isRu && !isEn) return null;
+
+      if (layoutEnabled) {
+        if (isEn && lower.length >= 3 && !isKnown(en, lower) && !en.never.has(lower)) {
+          const sw = switchLayout(lower);
+          if (isAllRuCanon(sw) && ru.layoutSet.has(sw) && !ignored.has(sw)) {
+            const e = withCase(start, before, sw);
+            if (e) return e;
+          }
+        } else if (isRu && lower.length >= 3 && !isKnown(ru, lowerCanon) && !ru.never.has(lowerCanon)) {
+          const sw = switchLayout(lowerCanon).toLowerCase();
+          if (isAllLatin(sw) && en.layoutSet.has(sw) && !ignored.has(sw)) {
+            const e = withCase(start, before, sw);
+            if (e) return e;
+          }
+        }
+      }
+
+      let j = start;
+      while (j > 0 && (text[j - 1] === " " || text[j - 1] === "\t")) j--;
+      const atSentenceStart = j === 0 || text[j - 1] === "\n" || text[j - 1] === "\r" || text[j - 1] === "." || text[j - 1] === "!" || text[j - 1] === "?";
+      if (lu.test(before[0]) && !atSentenceStart) return null;
+      const best = suggest(isRu ? ru : en, isRu ? lowerCanon : lower);
+      if (!best || ignored.has(best)) return null;
+      return withCase(start, before, best);
+    }
+
+    const built = { ru, en, suggest, tryLayoutFull, tryEnding };
+    if (genericCache) genericCache.set(lexData, built);
+    return built;
+  }
+
   function createEditor(rules, settings = {}) {
     const layoutEnabled = settings.layout !== false;
+    const generic = buildGeneric(rules.lexicon);
     const typos = new Map(Object.entries(rules.typos));
     const known = new Set([...(rules.layout || []), ...typos.values()]);
     const phraseEnds = new Set([...typos.keys()].filter(k => k.includes(" ")).map(k => k.slice(k.lastIndexOf(" ") + 1)));
@@ -117,6 +287,13 @@
         if (canStart(text, full) && !ignored.has(candidate) && wrongLayout.has(candidate)) {
           const after = withCase(full, text.slice(full, end), wrongLayout.get(candidate));
           if (after) return after;
+        }
+        if (generic && canStart(text, full) && !ignored.has(candidate)) {
+          const candidateWord = generic.tryLayoutFull(candidate);
+          if (candidateWord) {
+            const layoutEdit = withCase(full, text.slice(full, end), candidateWord);
+            if (layoutEdit) return layoutEdit;
+          }
         }
       }
 
@@ -154,7 +331,8 @@
       }
 
       const replacement = typos.get(lower) ?? (layoutEnabled ? wrongLayout.get(lower) : undefined);
-      return replacement ? withCase(start, before, replacement) : null;
+      if (replacement) return withCase(start, before, replacement);
+      return generic ? generic.tryEnding(text, start, end, layoutEnabled, ignored) : null;
     }
 
     return function edit(text, caret = text.length, previousWidth = 0) {

@@ -1,0 +1,693 @@
+[
+  {
+    "text": "инфармация ",
+    "expected": {
+      "start": 0,
+      "before": "инфармация",
+      "after": "информация"
+    }
+  },
+  {
+    "text": "Инфармация ",
+    "expected": {
+      "start": 0,
+      "before": "Инфармация",
+      "after": "Информация"
+    }
+  },
+  {
+    "text": "ИНФАРМАЦИЯ ",
+    "expected": {
+      "start": 0,
+      "before": "ИНФАРМАЦИЯ",
+      "after": "ИНФОРМАЦИЯ"
+    }
+  },
+  {
+    "text": "сагласен ",
+    "expected": {
+      "start": 0,
+      "before": "сагласен",
+      "after": "согласен"
+    }
+  },
+  {
+    "text": "возможнсть ",
+    "expected": {
+      "start": 0,
+      "before": "возможнсть",
+      "after": "возможность"
+    }
+  },
+  {
+    "text": "встретемся ",
+    "expected": {
+      "start": 0,
+      "before": "встретемся",
+      "after": "встретимся"
+    }
+  },
+  {
+    "text": "машына ",
+    "expected": {
+      "start": 0,
+      "before": "машына",
+      "after": "машина"
+    }
+  },
+  {
+    "text": "чиловек ",
+    "expected": {
+      "start": 0,
+      "before": "чиловек",
+      "after": "человек"
+    }
+  },
+  {
+    "text": "предложние ",
+    "expected": {
+      "start": 0,
+      "before": "предложние",
+      "after": "предложение"
+    }
+  },
+  {
+    "text": "предложнеие ",
+    "expected": {
+      "start": 0,
+      "before": "предложнеие",
+      "after": "предложение"
+    }
+  },
+  {
+    "text": "работатеь ",
+    "expected": {
+      "start": 0,
+      "before": "работатеь",
+      "after": "работать"
+    }
+  },
+  {
+    "text": "пониммаете ",
+    "expected": {
+      "start": 0,
+      "before": "пониммаете",
+      "after": "понимаете"
+    }
+  },
+  {
+    "text": "показть ",
+    "expected": {
+      "start": 0,
+      "before": "показть",
+      "after": "показать"
+    }
+  },
+  {
+    "text": "помагите ",
+    "expected": {
+      "start": 0,
+      "before": "помагите",
+      "after": "помогите"
+    }
+  },
+  {
+    "text": "общея ",
+    "expected": {
+      "start": 0,
+      "before": "общея",
+      "after": "общая"
+    }
+  },
+  {
+    "text": "доброе утро сагласен ",
+    "expected": {
+      "start": 12,
+      "before": "сагласен",
+      "after": "согласен"
+    }
+  },
+  {
+    "text": "informtion ",
+    "expected": {
+      "start": 0,
+      "before": "informtion",
+      "after": "information"
+    }
+  },
+  {
+    "text": "Informtion ",
+    "expected": {
+      "start": 0,
+      "before": "Informtion",
+      "after": "Information"
+    }
+  },
+  {
+    "text": "INFORMTION ",
+    "expected": {
+      "start": 0,
+      "before": "INFORMTION",
+      "after": "INFORMATION"
+    }
+  },
+  {
+    "text": "improtant ",
+    "expected": {
+      "start": 0,
+      "before": "improtant",
+      "after": "important"
+    }
+  },
+  {
+    "text": "imporant ",
+    "expected": {
+      "start": 0,
+      "before": "imporant",
+      "after": "important"
+    }
+  },
+  {
+    "text": "keybord ",
+    "expected": {
+      "start": 0,
+      "before": "keybord",
+      "after": "keyboard"
+    }
+  },
+  {
+    "text": "broswer ",
+    "expected": {
+      "start": 0,
+      "before": "broswer",
+      "after": "browser"
+    }
+  },
+  {
+    "text": "wroking ",
+    "expected": {
+      "start": 0,
+      "before": "wroking",
+      "after": "working"
+    }
+  },
+  {
+    "text": "recognitoin ",
+    "expected": {
+      "start": 0,
+      "before": "recognitoin",
+      "after": "recognition"
+    }
+  },
+  {
+    "text": "documnet ",
+    "expected": {
+      "start": 0,
+      "before": "documnet",
+      "after": "document"
+    }
+  },
+  {
+    "text": "documnt ",
+    "expected": {
+      "start": 0,
+      "before": "documnt",
+      "after": "document"
+    }
+  },
+  {
+    "text": "prgram ",
+    "expected": {
+      "start": 0,
+      "before": "prgram",
+      "after": "program"
+    }
+  },
+  {
+    "text": "progrma ",
+    "expected": {
+      "start": 0,
+      "before": "progrma",
+      "after": "program"
+    }
+  },
+  {
+    "text": "messaage ",
+    "expected": {
+      "start": 0,
+      "before": "messaage",
+      "after": "message"
+    }
+  },
+  {
+    "text": "messge ",
+    "expected": {
+      "start": 0,
+      "before": "messge",
+      "after": "message"
+    }
+  },
+  {
+    "text": "untill ",
+    "expected": {
+      "start": 0,
+      "before": "untill",
+      "after": "until"
+    }
+  },
+  {
+    "text": "wierd ",
+    "expected": {
+      "start": 0,
+      "before": "wierd",
+      "after": "weird"
+    }
+  },
+  {
+    "text": "occured ",
+    "expected": {
+      "start": 0,
+      "before": "occured",
+      "after": "occurred"
+    }
+  },
+  {
+    "text": "happend ",
+    "expected": {
+      "start": 0,
+      "before": "happend",
+      "after": "happened"
+    }
+  },
+  {
+    "text": "exmaple ",
+    "expected": {
+      "start": 0,
+      "before": "exmaple",
+      "after": "example"
+    }
+  },
+  {
+    "text": "examlpe ",
+    "expected": {
+      "start": 0,
+      "before": "examlpe",
+      "after": "example"
+    }
+  },
+  {
+    "text": "please check this documnet ",
+    "expected": {
+      "start": 18,
+      "before": "documnet",
+      "after": "document"
+    }
+  },
+  {
+    "text": "rjvgm.nth ",
+    "expected": {
+      "start": 0,
+      "before": "rjvgm.nth",
+      "after": "компьютер"
+    }
+  },
+  {
+    "text": "djpvj;yj ",
+    "expected": {
+      "start": 0,
+      "before": "djpvj;yj",
+      "after": "возможно"
+    }
+  },
+  {
+    "text": "byajhvfwbz ",
+    "expected": {
+      "start": 0,
+      "before": "byajhvfwbz",
+      "after": "информация"
+    }
+  },
+  {
+    "text": "njkmrj ",
+    "expected": {
+      "start": 0,
+      "before": "njkmrj",
+      "after": "только"
+    }
+  },
+  {
+    "text": "tckb ",
+    "expected": {
+      "start": 0,
+      "before": "tckb",
+      "after": "если"
+    }
+  },
+  {
+    "text": "rjnjhst ",
+    "expected": {
+      "start": 0,
+      "before": "rjnjhst",
+      "after": "которые"
+    }
+  },
+  {
+    "text": "ntgthm ",
+    "expected": {
+      "start": 0,
+      "before": "ntgthm",
+      "after": "теперь"
+    }
+  },
+  {
+    "text": "gjnjve ",
+    "expected": {
+      "start": 0,
+      "before": "gjnjve",
+      "after": "потому"
+    }
+  },
+  {
+    "text": "учеутышщт ",
+    "expected": {
+      "start": 0,
+      "before": "учеутышщт",
+      "after": "extension"
+    }
+  },
+  {
+    "text": "ерфе ",
+    "expected": {
+      "start": 0,
+      "before": "ерфе",
+      "after": "that"
+    }
+  },
+  {
+    "text": "цшер ",
+    "expected": {
+      "start": 0,
+      "before": "цшер",
+      "after": "with"
+    }
+  },
+  {
+    "text": "ершы ",
+    "expected": {
+      "start": 0,
+      "before": "ершы",
+      "after": "this"
+    }
+  },
+  {
+    "text": "нщгк ",
+    "expected": {
+      "start": 0,
+      "before": "нщгк",
+      "after": "your"
+    }
+  },
+  {
+    "text": "цщкл ",
+    "expected": {
+      "start": 0,
+      "before": "цщкл",
+      "after": "work"
+    }
+  },
+  {
+    "text": "галстука ",
+    "expected": null
+  },
+  {
+    "text": "водителями ",
+    "expected": null
+  },
+  {
+    "text": "догнала ",
+    "expected": null
+  },
+  {
+    "text": "беседка ",
+    "expected": null
+  },
+  {
+    "text": "генетическим ",
+    "expected": null
+  },
+  {
+    "text": "фольга ",
+    "expected": null
+  },
+  {
+    "text": "скриншот ",
+    "expected": null
+  },
+  {
+    "text": "клавиатура ",
+    "expected": null
+  },
+  {
+    "text": "браузер ",
+    "expected": null
+  },
+  {
+    "text": "пришёл ",
+    "expected": null
+  },
+  {
+    "text": "словареь ",
+    "expected": null
+  },
+  {
+    "text": "привееет ",
+    "expected": null
+  },
+  {
+    "text": "дааа ",
+    "expected": null
+  },
+  {
+    "text": "норм ",
+    "expected": null
+  },
+  {
+    "text": "сорян ",
+    "expected": null
+  },
+  {
+    "text": "жиза ",
+    "expected": null
+  },
+  {
+    "text": "приветик ",
+    "expected": null
+  },
+  {
+    "text": "имба ",
+    "expected": null
+  },
+  {
+    "text": "я встретил Салахова ",
+    "expected": null
+  },
+  {
+    "text": "я видел Девид ",
+    "expected": null
+  },
+  {
+    "text": "Салахов пришёл ",
+    "expected": null
+  },
+  {
+    "text": "iPHONE informtionx ",
+    "expected": null
+  },
+  {
+    "text": "инФармация ",
+    "expected": null
+  },
+  {
+    "text": "инфАрмация ",
+    "expected": null
+  },
+  {
+    "text": "сут ",
+    "expected": null
+  },
+  {
+    "text": "уеу ",
+    "expected": null
+  },
+  {
+    "text": "инфармация",
+    "expected": null
+  },
+  {
+    "text": "informtion",
+    "expected": null
+  },
+  {
+    "text": "https://инфармация.ru/тест ",
+    "expected": null
+  },
+  {
+    "text": "https://teh.test/informtion ",
+    "expected": null
+  },
+  {
+    "text": "user@informtion.ru ",
+    "expected": null
+  },
+  {
+    "text": "инфармация@example.org ",
+    "expected": null
+  },
+  {
+    "text": "@сагласен ",
+    "expected": null
+  },
+  {
+    "text": "#informtion ",
+    "expected": null
+  },
+  {
+    "text": "foo-инфармация ",
+    "expected": null
+  },
+  {
+    "text": "инфармация_тест ",
+    "expected": null
+  },
+  {
+    "text": "my_informtion ",
+    "expected": null
+  },
+  {
+    "text": "инфармация.рф ",
+    "expected": null
+  },
+  {
+    "text": "file.informtion ",
+    "expected": null
+  },
+  {
+    "text": "informtion.json ",
+    "expected": null
+  },
+  {
+    "text": "informtion() ",
+    "expected": null
+  },
+  {
+    "text": "obj.informtion ",
+    "expected": null
+  },
+  {
+    "text": "informtion=123 ",
+    "expected": null
+  },
+  {
+    "text": "informtion123 ",
+    "expected": null
+  },
+  {
+    "text": "C:\\notes\\инфармация ",
+    "expected": null
+  },
+  {
+    "text": "инфармация сегодня",
+    "expected": {
+      "start": 0,
+      "before": "инфармация",
+      "after": "информация"
+    },
+    "caret": 11
+  },
+  {
+    "text": "сегодня informtion и дальше",
+    "expected": {
+      "start": 8,
+      "before": "informtion",
+      "after": "information"
+    },
+    "caret": 19
+  },
+  {
+    "text": "инфармация ",
+    "expected": {
+      "start": 0,
+      "before": "инфармация",
+      "after": "информация"
+    },
+    "layout": false
+  },
+  {
+    "text": "rjvgm.nth ",
+    "expected": null,
+    "layout": false
+  },
+  {
+    "text": "учеутышщт ",
+    "expected": null,
+    "layout": false
+  },
+  {
+    "text": "njkmrj ",
+    "expected": null,
+    "layout": false
+  },
+  {
+    "text": "инфармация ",
+    "expected": null,
+    "ignored": "инфармация"
+  },
+  {
+    "text": "ИНФАРМАЦИЯ ",
+    "expected": null,
+    "ignored": "инфармация"
+  },
+  {
+    "text": "informtion ",
+    "expected": null,
+    "ignored": "informtion"
+  },
+  {
+    "text": "rjvgm.nth ",
+    "expected": null,
+    "ignored": "rjvgm.nth"
+  },
+  {
+    "text": "инфармация ",
+    "expected": {
+      "start": 0,
+      "before": "инфармация",
+      "after": "особый вариант"
+    },
+    "snippets": "инфармация=особый вариант\n"
+  },
+  {
+    "text": "informtion ",
+    "expected": {
+      "start": 0,
+      "before": "informtion",
+      "after": "custom value"
+    },
+    "snippets": "informtion=custom value\n"
+  },
+  {
+    "text": "`инфармация ` и ещё",
+    "caret": 12,
+    "expected": null
+  },
+  {
+    "text": "``informtion `` и ещё",
+    "caret": 13,
+    "expected": null
+  },
+  {
+    "text": "```\nинфармация \n```\nтекст",
+    "caret": 15,
+    "expected": null
+  }
+]

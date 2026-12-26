@@ -1,8 +1,24 @@
 importScripts("engine.js");
 
+let dictionaryPromise = null;
+
+function loadDictionary() {
+  if (!dictionaryPromise) {
+    dictionaryPromise = Promise.all([
+      fetch(chrome.runtime.getURL("rules.json")).then(res => res.json()),
+      fetch(chrome.runtime.getURL("lexicon.json.gz")).then(res =>
+        new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).json())
+    ]).then(([rules, lexicon]) => ({ ...rules, lexicon })).catch(error => {
+      dictionaryPromise = null;
+      throw error;
+    });
+  }
+  return dictionaryPromise;
+}
+
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (sender.id !== chrome.runtime.id || sender.frameId !== 0 || message !== "dictionary") return;
-  fetch(chrome.runtime.getURL("rules.json")).then(res => res.json()).then(reply, () => reply(null));
+  loadDictionary().then(reply, () => reply(null));
   return true;
 });
 

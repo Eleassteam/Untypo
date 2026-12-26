@@ -120,8 +120,10 @@ string? repoRoot = AppContext.BaseDirectory;
 while (repoRoot is not null && !File.Exists(Path.Combine(repoRoot, "tests", "fixtures", "caret_cases.json")))
     repoRoot = Path.GetDirectoryName(repoRoot);
 if (repoRoot is null) throw new Exception("caret_cases.json not found from " + AppContext.BaseDirectory);
+void RunSharedFixture(string fileName)
+{
 using var fixtureDoc = System.Text.Json.JsonDocument.Parse(
-    File.ReadAllText(Path.Combine(repoRoot, "tests", "fixtures", "caret_cases.json")));
+    File.ReadAllText(Path.Combine(repoRoot, "tests", "fixtures", fileName)));
 int fixtureIndex = 0;
 foreach (var item in fixtureDoc.RootElement.EnumerateArray())
 {
@@ -147,8 +149,14 @@ foreach (var item in fixtureDoc.RootElement.EnumerateArray())
     if (item.TryGetProperty("expected", out var expectedEl) && expectedEl.ValueKind == System.Text.Json.JsonValueKind.Object)
         expectedEdit = new TextEdit(expectedEl.GetProperty("start").GetInt32(), expectedEl.GetProperty("before").GetString()!,
             expectedEl.GetProperty("after").GetString()!);
-    Equal(expectedEdit, local.AtCaret(inputText, caretPos), $"shared C#/JS fixture #{fixtureIndex}: {inputText.Replace("\r", "\\r").Replace("\n", "\\n")}");
+    Equal(expectedEdit, local.AtCaret(inputText, caretPos), $"{fileName} #{fixtureIndex}: {inputText.Replace("\r", "\\r").Replace("\n", "\\n")}");
 }
+
+}
+
+Equal("информация и согласен, information!", engine.Correct("инфармация и сагласен, informtion!"), "generic full-text Correct");
+RunSharedFixture("caret_cases.json");
+RunSharedFixture("recognition_cases.json");
 
 Console.WriteLine($"Rules: {total - failed}/{total} passed");
 return failed == 0 ? 0 : 1;

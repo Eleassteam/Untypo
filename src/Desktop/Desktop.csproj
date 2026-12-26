@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>untypo</AssemblyName>
+    <RootNamespace>Untypo.Desktop</RootNamespace>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationDefaultFont>Segoe UI, 10pt</ApplicationDefaultFont>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Rules/Rules.csproj" />
+    <ProjectReference Include="../Writing/Writing.csproj" />
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
+    <InternalsVisibleTo Include="Desktop.Tests" />
+  </ItemGroup>
+</Project>

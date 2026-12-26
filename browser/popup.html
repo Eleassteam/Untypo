@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>untypo</title>
+<style>
+  :root { color-scheme: light dark; font: 14px/1.45 system-ui, sans-serif; }
+  body { width: 300px; margin: 16px; }
+  h1 { font-size: 18px; margin: 0; }
+  p { margin: 8px 0; }
+  button, textarea, input { font: inherit; padding: 6px; }
+  button, textarea, input[type=text] { width: 100%; box-sizing: border-box; margin: 4px 0; }
+  textarea { resize: vertical; }
+  label { display:block; margin-top: 8px; }
+  #site { overflow-wrap:anywhere; }
+  #feedback { min-height: 1.5em; }
+</style>
+<h1>untypo</h1>
+<p id="site">Определяю сайт…</p>
+<button id="toggle" disabled>Включить на этом сайте</button>
+<section id="controls" hidden>
+  <button id="undo" disabled>Отменить правку</button>
+  <form id="options">
+    <label><input type="checkbox" id="layout" checked> Исправлять раскладку</label>
+    <label>Слова-исключения
+      <input id="ignored" type="text" maxlength="2500" placeholder="Через запятую или пробел">
+    </label>
+    <label>Замены и команды сайта
+      <textarea id="snippets" rows="3" maxlength="6000" placeholder="гитхаб=GitHub&#10;/пока=До встречи!"></textarea>
+    </label>
+    <small>По одному в строке. Не сохраняй здесь пароли и другие секреты.</small>
+    <button type="submit">Сохранить настройки</button>
+  </form>
+</section>
+<p id="feedback" role="status"></p>
+<script src="engine.js"></script>
+<script src="popup.js"></script>
+</html>

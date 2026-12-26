@@ -1,0 +1,87 @@
+using System.Diagnostics;
+using System.Reflection;
+using System.Windows.Automation;
+using Untypo.Desktop;
+
+internal static class HiddenFields
+{
+    // No top-level window, clipboard, synthetic input, tray or hotkey registration.
+    public static bool Layout(Form form, Control area)
+    {
+        if (form.Visible) return false;
+        _ = form.Handle;
+        _ = area.Handle;
+        foreach (var width in new[] { form.MinimumSize.Width, 990 })
+        {
+            form.Width = width;
+            form.PerformLayout();
+            using var surface = new Bitmap(form.Width, form.Height);
+            form.DrawToBitmap(surface, new Rectangle(Point.Empty, surface.Size));
+            var parent = area.Parent!;
+            if (area.Height < 50 || area.Width < 280 || area.Bottom > parent.ClientSize.Height ||
+                area.Right > parent.ClientSize.Width || form.Visible) return false;
+        }
+        return true;
+    }
+
+    public static int Host()
+    {
+        using var standard = new TextBox { Multiline = true, Text = "я незнаю пока" };
+        using var rich = new RichTextBox { Text = "тест\n🙃 превет мир" };
+        using var secret = new TextBox { UseSystemPasswordChar = true, Text = "unread" };
+        standard.Select(2, 6);
+        rich.Select(8, 6);
+        using var timer = new System.Windows.Forms.Timer { Interval = 10000 };
+        timer.Tick += (_, _) => Application.ExitThread();
+        timer.Start();
+        Console.WriteLine($"{standard.Handle} {rich.Handle} {secret.Handle}");
+        _ = Task.Run(() =>
+        {
+            Console.ReadLine();
+            if (standard.IsHandleCreated) standard.BeginInvoke(Application.ExitThread);
+        });
+        Application.Run();
+        return 0;
+    }
+
+    public static void CrossProcess(Action<string,bool> check)
+    {
+        var start = new ProcessStartInfo("dotnet")
+        {
+            CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true,
+            RedirectStandardInput = true, RedirectStandardError = true
+        };
+        start.ArgumentList.Add(Assembly.GetExecutingAssembly().Location);
+        start.ArgumentList.Add("--fields");
+        using var host = Process.Start(start)!;
+        try
+        {
+            string? line = host.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(8)).GetAwaiter().GetResult();
+            if (line == null) throw new Exception(host.StandardError.ReadToEnd());
+            nint[] h = line.Split(' ').Select(nint.Parse).ToArray();
+            Task.Run(() =>
+            {
+                uint pid = (uint)host.Id;
+                var edit = AutomationElement.FromHandle(h[0]);
+                var password = AutomationElement.FromHandle(h[2]);
+                check("accessible password rejected", SelectionReader.Read(password, pid) == null);
+                check("accessible mismatched process rejected", SelectionReader.Read(edit, pid + 1) == null);
+                check("accessible selection only", SelectionReader.Read(edit, pid) == "незнаю");
+            }).WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
+            var field = NativeField.Read(h[0]);
+            check("other process selection", field?.Selection == "незнаю" && field.Process == host.Id);
+            check("other process replacement", NativeField.Replace(field!, 2, 6, "не знаю", 9)
+                && NativeField.Read(h[0]) is { Start: 9, Text: "я не знаю пока" });
+            var rich = NativeField.Read(h[1]);
+            check("other process rich selection", rich?.Selection == "превет");
+            check("other process rich replacement", NativeField.Replace(rich!, 8, 6, "привет", 14)
+                && NativeField.Read(h[1]) is { Start: 14, Text: "тест\r🙃 привет мир" });
+            check("other process password", NativeField.Read(h[2]) == null);
+        }
+        finally
+        {
+            if (!host.HasExited) host.StandardInput.Close();
+            host.WaitForExit(2000);
+        }
+    }
+}

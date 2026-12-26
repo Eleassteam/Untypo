@@ -1,0 +1,97 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Untypo.Rules;
+
+namespace Untypo.Desktop;
+
+internal sealed class Preferences
+{
+    public bool Automatic { get; set; } = true;
+    public bool AutoLayout { get; set; } = true;
+    public bool External { get; set; }
+    public bool Hotkeys { get; set; }
+    public bool KeepDrafts { get; set; }
+    public string Applications { get; set; } = "notepad";
+    public string Model { get; set; } = "";
+    public string Style { get; set; } = "";
+    public string Styles { get; set; } = "";
+    public string StyleFor(string process)
+    {
+        foreach (var line in Styles.Split('\n'))
+        {
+            var parts = line.Split('=', 2, StringSplitOptions.TrimEntries);
+            if (parts.Length == 2 && string.Equals(parts[0], process, StringComparison.OrdinalIgnoreCase))
+                return parts[1];
+        }
+        return Style;
+    }
+
+    public string Ignored { get; set; } = "";
+    public string Snippets { get; set; } = "/спс=Спасибо большое!\r\n/brb=be right back";
+
+    private static string PathName => Path.Combine(Environment.GetFolderPath(
+        Environment.SpecialFolder.LocalApplicationData), "untypo", "settings.json");
+
+    public bool Allows(string process) => External && process.Length > 0 &&
+        Words(Applications).Any(app => app.Equals(process, StringComparison.OrdinalIgnoreCase)
+            || app.Equals(process + ".exe", StringComparison.OrdinalIgnoreCase));
+
+    private static string[] Words(string list) => list.Split([' ', ',', ';', '\t', '\n', '\r'],
+        StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    public static bool TrySnippets(string lines, out Dictionary<string,string> snippets)
+    {
+        snippets = new(StringComparer.OrdinalIgnoreCase);
+        foreach (var line in lines.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parts = line.Split('=', 2, StringSplitOptions.TrimEntries);
+            if (parts.Length != 2 || !Regex.IsMatch(parts[0], @"^(?:/[\p{L}0-9_-]{1,50}|[\p{L}]{1,40})$") ||
+                parts[1].Length is 0 or > 2000 || !snippets.TryAdd(parts[0], parts[1])) return false;
+        }
+        return true;
+    }
+
+    public void Apply(CorrectionEngine engine)
+    {
+        engine.AutoLayout = AutoLayout;
+        engine.Ignored = new(Words(Ignored), StringComparer.OrdinalIgnoreCase);
+        TrySnippets(Snippets, out var parsed);
+        engine.Snippets = new(StringComparer.OrdinalIgnoreCase);
+        engine.Personal = new(StringComparer.OrdinalIgnoreCase);
+        foreach (var (word, replacement) in parsed)
+        {
+            var destination = word.StartsWith('/') ? engine.Snippets : engine.Personal;
+            destination.Add(word, replacement);
+        }
+    }
+
+    public static Preferences Load(out bool error)
+    {
+        error = false;
+        try
+        {
+            if (!File.Exists(PathName)) return new();
+            var data = JsonSerializer.Deserialize<Preferences>(File.ReadAllText(PathName));
+            if (data is not { Model: not null, Applications: not null, Style: not null, Styles: not null, Ignored: not null,
+                Snippets: not null } || !TrySnippets(data.Snippets, out _)) throw new JsonException();
+            return data;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            error = true;
+            return new();
+        }
+    }
+
+    public bool Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(PathName)!);
+            File.WriteAllText(PathName + ".tmp", JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+            File.Move(PathName + ".tmp", PathName, true);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+}

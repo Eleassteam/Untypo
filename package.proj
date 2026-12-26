@@ -1,0 +1,20 @@
+<Project DefaultTargets="Package">
+  <Import Project="Directory.Build.props" />
+  <PropertyGroup>
+    <PackageRoot>$(MSBuildThisFileDirectory)artifacts\$(Version)</PackageRoot>
+    <App>$(PackageRoot)\untypo</App>
+    <Extension>$(PackageRoot)\browser</Extension>
+  </PropertyGroup>
+  <Target Name="Package">
+    <MSBuild Projects="src/Desktop/Desktop.csproj" Targets="Restore" Properties="Configuration=Release" />
+    <MSBuild Projects="src/Desktop/Desktop.csproj" Targets="Publish"
+             Properties="Configuration=Release;PublishDir=$(App)\;DebugType=None;DebugSymbols=false" />
+    <ItemGroup>
+      <Files Include="browser\*.js;browser\popup.html;browser\manifest.json;browser\rules.json;browser\README.md" />
+    </ItemGroup>
+    <Copy SourceFiles="@(Files)" DestinationFolder="$(Extension)" />
+    <Copy SourceFiles="README.md" DestinationFolder="$(App)" />
+    <ZipDirectory SourceDirectory="$(App)" DestinationFile="$(PackageRoot)\untypo-windows-x64.zip" Overwrite="true" />
+    <ZipDirectory SourceDirectory="$(Extension)" DestinationFile="$(PackageRoot)\untypo-browser.zip" Overwrite="true" />
+  </Target>
+</Project>

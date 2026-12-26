@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <Version>0.2.0</Version>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NuGetAudit>false</NuGetAudit>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

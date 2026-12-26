@@ -1,0 +1,153 @@
+using System.Text;
+using System.Text.Json;
+
+namespace Untypo.Rules;
+
+public sealed record TextEdit(int Start, string Before, string After);
+
+public sealed partial class CorrectionEngine
+{
+    private sealed record Lexicon(Dictionary<string, string> Typos, string[] Layout);
+    private static readonly Lexicon Words = LoadWords();
+    private static readonly Dictionary<string, string> WrongLayout =
+        Words.Layout.ToDictionary(SwitchLayout, StringComparer.Ordinal);
+    private static readonly HashSet<string> Known = new(Words.Layout.Concat(Words.Typos.Values));
+    private static readonly HashSet<string> PhraseEnds = new(Words.Typos.Keys
+        .Where(key => key.Contains(' ')).Select(key => key[(key.LastIndexOf(' ') + 1)..]));
+    private const string Closing = ".,!?;:…)]}»”\"";
+    private const string Opening = "([{«„“\"—";
+
+    private HashSet<string> ignored = new(StringComparer.OrdinalIgnoreCase);
+    public HashSet<string> Ignored
+    {
+        get => ignored;
+        set => ignored = new(value, StringComparer.OrdinalIgnoreCase);
+    }
+
+    public Dictionary<string, string> Snippets { get; set; } = new();
+    public Dictionary<string, string> Personal { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public bool AutoLayout { get; set; } = true;
+
+    private static Lexicon LoadWords()
+    {
+        using var stream = typeof(CorrectionEngine).Assembly.GetManifestResourceStream("rules.json")!;
+        return JsonSerializer.Deserialize<Lexicon>(stream,
+            new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!;
+    }
+
+    // Word and edit offsets use UTF-16, the same units as the Windows caret.
+    public TextEdit? AtCaret(string text, int caret)
+    {
+        if (caret <= 0 || caret > text.Length) return null;
+        int end = caret - 1;
+        if (text[end] == '\n' && end > 0 && text[end - 1] == '\r') end--;
+        var edit = EndingAt(text, end, 0);
+        if (edit == null) return null;
+        return text.AsSpan(0, edit.Start).Count('\u0060') % 2 == 0 ? edit : null;
+    }
+
+    public string Correct(string text)
+    {
+        var result = new StringBuilder();
+        int copied = 0;
+        bool code = false;
+        for (int end = 0; end <= text.Length; end++)
+        {
+            if (end < text.Length && text[end] == '\u0060') code = !code;
+            if (code || EndingAt(text, end, copied) is not { } edit) continue;
+            result.Append(text, copied, edit.Start - copied).Append(edit.After);
+            copied = end;
+        }
+        return copied == 0 ? text : result.Append(text, copied, text.Length - copied).ToString();
+    }
+
+    private TextEdit? EndingAt(string text, int end, int copied)
+    {
+        if (end <= copied) return null;
+        if (end < text.Length && !char.IsWhiteSpace(text[end]))
+        {
+            if (!Closing.Contains(text[end])) return null;
+            // Keep punctuation inside a domain, filename or path with the token.
+            if (end + 1 < text.Length && !char.IsWhiteSpace(text[end + 1]) &&
+                !Closing.Contains(text[end + 1])) return null;
+        }
+
+        int start = end;
+        while (start > copied && end - start < 96 &&
+               (char.IsLetterOrDigit(text[start - 1]) || text[start - 1] is '_' or '-')) start--;
+        // Some Russian letters occupy punctuation keys, e.g. "cgfcb,j" → "спасибо".
+        if (AutoLayout && start > copied && ",.;[]'".Contains(text[start - 1]))
+        {
+            int full = start;
+            while (full > copied && end - full < 96 &&
+                   (char.IsLetter(text[full - 1]) || ",.;[]'".Contains(text[full - 1]))) full--;
+            if (CanStart(text, full) && !ignored.Contains(text[full..end]) &&
+                WrongLayout.TryGetValue(text[full..end].ToLowerInvariant(), out var word))
+                return WithCase(full, text[full..end], word);
+        }
+        if (start > copied && text[start - 1] == '/') start--;
+        if (start == end || !CanStart(text, start)) return null;
+
+        var before = text[start..end];
+        if (ignored.Contains(before)) return null;
+        if (Personal.TryGetValue(before, out var custom))
+            return string.IsNullOrWhiteSpace(custom) || custom == before ? null : new(start, before, custom);
+        if (before[0] == '/')
+        {
+            if (before.Length > 1 && (Snippets.TryGetValue(before, out var value) ||
+                                      Snippets.TryGetValue(before[1..], out value)) &&
+                !string.IsNullOrWhiteSpace(value) && value != before)
+                return new(start, before, value);
+            return null;
+        }
+
+        var lower = before.ToLowerInvariant();
+        if (before.Length >= 4 && char.IsLower(before[0]) && char.IsUpper(before[1]) && before[1..].All(char.IsUpper))
+        {
+            var normalized = Words.Typos.GetValueOrDefault(lower, lower);
+            if (Known.Contains(normalized))
+                return new(start, before, char.ToUpperInvariant(normalized[0]) + normalized[1..]);
+        }
+        // An unambiguous pair can fix a phrase without changing either word on its own.
+        if (start > copied && text[start - 1] == ' ' && PhraseEnds.Contains(lower))
+        {
+            int prev = start - 1;
+            while (prev > copied && start - prev < 48 && char.IsLetter(text[prev - 1])) prev--;
+            if (prev < start - 1 && CanStart(text, prev) &&
+                Words.Typos.TryGetValue(text[prev..end].ToLowerInvariant(), out var pair) &&
+                !ignored.Contains(text[prev..(start - 1)]) && !ignored.Contains(text[prev..end]))
+                return WithCase(prev, text[prev..end], pair);
+        }
+
+        if (Words.Typos.TryGetValue(lower, out var replacement) ||
+            AutoLayout && WrongLayout.TryGetValue(lower, out replacement))
+            return WithCase(start, before, replacement);
+        return null;
+    }
+
+    private static bool CanStart(string text, int start) =>
+        start == 0 || char.IsWhiteSpace(text[start - 1]) || Opening.Contains(text[start - 1]);
+
+    private static TextEdit? WithCase(int start, string before, string after)
+    {
+        if (before == before.ToUpperInvariant()) after = after.ToUpperInvariant();
+        else if (char.IsUpper(before[0]) && before[1..] == before[1..].ToLowerInvariant())
+            after = char.ToUpperInvariant(after[0]) + after[1..];
+        else if (before != before.ToLowerInvariant()) return null;
+        return new(start, before, after);
+    }
+
+    public static string SwitchLayout(string text)
+    {
+        const string en = "\u0060qwertyuiop[]asdfghjkl;'zxcvbnm,.~QWERTYUIOP{}ASDFGHJKL:\"ZXCVBNM<>";
+        const string ru = "ёйцукенгшщзхъфывапролджэячсмитьбюЁЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ";
+        var chars = text.ToCharArray();
+        for (int i = 0; i < chars.Length; i++)
+        {
+            int index = en.IndexOf(chars[i]);
+            if (index >= 0) chars[i] = ru[index];
+            else if ((index = ru.IndexOf(chars[i])) >= 0) chars[i] = en[index];
+        }
+        return new string(chars);
+    }
+}

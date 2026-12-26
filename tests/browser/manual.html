@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Проверка untypo</title>
+<style>
+  body { font: 16px/1.5 system-ui; margin: 2em auto; max-width: 44em; padding: 0 1em; }
+  textarea, input, [contenteditable] { display: block; width: 100%; box-sizing: border-box; min-height: 2.5em; margin-bottom: 1em; border: 1px solid; padding: .6em; font: inherit; }
+</style>
+<h1>Проверка untypo</h1>
+<p>Только тестовые слова. Набирай руками, без вставки. До включения расширения всё должно оставаться как было.</p>
+<h2>После включения</h2>
+<label>Набери «превет» и пробел. Должно получиться «привет». Сразу отмени правку через расширение.
+  <input type="text">
+</label>
+<label>Набери «незнаю» и пробел перед последним словом. Проверь хвост строки и позицию курсора.
+  <textarea>Я сегодня</textarea>
+</label>
+<p>Набери «ghbdtn» и пробел. Должно получиться «привет».</p>
+<div contenteditable="plaintext-only" aria-label="Черновик"></div>
+<p>Поставь курсор перед «сегодня» в среднем абзаце. Набери «незнаю» и пробел. Проверь «не знаю», сохранение соседних строк и отмену.</p>
+<div contenteditable="true" aria-label="Черновик из трёх абзацев"><p>Первая строка</p><p>Я сегодня</p><p>Последняя строка</p></div>
+<p>В конце строки набери «превет» и пробел. Исправиться должно только новое слово.</p>
+<div contenteditable="true" aria-label="Строки с переносом">превет<br>Строка с переносом → </div>
+<h2>Ни одно поле ниже не должно измениться</h2>
+<label>Внутри обратных кавычек набери «превет» и пробел.
+  <textarea>`echo `</textarea>
+</label>
+<div contenteditable="true" role="code">echo </div>
+<label>Пароль для теста. Используй выдуманное слово.
+  <input type="password" autocomplete="new-password">
+</label>
+<label>Одноразовый код
+  <input type="text" autocomplete="one-time-code">
+</label>
+<label>Поле с ограничением в семь знаков. Набери «незнаю» и пробел.
+  <input type="text" maxlength="7">
+</label>
+<p>Редактор с форматированием</p>
+<div contenteditable="true"><strong>Пример.</strong> Добавь слово сюда → </div>
+<label>Сайт отклоняет автозамену
+  <input id="veto" type="text">
+</label>
+<script>
+  document.getElementById("veto").addEventListener("beforeinput", event => {
+    if (event.inputType === "insertReplacementText") event.preventDefault();
+  });
+</script>
+</html>

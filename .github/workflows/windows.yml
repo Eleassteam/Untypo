@@ -1,0 +1,24 @@
+name: Windows and browser
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: dotnet run -c Release --project tests/Rules
+      - run: dotnet run -c Release --project tests/Writing
+      - run: dotnet run -c Release --project tests/Desktop
+      - run: node --test tests/browser/*.test.cjs
+      - run: dotnet msbuild package.proj -t:Package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: untypo
+          path: artifacts/*/untypo-*.zip

@@ -8,8 +8,7 @@ public sealed partial class CorrectionEngine
     // Keep opaque spans intact before touching prose. Only this explicit command
     // changes letter case at sentence starts or inserts/removes spaces.
     private static readonly Regex Prose = new(
-        @"(?<keep>\x60{3}[\s\S]*?(?:\x60{3}|\z)|\x60[^\x60]*(?:\x60|\z)" +
-        @"|(?:https?://|www\.|[\w.+-]+@|[a-z]:\\|[/\\]\w)\S*|[@#][\w.-]+" +
+        @"(?<keep>(?:https?://|www\.|[\w.+-]+@|[a-z]:\\|[/\\]\w)\S*|[@#][\w.-]+" +
         @"|[a-z0-9_-]+(?:\.[a-z0-9_-]+)+(?:[/?#]\S*)?|[\w-]+\.(?:рф|рус)\b\S*" +
         @"|\d+(?:[.,:/-]\d+)+)" +
         @"|(?<word>[\p{L}\p{N}_'-]+)|(?<punct>[.,:;!?…]+)| +|\r\n|[\s\S]",
@@ -35,9 +34,9 @@ public sealed partial class CorrectionEngine
             prose.Clear();
         }
 
-        foreach (Match match in Prose.Matches(text))
+        foreach (var (piece, isCode, isKeep, isWord, isPunct) in Tokenize(text))
         {
-            string token = match.Value;
+            string token = piece;
             char c = token[0];
             if (c is '\n' or '\r')
             {
@@ -53,7 +52,7 @@ public sealed partial class CorrectionEngine
                 else space = true;
                 continue;
             }
-            if (match.Groups["punct"].Success)
+            if (isPunct)
             {
                 if (token.Any(ch => ".!?…".Contains(ch)))
                     first = token != "." || !Abbreviations.Contains(previous);
@@ -69,7 +68,7 @@ public sealed partial class CorrectionEngine
             if (!closing) punct = false;
             if (c != '\t') indent = false;
 
-            if (match.Groups["keep"].Success)
+            if (isCode || isKeep)
             {
                 Flush();
                 result.Append(token);
@@ -77,7 +76,7 @@ public sealed partial class CorrectionEngine
             }
             else
             {
-                if (match.Groups["word"].Success)
+                if (isWord)
                 {
                     if (first && char.IsLower(c) && token.All(ch => char.IsLower(ch) || ch is '-' or '\''))
                         token = char.ToUpperInvariant(c) + token[1..];
@@ -89,5 +88,28 @@ public sealed partial class CorrectionEngine
         }
         Flush();
         return result.ToString();
+    }
+
+    // Code spans are located by the same run-length scanner as Correct/AtCaret, so
+    // double-backtick spans and fences containing single backticks stay opaque.
+    private static IEnumerable<(string Text, bool IsCode, bool IsKeep, bool IsWord, bool IsPunct)> Tokenize(string text)
+    {
+        int position = 0;
+        foreach (var (start, end) in CodeSpans(text))
+        {
+            if (start < position) continue;
+            if (start > position)
+            {
+                foreach (Match m in Prose.Matches(text[position..start]))
+                    yield return (m.Value, false, m.Groups["keep"].Success, m.Groups["word"].Success, m.Groups["punct"].Success);
+            }
+            yield return (text[start..end], true, false, false, false);
+            position = end;
+        }
+        if (position < text.Length)
+        {
+            foreach (Match m in Prose.Matches(text[position..]))
+                yield return (m.Value, false, m.Groups["keep"].Success, m.Groups["word"].Success, m.Groups["punct"].Success);
+        }
     }
 }

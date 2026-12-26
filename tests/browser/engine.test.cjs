@@ -111,3 +111,31 @@ test("site activation is scoped to the exact origin", () => {
   assert.notEqual(a.origin, siteInfo("https://example.org:3001/").origin);
   assert.notEqual(a.pattern, siteInfo("https://m.example.org/").pattern);
 });
+
+
+test("shared C#/JS parity fixture produces identical narrow edits", () => {
+  const { readFileSync } = require("node:fs");
+  const { resolve } = require("node:path");
+  const cases = JSON.parse(readFileSync(resolve(__dirname, "../fixtures/caret_cases.json"), "utf8"));
+  for (const c of cases) {
+    const edit = createEditor(require("../../browser/rules.json"), {
+      layout: c.layout !== false, snippets: c.snippets || "", ignored: c.ignored || ""
+    });
+    assert.deepEqual(edit(c.text, c.caret), c.expected, JSON.stringify(c));
+  }
+});
+
+test("snippet key/value limits and Unicode letters match desktop validation", () => {
+  assert.equal(parseSnippets("/" + "а".repeat(50) + "=ok").size, 1);
+  assert.throws(() => parseSnippets("/" + "а".repeat(51) + "=ok"));
+  assert.equal(parseSnippets("ў".repeat(40) + "=ok").size, 1);
+  assert.throws(() => parseSnippets("ў".repeat(41) + "=ok"));
+  assert.throws(() => parseSnippets("/ok=" + "x".repeat(2001)));
+  assert.equal(parseSnippets("/ok=" + "x".repeat(2000)).get("/ok").length, 2000);
+});
+
+test("ignored list supports semicolon separators like desktop Preferences", () => {
+  const check = createEditor(require("../../browser/rules.json"), { ignored: "превет; teh" });
+  assert.equal(check("превет "), null);
+  assert.equal(check("teh "), null);
+});

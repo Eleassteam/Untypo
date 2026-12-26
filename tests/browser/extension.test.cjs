@@ -20,7 +20,7 @@ test("the extension requests no blanket install-time access or static scripts", 
   for (const [, filename] of popup.matchAll(/<script src="([^"]+)"/g)) new Script(read(filename), { filename });
 });
 
-async function popup({ initial = false, permitted = true, status = {active:false} } = {}) {
+async function popup({ initial = false, permitted = true, status = {active:false}, removePermissionRejects = false } = {}) {
   const fields = {};
   const document = {
     getElementById: id => fields[id] ||= { textContent: "" }
@@ -31,7 +31,7 @@ async function popup({ initial = false, permitted = true, status = {active:false
     commands: {getAll: async () => []},
     storage: {local:{get:async() => settings, set:async data => Object.assign(settings,data),
       remove:async key => { delete settings[key]; }}},
-    permissions: {request:async() => permitted, contains:async() => permitted, remove:async () => true},
+    permissions: {request:async() => permitted, contains:async() => permitted, remove:async () => { if (removePermissionRejects) throw Error('cannot remove'); return true; }},
     scripting: {
       getRegisteredContentScripts:async() => registration ? [registration] : [],
       registerContentScripts:async scripts => {registration = scripts[0];},
@@ -97,4 +97,12 @@ test("dynamic registration matches its host, but document settings are scoped by
   const enabled = { [a.origin]: { layout: true } };
   assert.equal(enabled[siteInfo("https://example.org:5000/s").origin], undefined);
   assert.equal(enabled[siteInfo("https://example.org:4000/s").origin].layout, true);
+});
+
+test("disabling site still finishes cleanly when browser refuses to drop host permission", async () => {
+  const { fields, settings } = await popup({ initial:true, status:{active:true,origin:"https://example.org"}, removePermissionRejects:true });
+  await fields.toggle.onclick();
+  assert.equal(fields.controls.hidden, true);
+  assert.deepEqual(Object.keys(settings), []);
+  assert.match(fields.toggle.textContent, /Включить/);
 });

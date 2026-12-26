@@ -106,5 +106,49 @@ Equal("  \r\n\t", engine.Polish("  \r\n\t"), "whitespace-only prose");
 var polished = engine.Polish("где  ты ?я уже на месте! тел. +380 67 000 00 00");
 Equal(polished, engine.Polish(polished), "cleanup is idempotent");
 
+
+Equal("``превет  мир`` привет", engine.Correct("``превет  мир`` превет"), "double-backtick span stays verbatim");
+Equal("Код ``превет  мир``, затем привет", engine.Polish("код  ``превет  мир`` ,затем превет"), "Polish keeps double-backtick span verbatim");
+Equal("До\n````\nпревет  мир!как ?\n````\nПривет", engine.Polish("до\n````\nпревет  мир!как ?\n````\nпревет"), "Polish keeps 4-backtick fence verbatim");
+Equal("the \\` the the", engine.Correct("teh \\` teh teh"), "escaped backtick outside code is literal");
+Equal("<!-- превет --> привет", engine.Correct("<!-- превет --> превет"), "HTML comment span protected, prose after corrected");
+Equal("to` -> ещё".Split(" -> ")[1], engine.Correct("to`"), "layout key ` converts to е");
+Equal(new TextEdit(0, "/АП", "да"), new CorrectionEngine { Snippets = { ["/ап"] = "да" } }.AtCaret("/АП ", 4), "default Snippets lookup is case-insensitive");
+
+// Shared C#/JS parity fixture: same expectations run in tests/browser/engine.test.cjs
+string? repoRoot = AppContext.BaseDirectory;
+while (repoRoot is not null && !File.Exists(Path.Combine(repoRoot, "tests", "fixtures", "caret_cases.json")))
+    repoRoot = Path.GetDirectoryName(repoRoot);
+if (repoRoot is null) throw new Exception("caret_cases.json not found from " + AppContext.BaseDirectory);
+using var fixtureDoc = System.Text.Json.JsonDocument.Parse(
+    File.ReadAllText(Path.Combine(repoRoot, "tests", "fixtures", "caret_cases.json")));
+int fixtureIndex = 0;
+foreach (var item in fixtureDoc.RootElement.EnumerateArray())
+{
+    fixtureIndex++;
+    var local = new CorrectionEngine();
+    if (item.TryGetProperty("layout", out var layoutEl) && layoutEl.ValueKind == System.Text.Json.JsonValueKind.False)
+        local.AutoLayout = false;
+    if (item.TryGetProperty("snippets", out var snippetsEl))
+        foreach (var line in snippetsEl.GetString()!.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            int eq = line.IndexOf('=');
+            if (eq <= 0) continue;
+            string key = line[..eq].Trim(), value = line[(eq + 1)..].Trim();
+            if (key.StartsWith('/')) local.Snippets[key] = value; else local.Personal[key] = value;
+        }
+    if (item.TryGetProperty("ignored", out var ignoredEl))
+        local.Ignored = new(ignoredEl.GetString()!.Split(new[] { ' ', ',', ';', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries),
+            StringComparer.OrdinalIgnoreCase);
+
+    string inputText = item.GetProperty("text").GetString()!;
+    int caretPos = item.TryGetProperty("caret", out var caretEl) ? caretEl.GetInt32() : inputText.Length;
+    TextEdit? expectedEdit = null;
+    if (item.TryGetProperty("expected", out var expectedEl) && expectedEl.ValueKind == System.Text.Json.JsonValueKind.Object)
+        expectedEdit = new TextEdit(expectedEl.GetProperty("start").GetInt32(), expectedEl.GetProperty("before").GetString()!,
+            expectedEl.GetProperty("after").GetString()!);
+    Equal(expectedEdit, local.AtCaret(inputText, caretPos), $"shared C#/JS fixture #{fixtureIndex}: {inputText.Replace("\r", "\\r").Replace("\n", "\\n")}");
+}
+
 Console.WriteLine($"Rules: {total - failed}/{total} passed");
 return failed == 0 ? 0 : 1;

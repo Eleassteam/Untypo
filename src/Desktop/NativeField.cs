@@ -116,4 +116,46 @@ internal static class NativeField
         }
         finally { Marshal.FreeHGlobal(data); }
     }
+
+    // Applies disjoint edits right-to-left so each replacement inherits only its own
+    // word's character formatting and never flattens text between words in RichEdit.
+    public static bool ReplaceEdits(Field expected, IReadOnlyList<(int Start, int Length, string Value)> editsDescending,
+        int finalCaret, bool requireFocus, out Field? after)
+    {
+        after = null;
+        var h = expected.Handle;
+        int projected = expected.Text.Length, maxEnd = int.MaxValue;
+        foreach (var (start, length, value) in editsDescending)
+        {
+            if (start < 0 || length < 0 || start > expected.Text.Length - length || start + length > maxEnd ||
+                value.Contains('\0')) return false;
+            maxEnd = start;
+            if ((value.Contains('\r') || value.Contains('\n')) && (GetStyle(h, -16) & 4) == 0) return false;
+            projected += value.Length - length;
+            if (projected > MaxText || projected < 0) return false;
+        }
+        if (finalCaret < 0 || finalCaret > projected || projected < 0) return false;
+        if (Read(h) != expected || (requireFocus && Focus().Control != h)) return false;
+
+        string text = expected.Text;
+        Field snapshot = expected;
+        foreach (var (start, length, value) in editsDescending)
+        {
+            if (Try(h, TextLimit, 0, 0, out var limit) && limit > 0 && text.Length - length + value.Length > limit)
+                return false;
+            if (!Try(h, SetSelection, start, start + length, out _)) return false;
+            snapshot = snapshot with { Text = text, Start = start, End = start + length };
+            if (Read(h) != snapshot || (requireFocus && Focus().Control != h)) return false;
+            var data = Marshal.StringToHGlobalUni(value);
+            try
+            {
+                if (!Try(h, ReplaceSelection, 1, data, out _)) return false;
+            }
+            finally { Marshal.FreeHGlobal(data); }
+            text = text.Remove(start, length).Insert(start, value);
+        }
+        if (!Try(h, SetSelection, finalCaret, finalCaret, out _)) return false;
+        after = Read(h);
+        return after is not null && after.Text == text && after.Start == finalCaret && after.End == finalCaret;
+    }
 }

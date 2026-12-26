@@ -1,3 +1,4 @@
+using System.Drawing;
 using Untypo.Desktop;
 using Untypo.Rules;
 using Untypo.Writing;
@@ -183,5 +184,80 @@ internal static class Program
         Check("reject multiline insertion in single line", !NativeField.Replace(target, 3, 0, "\r\n", 5));
         input2.Text = "другой текст";
         Check("reject replacement into changed field", !NativeField.Replace(target, 0, 1, "X", 1));
+        using var midRich = new RichTextBox { Multiline = true, Text = "первый третий" };
+        _ = midRich.Handle;
+        midRich.Select(7, 0);
+        var midSession = new LiveSession(new CorrectionEngine());
+        midSession.Observe(NativeField.Read(midRich.Handle)!);
+        midRich.SelectedText = "превет ";
+        Check("mid-line RichEdit typing corrects and keeps suffix and caret",
+            midSession.Observe(NativeField.Read(midRich.Handle)!) && midRich.Text == "первый привет третий" &&
+            NativeField.Read(midRich.Handle) is { Start: 14, End: 14 });
+        Check("mid-line RichEdit undo restores exact original", midSession.Undo(NativeField.Read(midRich.Handle)!) &&
+            midRich.Text == "первый превет третий" && NativeField.Read(midRich.Handle) is { Start: 14, End: 14 });
+
+        using var richA = new RichTextBox { Multiline = true, Width = 400 };
+        using var richB = new RichTextBox { Multiline = true, Width = 400 };
+        var richSessionA = new LiveSession(new CorrectionEngine());
+        var richSessionB = new LiveSession(new CorrectionEngine());
+        foreach (var (box, liveBox) in new[] { (richA, richSessionA), (richB, richSessionB) })
+        {
+            _ = box.Handle;
+            box.Text = "начало ";
+            box.Select(7, 0);
+            liveBox.Observe(NativeField.Read(box.Handle)!);
+            box.SelectedText = "незнаю обычный превет ";
+            box.Select(7, 6); box.SelectionColor = Color.Red; box.SelectionFont = new Font("Segoe UI", 10, FontStyle.Bold);
+            box.Select(14, 7); box.SelectionColor = Color.Green; box.SelectionFont = new Font("Segoe UI", 10, FontStyle.Regular);
+            box.Select(22, 6); box.SelectionColor = Color.Blue; box.SelectionFont = new Font("Segoe UI", 12, FontStyle.Italic);
+            box.Select(29, 0);
+        }
+        bool obsA = richSessionA.Observe(NativeField.Read(richA.Handle)!);
+        bool obsB = richSessionB.Observe(NativeField.Read(richB.Handle)!);
+        Check("RichEdit batch edits both applied", obsA && obsB && richA.Text == richB.Text &&
+            richA.Text == "начало не знаю обычный привет " && NativeField.Read(richA.Handle) is { Start: 30, End: 30 });
+        richA.Select(7, 7); var w1Fmt = (richA.SelectionColor, richA.SelectionFont!);
+        richA.Select(15, 7); var midFmt = (richA.SelectionColor, richA.SelectionFont!);
+        richA.Select(23, 6); var w2Fmt = (richA.SelectionColor, richA.SelectionFont!);
+        Check("RichEdit batch replacement preserves per-word colors and fonts",
+            w1Fmt.Item1 == Color.Red && w1Fmt.Item2.Style == FontStyle.Bold &&
+            w2Fmt.Item1 == Color.Blue && w2Fmt.Item2.Style == FontStyle.Italic && Math.Abs(w2Fmt.Item2.Size - 12f) < 0.01f &&
+            midFmt.Item1 == Color.Green);
+        Check("RichEdit formatted Undo restores text and caret", richSessionB.Undo(NativeField.Read(richB.Handle)!) &&
+            richB.Text == "начало незнаю обычный превет " && NativeField.Read(richB.Handle) is { Start: 29, End: 29 });
+        richB.Select(7, 6); var u1Fmt = (richB.SelectionColor, richB.SelectionFont!);
+        richB.Select(22, 6); var u2Fmt = (richB.SelectionColor, richB.SelectionFont!);
+        Check("RichEdit Undo preserves original per-word colors and fonts",
+            u1Fmt.Item1 == Color.Red && u1Fmt.Item2.Style == FontStyle.Bold &&
+            u2Fmt.Item1 == Color.Blue && u2Fmt.Item2.Style == FontStyle.Italic);
+
+        using var badOrder = new RichTextBox { Multiline = true, Text = "текст превет teh мир" };
+        _ = badOrder.Handle;
+        var badField = NativeField.Read(badOrder.Handle)!;
+        Check("ReplaceEdits rejects overlapping or ascending order",
+            !NativeField.ReplaceEdits(badField, [(6, 6, "привет"), (13, 3, "the")], 5, false, out _) &&
+            !NativeField.ReplaceEdits(badField, [(10, 6, "abc"), (6, 6, "def")], 5, false, out _) &&
+            !NativeField.ReplaceEdits(badField, [(0, 999, "abc")], 5, false, out _) &&
+            badOrder.Text == "текст превет teh мир");
+
+        using var limitBox = new RichTextBox { Multiline = true, Text = new string('а', 65527) + " незнаю" };
+        _ = limitBox.Handle;
+        limitBox.Select(limitBox.TextLength, 0);
+        var limitSession = new LiveSession(new CorrectionEngine());
+        limitSession.Observe(NativeField.Read(limitBox.Handle)!);
+        limitBox.AppendText(" ");
+        Check("expansion landing exactly on 65,536 characters succeeds",
+            limitSession.Observe(NativeField.Read(limitBox.Handle)!) && limitBox.TextLength == 65536 &&
+            limitBox.Text.EndsWith("не знаю ", StringComparison.Ordinal));
+
+        using var overBox = new RichTextBox { Multiline = true, Text = new string('а', 65528) + " незнаю" };
+        _ = overBox.Handle;
+        overBox.Select(overBox.TextLength, 0);
+        var overSession = new LiveSession(new CorrectionEngine());
+        overSession.Observe(NativeField.Read(overBox.Handle)!);
+        overBox.AppendText(" ");
+        Check("expansion that would exceed 65,536 characters is refused and text untouched",
+            !overSession.Observe(NativeField.Read(overBox.Handle)!) && overBox.TextLength == 65536 &&
+            overBox.Text.EndsWith("незнаю ", StringComparison.Ordinal));
     }
 }

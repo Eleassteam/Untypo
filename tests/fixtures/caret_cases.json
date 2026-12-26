@@ -1,0 +1,719 @@
+[
+ {
+  "text": "превет ",
+  "expected": {
+   "start": 0,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "превет.",
+  "expected": {
+   "start": 0,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "превет,",
+  "expected": {
+   "start": 0,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "превет!",
+  "expected": {
+   "start": 0,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "превет?",
+  "expected": {
+   "start": 0,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "превет;",
+  "expected": {
+   "start": 0,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "превет:",
+  "expected": {
+   "start": 0,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "превет…",
+  "expected": {
+   "start": 0,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "превет\n",
+  "expected": {
+   "start": 0,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "превет\r\n",
+  "expected": {
+   "start": 0,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "превет\t",
+  "expected": {
+   "start": 0,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "превет ",
+  "expected": {
+   "start": 0,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "превет",
+  "expected": null
+ },
+ {
+  "text": "превет  ",
+  "expected": null
+ },
+ {
+  "text": "«превет»",
+  "expected": {
+   "start": 1,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "(превет)",
+  "expected": {
+   "start": 1,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "[превет]",
+  "expected": {
+   "start": 1,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "{превет}",
+  "expected": {
+   "start": 1,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "—превет ",
+  "expected": {
+   "start": 1,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "— превет ",
+  "expected": {
+   "start": 2,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "«СЕВОДНЯ»",
+  "expected": {
+   "start": 1,
+   "before": "СЕВОДНЯ",
+   "after": "СЕГОДНЯ"
+  }
+ },
+ {
+  "text": "Превет!",
+  "expected": {
+   "start": 0,
+   "before": "Превет",
+   "after": "Привет"
+  }
+ },
+ {
+  "text": "ПРЕВЕТ!",
+  "expected": {
+   "start": 0,
+   "before": "ПРЕВЕТ",
+   "after": "ПРИВЕТ"
+  }
+ },
+ {
+  "text": "пРИВЕТ ",
+  "expected": {
+   "start": 0,
+   "before": "пРИВЕТ",
+   "after": "Привет"
+  }
+ },
+ {
+  "text": "пРЕВЕТ ",
+  "expected": {
+   "start": 0,
+   "before": "пРЕВЕТ",
+   "after": "Привет"
+  }
+ },
+ {
+  "text": "hELLO ",
+  "expected": {
+   "start": 0,
+   "before": "hELLO",
+   "after": "Hello"
+  }
+ },
+ {
+  "text": "iOS ",
+  "expected": null
+ },
+ {
+  "text": "iPHONE ",
+  "expected": null
+ },
+ {
+  "text": "ПРИВЕТ ",
+  "expected": null
+ },
+ {
+  "text": "превет превет ",
+  "expected": {
+   "start": 7,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "teh fox",
+  "caret": 4,
+  "expected": {
+   "start": 0,
+   "before": "teh",
+   "after": "the"
+  }
+ },
+ {
+  "text": "превет!abc",
+  "caret": 7,
+  "expected": null
+ },
+ {
+  "text": "https://teh.test/превет ",
+  "expected": null
+ },
+ {
+  "text": "teh@example.org ",
+  "expected": null
+ },
+ {
+  "text": "name@teh.org ",
+  "expected": null
+ },
+ {
+  "text": "C:\\notes\\teh ",
+  "expected": null
+ },
+ {
+  "text": "@превет ",
+  "expected": null
+ },
+ {
+  "text": "#превет ",
+  "expected": null
+ },
+ {
+  "text": "my_teh ",
+  "expected": null
+ },
+ {
+  "text": "teh123 ",
+  "expected": null
+ },
+ {
+  "text": "foo-teh ",
+  "expected": null
+ },
+ {
+  "text": "пРевет ",
+  "expected": null
+ },
+ {
+  "text": "file.teh ",
+  "expected": null
+ },
+ {
+  "text": "teh.json ",
+  "expected": null
+ },
+ {
+  "text": "obj.teh() ",
+  "expected": null
+ },
+ {
+  "text": "teh() ",
+  "expected": null
+ },
+ {
+  "text": "teh=123 ",
+  "expected": null
+ },
+ {
+  "text": "превет/тест ",
+  "expected": null
+ },
+ {
+  "text": "превет@example.org ",
+  "expected": null
+ },
+ {
+  "text": "непревет ",
+  "expected": null
+ },
+ {
+  "text": "abcпревет ",
+  "expected": null
+ },
+ {
+  "text": "teh's ",
+  "expected": null
+ },
+ {
+  "text": "#teh ",
+  "expected": null
+ },
+ {
+  "text": "a=teh ",
+  "expected": null
+ },
+ {
+  "text": "constructor ",
+  "expected": null
+ },
+ {
+  "text": "ср<”превет ",
+  "expected": null
+ },
+ {
+  "text": "@«превет ",
+  "expected": null
+ },
+ {
+  "text": "#\"teh ",
+  "expected": null
+ },
+ {
+  "text": "превет- ",
+  "expected": null
+ },
+ {
+  "text": "teh.org",
+  "caret": 4,
+  "expected": null
+ },
+ {
+  "text": "`echo teh ",
+  "expected": null
+ },
+ {
+  "text": "`echo teh` teh ",
+  "expected": {
+   "start": 11,
+   "before": "teh",
+   "after": "the"
+  }
+ },
+ {
+  "text": "``teh` teh `` teh ",
+  "expected": {
+   "start": 14,
+   "before": "teh",
+   "after": "the"
+  }
+ },
+ {
+  "text": "``превет `` teh ",
+  "expected": {
+   "start": 12,
+   "before": "teh",
+   "after": "the"
+  }
+ },
+ {
+  "text": "````\n`teh`\n````\nteh ",
+  "expected": {
+   "start": 16,
+   "before": "teh",
+   "after": "the"
+  }
+ },
+ {
+  "text": "````\nпревет\n````\n",
+  "expected": null
+ },
+ {
+  "text": "```\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nteh ",
+  "expected": null
+ },
+ {
+  "text": "\\` teh ",
+  "expected": {
+   "start": 3,
+   "before": "teh",
+   "after": "the"
+  }
+ },
+ {
+  "text": "\\\\` teh ",
+  "expected": null
+ },
+ {
+  "text": "src=\"teh ",
+  "expected": null
+ },
+ {
+  "text": "src=\"teh\" teh ",
+  "expected": {
+   "start": 10,
+   "before": "teh",
+   "after": "the"
+  }
+ },
+ {
+  "text": "<a title=\"превет ",
+  "expected": null
+ },
+ {
+  "text": "<a title=\"превет\"> превет ",
+  "expected": {
+   "start": 19,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "<!-- превет ",
+  "expected": null
+ },
+ {
+  "text": "<!-- превет --> превет ",
+  "expected": {
+   "start": 16,
+   "before": "превет",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "<br> teh ",
+  "expected": {
+   "start": 5,
+   "before": "teh",
+   "after": "the"
+  }
+ },
+ {
+  "text": "ва скока ",
+  "expected": {
+   "start": 0,
+   "before": "ва скока",
+   "after": "во сколько"
+  }
+ },
+ {
+  "text": "ну ва скока ",
+  "expected": {
+   "start": 3,
+   "before": "ва скока",
+   "after": "во сколько"
+  }
+ },
+ {
+  "text": "врят ли ",
+  "expected": {
+   "start": 0,
+   "before": "врят ли",
+   "after": "вряд ли"
+  }
+ },
+ {
+  "text": "Я сказал, врят ли!",
+  "expected": {
+   "start": 10,
+   "before": "врят ли",
+   "after": "вряд ли"
+  }
+ },
+ {
+  "text": "в  принцепе ",
+  "expected": null
+ },
+ {
+  "text": "в принцепе ",
+  "expected": {
+   "start": 0,
+   "before": "в принцепе",
+   "after": "в принципе"
+  }
+ },
+ {
+  "text": "в принцепе",
+  "caret": 11,
+  "expected": null
+ },
+ {
+  "text": "ghbdtn ",
+  "expected": {
+   "start": 0,
+   "before": "ghbdtn",
+   "after": "привет"
+  }
+ },
+ {
+  "text": "Ghbdtn ",
+  "expected": {
+   "start": 0,
+   "before": "Ghbdtn",
+   "after": "Привет"
+  }
+ },
+ {
+  "text": "руддщ ",
+  "expected": {
+   "start": 0,
+   "before": "руддщ",
+   "after": "hello"
+  }
+ },
+ {
+  "text": "РУДДЩ ",
+  "expected": {
+   "start": 0,
+   "before": "РУДДЩ",
+   "after": "HELLO"
+  }
+ },
+ {
+  "text": "cgfcb,j ",
+  "expected": {
+   "start": 0,
+   "before": "cgfcb,j",
+   "after": "спасибо"
+  }
+ },
+ {
+  "text": "to` ",
+  "expected": {
+   "start": 0,
+   "before": "to`",
+   "after": "ещё"
+  }
+ },
+ {
+  "text": "Gj;fkeqcnf!",
+  "expected": {
+   "start": 0,
+   "before": "Gj;fkeqcnf",
+   "after": "Пожалуйста"
+  }
+ },
+ {
+  "text": "держи меня за руку ",
+  "expected": null
+ },
+ {
+  "text": "hello мир ",
+  "expected": null
+ },
+ {
+  "text": "ghbdtn ",
+  "expected": null,
+  "layout": false
+ },
+ {
+  "text": "teh ",
+  "expected": {
+   "start": 0,
+   "before": "teh",
+   "after": "the"
+  },
+  "layout": false
+ },
+ {
+  "text": "to` ",
+  "expected": null,
+  "layout": false
+ },
+ {
+  "text": "гитхаб ",
+  "expected": {
+   "start": 0,
+   "before": "гитхаб",
+   "after": "GitHub"
+  },
+  "snippets": "гитхаб=GitHub\n/спс=Спасибо!\n/почта=user@example.org\n/brb=Back soon\nпревет=здарова"
+ },
+ {
+  "text": "Гитхаб ",
+  "expected": {
+   "start": 0,
+   "before": "Гитхаб",
+   "after": "GitHub"
+  },
+  "snippets": "гитхаб=GitHub\n/спс=Спасибо!\n/почта=user@example.org\n/brb=Back soon\nпревет=здарова"
+ },
+ {
+  "text": "превет ",
+  "expected": {
+   "start": 0,
+   "before": "превет",
+   "after": "здарова"
+  },
+  "snippets": "гитхаб=GitHub\n/спс=Спасибо!\n/почта=user@example.org\n/brb=Back soon\nпревет=здарова"
+ },
+ {
+  "text": "/спс ",
+  "expected": {
+   "start": 0,
+   "before": "/спс",
+   "after": "Спасибо!"
+  },
+  "snippets": "гитхаб=GitHub\n/спс=Спасибо!\n/почта=user@example.org\n/brb=Back soon\nпревет=здарова"
+ },
+ {
+  "text": "/СПС ",
+  "expected": {
+   "start": 0,
+   "before": "/СПС",
+   "after": "Спасибо!"
+  },
+  "snippets": "гитхаб=GitHub\n/спс=Спасибо!\n/почта=user@example.org\n/brb=Back soon\nпревет=здарова"
+ },
+ {
+  "text": "/почта ",
+  "expected": {
+   "start": 0,
+   "before": "/почта",
+   "after": "user@example.org"
+  },
+  "snippets": "гитхаб=GitHub\n/спс=Спасибо!\n/почта=user@example.org\n/brb=Back soon\nпревет=здарова"
+ },
+ {
+  "text": "/brb ",
+  "expected": {
+   "start": 0,
+   "before": "/brb",
+   "after": "Back soon"
+  },
+  "snippets": "гитхаб=GitHub\n/спс=Спасибо!\n/почта=user@example.org\n/brb=Back soon\nпревет=здарова"
+ },
+ {
+  "text": "/гитхаб ",
+  "expected": null,
+  "snippets": "гитхаб=GitHub\n/спс=Спасибо!\n/почта=user@example.org\n/brb=Back soon\nпревет=здарова"
+ },
+ {
+  "text": "/неизвестно ",
+  "expected": null,
+  "snippets": "гитхаб=GitHub\n/спс=Спасибо!\n/почта=user@example.org\n/brb=Back soon\nпревет=здарова"
+ },
+ {
+  "text": "мойгитхаб ",
+  "expected": null,
+  "snippets": "гитхаб=GitHub\n/спс=Спасибо!\n/почта=user@example.org\n/brb=Back soon\nпревет=здарова"
+ },
+ {
+  "text": "@гитхаб ",
+  "expected": null,
+  "snippets": "гитхаб=GitHub\n/спс=Спасибо!\n/почта=user@example.org\n/brb=Back soon\nпревет=здарова"
+ },
+ {
+  "text": "https://example.org/гитхаб ",
+  "expected": null,
+  "snippets": "гитхаб=GitHub\n/спс=Спасибо!\n/почта=user@example.org\n/brb=Back soon\nпревет=здарова"
+ },
+ {
+  "text": "гитхаб ",
+  "expected": null,
+  "snippets": "гитхаб=GitHub",
+  "ignored": "ГИТХАБ"
+ },
+ {
+  "text": "превет ",
+  "expected": null,
+  "ignored": "Превет"
+ },
+ {
+  "text": "ва скока ",
+  "expected": null,
+  "ignored": "ва"
+ },
+ {
+  "text": "врят ли ",
+  "expected": null,
+  "ignored": "ли"
+ },
+ {
+  "text": "превет ghbdtn ",
+  "expected": null,
+  "ignored": "превет; ghbdtn"
+ },
+ {
+  "text": "щас спс пж чё чо норм крч короч хз оч рил имба бро лол окей ааааа приветик",
+  "expected": null
+ },
+ {
+  "text": "Дима Саша Паша Катя Маша Настя Лёша Артём Миша Егор Олег Тимур Даня Алиса Лера Юля",
+  "expected": null
+ },
+ {
+  "text": "г ул д кв стр руб коп им тел см рис e.g. etc vs",
+  "expected": null
+ },
+ {
+  "text": "google.com github.com ya.ru файл.рф папка/file.name http://localhost:3000/teh",
+  "expected": null
+ },
+ {
+  "text": "API URL HTTP HTML SQL TLS CSS GPU CPU DNS PDF USB SDK XML UTC FPS CSV",
+  "expected": null
+ },
+ {
+  "text": "iOS iPhone macOS eBay JavaScript untypo foo.bar x64 WiFi GitHub",
+  "expected": null
+ }
+]

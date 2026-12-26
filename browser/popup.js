@@ -37,7 +37,7 @@ async function disable() {
     const filter = { ids: [site.id] };
     if ((await chrome.scripting.getRegisteredContentScripts(filter)).length)
       await chrome.scripting.unregisterContentScripts(filter);
-    await chrome.permissions.remove({ origins: [site.pattern] });
+    await chrome.permissions.remove({ origins: [site.pattern] }).catch(() => false);
   }
   render(null);
   notify("Правки отключены. Настройки этого сайта удалены.");

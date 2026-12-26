@@ -24,7 +24,7 @@ public sealed partial class CorrectionEngine
         set => ignored = new(value, StringComparer.OrdinalIgnoreCase);
     }
 
-    public Dictionary<string, string> Snippets { get; set; } = new();
+    public Dictionary<string, string> Snippets { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, string> Personal { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public bool AutoLayout { get; set; } = true;
 
@@ -43,18 +43,16 @@ public sealed partial class CorrectionEngine
         if (text[end] == '\n' && end > 0 && text[end - 1] == '\r') end--;
         var edit = EndingAt(text, end, 0);
         if (edit == null) return null;
-        return text.AsSpan(0, edit.Start).Count('\u0060') % 2 == 0 ? edit : null;
+        return ProtectedContext(text, edit.Start) ? null : edit;
     }
 
     public string Correct(string text)
     {
         var result = new StringBuilder();
         int copied = 0;
-        bool code = false;
         for (int end = 0; end <= text.Length; end++)
         {
-            if (end < text.Length && text[end] == '\u0060') code = !code;
-            if (code || EndingAt(text, end, copied) is not { } edit) continue;
+            if (EndingAt(text, end, copied) is not { } edit || ProtectedContext(text, edit.Start)) continue;
             result.Append(text, copied, edit.Start - copied).Append(edit.After);
             copied = end;
         }
@@ -76,11 +74,11 @@ public sealed partial class CorrectionEngine
         while (start > copied && end - start < 96 &&
                (char.IsLetterOrDigit(text[start - 1]) || text[start - 1] is '_' or '-')) start--;
         // Some Russian letters occupy punctuation keys, e.g. "cgfcb,j" → "спасибо".
-        if (AutoLayout && start > copied && ",.;[]'".Contains(text[start - 1]))
+        if (AutoLayout && start > copied && "`,.;[]'".Contains(text[start - 1]))
         {
             int full = start;
             while (full > copied && end - full < 96 &&
-                   (char.IsLetter(text[full - 1]) || ",.;[]'".Contains(text[full - 1]))) full--;
+                   (char.IsLetter(text[full - 1]) || "`,.;[]'".Contains(text[full - 1]))) full--;
             if (CanStart(text, full) && !ignored.Contains(text[full..end]) &&
                 WrongLayout.TryGetValue(text[full..end].ToLowerInvariant(), out var word))
                 return WithCase(full, text[full..end], word);
@@ -127,6 +125,79 @@ public sealed partial class CorrectionEngine
 
     private static bool CanStart(string text, int start) =>
         start == 0 || char.IsWhiteSpace(text[start - 1]) || Opening.Contains(text[start - 1]);
+
+    // Same run-length backtick rule as browser/engine.js codeWidth: an escaped backtick
+    // outside code is literal; inside code a run closes by exact span width (or >= fence width).
+    internal static int CodeWidth(ReadOnlySpan<char> text, int width = 0)
+    {
+        int i = 0;
+        while (i < text.Length)
+        {
+            if (text[i] != '\u0060') { i++; continue; }
+            int runStart = i;
+            while (i < text.Length && text[i] == '\u0060') i++;
+            int len = i - runStart;
+            if (width == 0 && Escaped(text, runStart)) continue;
+            if (width == 0) width = len;
+            else if (len == width || (width >= 3 && len > width)) width = 0;
+        }
+        return width;
+    }
+
+    private static bool Escaped(ReadOnlySpan<char> text, int index)
+    {
+        int backslashes = 0;
+        for (int i = index - 1; i >= 0 && text[i] == '\\'; i--) backslashes++;
+        return backslashes % 2 == 1;
+    }
+
+    // Protected code intervals [Start, End) for Polish, using the same scanner as Correct.
+    internal static List<(int Start, int End)> CodeSpans(string text)
+    {
+        var spans = new List<(int Start, int End)>();
+        int width = 0, openStart = -1, i = 0;
+        while (i < text.Length)
+        {
+            if (text[i] != '\u0060') { i++; continue; }
+            int runStart = i;
+            while (i < text.Length && text[i] == '\u0060') i++;
+            int len = i - runStart;
+            if (width == 0)
+            {
+                if (!Escaped(text.AsSpan(), runStart)) { width = len; openStart = runStart; }
+            }
+            else if (len == width || (width >= 3 && len > width))
+            {
+                width = 0;
+                spans.Add((openStart, i));
+            }
+        }
+        if (width != 0) spans.Add((openStart, text.Length));
+        return spans;
+    }
+
+    internal static bool ProtectedContext(string text, int start, int width = 0)
+    {
+        if (start < 0 || start > text.Length) return false;
+        ReadOnlySpan<char> prefix = text.AsSpan(0, start);
+        if (start >= 2 && prefix[^1] is '«' or '“' or '„' or '"' && !char.IsWhiteSpace(prefix[^2]))
+            return true;
+        if (start > 0)
+        {
+            int lt = prefix.LastIndexOf('<');
+            if (lt > prefix.LastIndexOf('>') && IsTagStart(prefix[lt..])) return true;
+        }
+        return CodeWidth(prefix, width) != 0;
+    }
+
+    private static bool IsTagStart(ReadOnlySpan<char> tag)
+    {
+        if (tag.Length < 2 || tag[0] != '<') return false;
+        int i = tag[1] == '/' ? 2 : 1;
+        if (i >= tag.Length) return false;
+        char c = tag[i];
+        return c is '!' or '?' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+    }
 
     private static TextEdit? WithCase(int start, string before, string after)
     {

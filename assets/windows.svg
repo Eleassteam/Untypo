@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="142" height="36" viewBox="0 0 142 36" role="img" aria-label="Windows x64">
+<title>Windows x64</title>
+<g font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Arial, sans-serif" fill="#f0f3f6">
+<rect x=".5" y=".5" width="141" height="35" rx="8" fill="#14191f" stroke="#3d444d"/>
+<g transform="translate(14 8) scale(0.8)" fill="none" stroke="#f0f3f6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path fill="#f0f3f6" stroke="none" d="M2 4l8.6-1.2v8.3H2zm10.5-1.5L22 1v10.1h-9.5zM2 13h8.6v8.2L2 20zm10.5 0H22v10l-9.5-1.5z"/></g><text font-size="14" font-weight="500" x="42" y="23">Windows x64</text>
+</g></svg>

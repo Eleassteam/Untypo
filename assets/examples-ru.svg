@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="120" viewBox="0 0 800 120" role="img" aria-label="Смена раскладки · Исправление опечаток">
+<title>Смена раскладки · Исправление опечаток</title>
+<g font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Arial, sans-serif" fill="#f0f3f6">
+<g transform="translate(0 0)">
+ <rect x="1" y="1" width="390" height="118" rx="12" fill="#10151b" stroke="#343b45" stroke-width="1.5"/>
+ <g transform="translate(32 36) scale(1.65)" fill="none" stroke="#f0f3f6" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="5" width="22" height="14" rx="2.5"/><path d="M4.5 9h.1m3.6 0h.1m3.6 0h.1m3.6 0h.1m3.6 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15h8"/></g>
+ <text font-weight="600" font-size="21" x="96" y="48">Смена раскладки</text>
+ <text font-size="22" font-style="italic" x="96" y="87" fill="#bbc1ca">ghbdtn</text>
+ <path d="M202 80h28m-7-7 7 7-7 7" stroke="#ccd1da" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+ <text font-size="22" x="250" y="87">привет</text>
+</g>
+<g transform="translate(408 0)">
+ <rect x="1" y="1" width="390" height="118" rx="12" fill="#10151b" stroke="#343b45" stroke-width="1.5"/>
+ <g transform="translate(32 36) scale(1.65)" fill="none" stroke="#f0f3f6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 16 13-13q1.6-1.6 3.2 0l1.8 1.8q1.6 1.6 0 3.2L8 21l-6 1zM14 5l5 5M3 16l5 5"/></g>
+ <text font-weight="600" font-size="21" x="96" y="48">Исправление опечаток</text>
+ <text font-size="22" font-style="italic" x="96" y="87" fill="#bbc1ca">севодня</text>
+ <path d="M202 80h28m-7-7 7 7-7 7" stroke="#ccd1da" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+ <text font-size="22" x="250" y="87">сегодня</text>
+</g>
+</g></svg>

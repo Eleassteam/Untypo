@@ -20,11 +20,134 @@ internal static class Program
         {
             if (args.Contains("--fields")) return HiddenFields.Host();
             Run();
+            ReplacementLimits();
+            LayoutTyping();
+            PendingRewrite();
             HiddenFields.CrossProcess(Check);
             Console.WriteLine($"Desktop: {passed} passed");
             return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+    }
+
+    private static void PendingRewrite()
+    {
+        foreach (string action in new[] { "Esc", "change source", "change result", "timeout", "success" })
+        {
+            var server = new PendingChat();
+            using var http = new HttpClient(server) { BaseAddress = new Uri("http://127.0.0.1:11434/api/") };
+            string? inserted = null;
+            using var capsule = new Capsule(new Writer("local", http), new CorrectionEngine(),
+                "напиши что я не смогу приехать завтра в 15:40", text => { inserted = text; return false; });
+            var source = (TextBox)capsule.Controls.Find("Source", true).Single();
+            var result = (TextBox)capsule.Controls.Find("Result", true).Single();
+            _ = capsule.Handle;
+            result.Text = "Моя правка";
+            var task = capsule.ProcessText();
+            Check($"no insert while waiting [{action}]",
+                HiddenFields.Command(capsule, Keys.Control | Keys.Shift | Keys.Enter) && inserted == null);
+            if (action == "Esc") HiddenFields.Command(capsule, Keys.Escape);
+            if (action == "change source") source.Text = "Новая фраза";
+            if (action == "change result") result.Text = "Новый ответ";
+            if (action == "timeout") server.Timeout();
+            else server.Complete();
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            while (!task.IsCompleted && timer.ElapsedMilliseconds < 2000) Application.DoEvents();
+            string expected = action switch
+            {
+                "success" => "Я не смогу приехать завтра в 15:40.",
+                "change source" => "",
+                "change result" => "Новый ответ",
+                _ => "Моя правка"
+            };
+            Check($"capsule text after {action}", task.IsCompletedSuccessfully && result.Text == expected);
+            if (action is "Esc" or "change source" or "change result")
+                Check($"stopped the pending request [{action}]", server.Cancelled);
+            HiddenFields.Command(capsule, Keys.Control | Keys.Shift | Keys.Enter);
+            Check($"only the current result can be inserted [{action}]", inserted == (result.TextLength == 0 ? null : result.Text));
+        }
+    }
+
+    private static void LayoutTyping()
+    {
+        using var box = new TextBox();
+        var live = new LiveSession(new CorrectionEngine());
+        Field Read() => NativeField.Read(box.Handle)!;
+        foreach (var suffix in new[] { "", "после" })
+        foreach (var (keys, word) in new[] { ("cgfcb,j", "спасибо"), ("hf,jnf.", "работаю"),
+            ("nfr;t", "также"), ("ghtl]zdbnm", "предъявить"), ("cgfcb,", "спаси,") })
+        {
+            box.Text = "до " + suffix;
+            box.Select(3, 0);
+            live.IgnoreNext(Read());
+            foreach (char key in keys)
+            {
+                box.SelectedText = key.ToString();
+                live.Observe(Read());
+            }
+            box.SelectedText = " ";
+            Check($"layout typed key by key [{keys}]",
+                live.Observe(Read()) && box.Text == $"до {word} {suffix}" && box.SelectionStart == word.Length + 4);
+            Check($"layout undo [{keys}]", live.Undo(Read()) && box.Text == $"до {keys} {suffix}" &&
+                box.SelectionStart == keys.Length + 4);
+        }
+    }
+
+    private static void ReplacementLimits()
+    {
+        using var changed = new RichTextBox { Text = "превет севодня " };
+        changed.Select(changed.TextLength, 0);
+        var initial = NativeField.Read(changed.Handle)!;
+        changed.TextChanged += (_, _) =>
+        {
+            if (changed.Text != "превет сегодня ") return;
+            changed.Text = "другой текст";
+            changed.Select(2, 4);
+        };
+        Check("RichEdit batch stops before moving a new selection after a concurrent edit",
+            !NativeField.ReplaceEdits(initial, [(7, 7, "сегодня"), (0, 6, "привет")], 15, false, out _) &&
+            NativeField.Read(changed.Handle) is { Text: "другой текст", Start: 2, End: 6 });
+
+        using var shortBox = new RichTextBox { MaxLength = 14 };
+        var live = new LiveSession(new CorrectionEngine());
+        Field Read() => NativeField.Read(shortBox.Handle)!;
+        live.Observe(Read());
+        shortBox.AppendText("незнаю превет ");
+        var raw = Read();
+        Check("RichEdit batch over MaxLength changes neither word nor caret",
+            !live.Observe(raw) && Read() == raw && !live.Undo(Read()));
+        shortBox.MaxLength = 15;
+        live.Reset();
+        shortBox.Clear();
+        live.Observe(Read());
+        shortBox.AppendText("незнаю превет ");
+        Check("RichEdit batch exactly at MaxLength can be undone",
+            live.Observe(Read()) && shortBox.Text == "не знаю привет " && live.Undo(Read()) && Read() == raw);
+
+        foreach (var (typed, corrected) in new[] { ("a word ", "long b "), ("word a ", "b long ") })
+        {
+            using var mixed = new RichTextBox { MaxLength = 7 };
+            var session = new LiveSession(new CorrectionEngine { Personal = { ["a"] = "long", ["word"] = "b" } });
+            session.Observe(NativeField.Read(mixed.Handle)!);
+            mixed.AppendText(typed);
+            var source = NativeField.Read(mixed.Handle)!;
+            Check($"RichEdit makes room for expansions and undo at the limit [{typed}]",
+                session.Observe(source) && mixed.Text == corrected && session.Undo(NativeField.Read(mixed.Handle)!) &&
+                NativeField.Read(mixed.Handle) == source);
+        }
+
+        // RichEdit counts CRLF as one caret position but two units in WM_GETTEXTLENGTH.
+        using var lines = new RichTextBox { Text = new string('а', 65527) + "\nнезнаю " };
+        lines.Select(lines.TextLength, 0);
+        var before = NativeField.Read(lines.Handle)!;
+        Check("RichEdit manual expansion must stay readable with CRLF",
+            !NativeField.Replace(before, 65528, 6, "не знаю", 65535) && NativeField.Read(lines.Handle) == before);
+        Check("RichEdit batch expansion must stay readable with CRLF",
+            !NativeField.ReplaceEdits(before, [(65528, 6, "не знаю")], 65536, false, out _) &&
+            NativeField.Read(lines.Handle) == before);
+        Check("RichEdit checks intermediate CRLF sizes even when final size fits",
+            !NativeField.ReplaceEdits(before, [(65534, 1, "\r"), (65527, 1, " ")], 65535, false, out _) &&
+            NativeField.Read(lines.Handle) == before);
     }
 
     private static void Run()
@@ -154,7 +277,15 @@ internal static class Program
         Check("wheel uses original text", editor.Text == "Лишнее отличный слово");
         editor.Undo();
         Check("one native undo for wheel", editor.Text == "Лишнее крутой слово");
-        using var capsule = new Capsule(new Preferences(), new CorrectionEngine(), "Слушай, я не приду.", _ => true);
+        editor.Text = "текст";
+        var manual = NativeField.Read(editor.Handle)!;
+        Check("manual draft change can be undone in Windows",
+            NativeField.Replace(manual, 5, 0, " без автозамены", 20) && editor.CanUndo);
+        Check("autocorrection shortcut never rolls back unrelated typing",
+            HiddenFields.Command(work, Keys.Control | Keys.Alt | Keys.Z) && editor.Text == "текст без автозамены");
+        editor.Undo();
+        Check("normal undo remains available after refusing the shortcut", editor.Text == "текст");
+        using var capsule = new Capsule(new Writer(""), new CorrectionEngine(), "Слушай, я не приду.", _ => true);
         Check("capsule hidden native layout", HiddenFields.Layout(capsule, capsule.Controls.Find("Result", true).Single()));
         capsule.Preview(ActionKind.Shorten, 1);
         Check("local result in capsule", ((TextBox)capsule.Controls.Find("Result", true).Single()).Text == "Я не приду.");
@@ -173,6 +304,11 @@ internal static class Program
         Check("second correction undone", editing.Observe(Read()) && editing.Undo(Read()));
         input2.AppendText("превет ");
         Check("respects twice rejected edits", !editing.Observe(Read()) && engine.Ignored.Contains("превет"));
+        editing.ApplyPreferences(new Preferences { AutoLayout = false, Ignored = "севодня" });
+        editing.IgnoreNext(Read());
+        input2.AppendText("Превет севодня ");
+        Check("session exceptions survive a settings change alongside permanent ones",
+            !editing.Observe(Read()) && input2.Text.EndsWith("Превет севодня ", StringComparison.Ordinal));
         input2.AppendText("незнаю ");
         Check("caret moves on expansion", editing.Observe(Read()) && input2.SelectionStart == input2.TextLength && input2.Text.EndsWith("не знаю "));
         Check("reject missing focus", !NativeField.Replace(Read(), 0, 2, "AB", 2, true));

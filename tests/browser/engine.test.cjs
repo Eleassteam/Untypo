@@ -22,6 +22,21 @@ function shippedRules() {
 
 const edit = createEditor(rules);
 
+test("a punctuation key inside a layout word is not committed prematurely", () => {
+  const correct = createEditor(shippedRules());
+  for (const [keys, word] of [["cgfcb,j", "спасибо"], ["Xnj,s", "Чтобы"], ["hf,jnf.", "работаю"],
+    ["nfr;t", "также"], ["ghtl]zdbnm", "предъявить"], ["clth;fnm", "сдержать"],
+    ["cgfcb,", "спаси,"], ["cktle.obq", "следующий"], ["ltkf.n", "делают"]]) {
+    let value = "✨ ";
+    for (const key of keys + " ") {
+      value += key;
+      const change = correct(value);
+      if (change) value = value.slice(0, change.start) + change.after + key;
+    }
+    assert.equal(value, "✨ " + word + " ", keys);
+  }
+});
+
 test("shipped dictionary works with layouts and mistaken Caps Lock", () => {
   const correct = createEditor(shippedRules());
   for (const [value, expected] of [["пРИВЕТ", "Привет"], ["пРЕВЕТ", "Привет"], ["hELLO", "Hello"],

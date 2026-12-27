@@ -50,6 +50,8 @@ Equal("Привет, мир!", engine.Correct("Ghbdtn, vbh!"), "EN keys to RU");
 Equal("HELLO", engine.Correct("РУДДЩ"), "RU keys to EN");
 Equal("держи меня за руку", engine.Correct("держи меня за руку"), "real Russian words are not a layout error");
 Equal("спасибо", engine.Correct("cgfcb,j"), "punctuation inside a layout error");
+Equal("я работаю, думаю и делаю", engine.Correct("я hf,jnf., levf. и ltkf."), "a period key can finish a Russian word");
+Equal("так; привет!", engine.Correct("nfr; ghbdtn!"), "keep a real separator after a layout prefix");
 Equal("hello мир", engine.Correct("hello мир"), "leave normal words");
 Equal("Привет мир", CorrectionEngine.SwitchLayout("Ghbdtn vbh"), "manual RU layout");
 Equal("Hello world", CorrectionEngine.SwitchLayout("Руддщ цщкдв"), "manual EN layout");
@@ -140,8 +142,7 @@ foreach (var item in fixtureDoc.RootElement.EnumerateArray())
             if (key.StartsWith('/')) local.Snippets[key] = value; else local.Personal[key] = value;
         }
     if (item.TryGetProperty("ignored", out var ignoredEl))
-        local.Ignored = new(ignoredEl.GetString()!.Split(new[] { ' ', ',', ';', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries),
-            StringComparer.OrdinalIgnoreCase);
+        local.Ignored = CorrectionEngine.ParseIgnored(ignoredEl.GetString()!);
 
     string inputText = item.GetProperty("text").GetString()!;
     int caretPos = item.TryGetProperty("caret", out var caretEl) ? caretEl.GetInt32() : inputText.Length;

@@ -17,16 +17,14 @@ internal sealed class Capsule : Form
     private CancellationTokenSource? pending;
     private Wheel wheel = new();
     private int level = 1;
-    private bool updating;
-    private readonly bool hasModel;
+    private bool updating, edited;
 
-    public Capsule(Preferences prefs, CorrectionEngine engine, string initial, Func<string, bool>? insert,
-        ActionKind start = ActionKind.Thought, string app = "untypo")
+    public Capsule(Writer writer, CorrectionEngine engine, string initial, Func<string, bool>? insert,
+        ActionKind start = ActionKind.Thought)
     {
         this.engine = engine;
         this.insert = insert;
-        writer = new Writer(prefs.Model) { Style = prefs.StyleFor(app) };
-        hasModel = prefs.Model != "";
+        this.writer = writer;
         Text = "untypo  /  Капсула";
         MinimumSize = new Size(540, 445);
         ClientSize = new Size(640, 470);
@@ -42,7 +40,7 @@ internal sealed class Capsule : Form
             wheel = new();
             Preview((ActionKind)actions.SelectedIndex, 1);
         };
-        var run = Btn(hasModel ? "Обработать в Ollama" : "Обработать", async () => await ProcessText());
+        var run = Btn(writer.HasModel ? "Обработать в Ollama" : "Обработать", async () => await ProcessText());
         var close = Btn("Закрыть", Close);
         CancelButton = close;
         apply = Btn("Вставить", Insert);
@@ -61,8 +59,12 @@ internal sealed class Capsule : Form
         };
         result.TextChanged += (_, _) =>
         {
-            if (!updating) CancelRequest();
-            apply.Enabled = actions.SelectedIndex != (int)ActionKind.Check && result.TextLength > 0;
+            if (!updating)
+            {
+                edited = result.TextLength > 0;
+                CancelRequest();
+            }
+            UpdateInsert();
         };
         FormClosing += (_, _) => CancelRequest();
         if (source.TextLength != 0) Preview(start, 1);
@@ -70,10 +72,16 @@ internal sealed class Capsule : Form
         Shown += (_, _) => source.Focus();
     }
 
+    private void UpdateInsert() => apply.Enabled = pending == null &&
+        actions.SelectedIndex != (int)ActionKind.Check && result.TextLength > 0;
+
     private void CancelRequest()
     {
-        pending?.Cancel();
+        if (pending is not { } request) return;
         pending = null;
+        request.Cancel();
+        hint.Text = "Запрос отменён.";
+        UpdateInsert();
     }
 
     private void Original()
@@ -85,11 +93,12 @@ internal sealed class Capsule : Form
 
     private void ShowResult(string value, string notice)
     {
+        edited = false;
         updating = true;
         result.Text = value.ReplaceLineEndings();
         updating = false;
         hint.Text = notice;
-        apply.Enabled = actions.SelectedIndex != (int)ActionKind.Check && result.TextLength > 0;
+        UpdateInsert();
     }
 
     internal void Preview(ActionKind kind, int strength)
@@ -110,15 +119,15 @@ internal sealed class Capsule : Form
         }
         string quick = kind == ActionKind.Proofread ? engine.Polish(text) : Writer.Quick(kind, text, strength);
         ShowResult(quick, quick == text
-            ? hasModel ? "Быстрой замены нет. Попробуйте обработку в Ollama." : "Нет локального варианта. Для свободной редактуры выберите модель в настройках."
+            ? writer.HasModel ? "Быстрой замены нет. Попробуйте обработку в Ollama." : "Нет локального варианта. Для свободной редактуры выберите модель в настройках."
             : $"{Title(kind)} · {strength} из 3. Проверьте вариант перед вставкой.");
     }
 
-    private async Task ProcessText()
+    internal async Task ProcessText()
     {
         var kind = (ActionKind)actions.SelectedIndex;
         if (string.IsNullOrWhiteSpace(source.Text)) { hint.Text = "Введите текст."; return; }
-        if (!hasModel) { Preview(kind, level); return; }
+        if (!writer.HasModel) { Preview(kind, level); return; }
         CancelRequest();
         using var request = new CancellationTokenSource();
         pending = request;
@@ -129,7 +138,12 @@ internal sealed class Capsule : Form
             var response = await writer.RewriteAsync(kind, source.Text, level, request.Token);
             if (pending != request || IsDisposed) return;
             pending = null;
-            if (!response.UsedModel && kind is ActionKind.Check or ActionKind.Proofread)
+            if (!response.UsedModel && edited)
+            {
+                hint.Text = "Не удалось получить новый вариант. Ваша правка осталась в поле.";
+                UpdateInsert();
+            }
+            else if (!response.UsedModel && kind is ActionKind.Check or ActionKind.Proofread)
             {
                 Preview(kind, level);
                 hint.Text = "Модель недоступна. Показан результат по правилам.";
@@ -160,7 +174,6 @@ internal sealed class Capsule : Form
         if (keys == Keys.Escape && pending != null)
         {
             CancelRequest();
-            Preview((ActionKind)actions.SelectedIndex, level);
             return true;
         }
         return base.ProcessCmdKey(ref msg, keys);

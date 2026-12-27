@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "untypo",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Исправляет опечатки и неверную раскладку на выбранных сайтах. Работает локально.",
   "minimum_chrome_version": "102",
   "permissions": [

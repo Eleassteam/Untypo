@@ -5,6 +5,8 @@
   const { createEditor, typedBoundary, codeWidth } = untypoEngine;
   const { safeField, apply, canUndo, reverse } = untypoFields;
   let edit, undo, generation = 0;
+  // Only explicit undos contribute. Keep words in this document, never in site storage.
+  const declined = new Map();
 
   function supported(field) {
     return field?.isContentEditable || field?.localName === "textarea" ||
@@ -94,7 +96,8 @@
     const state = snapshot(e.target);
     if (!state) return;
     const change = edit(state.text, state.caret, state.previousWidth);
-    if (change) undo = apply(state, change, patch => replace(state, patch));
+    if (change && declined.get(change.before.toLowerCase()) !== 2)
+      undo = apply(state, change, patch => replace(state, patch));
   }
 
   chrome.runtime.onMessage.addListener((action, sender, reply) => {
@@ -106,7 +109,12 @@
     }
     const saved = undo;
     undo = null;
-    reply(reverse(state, saved, change => replace(state, change)));
+    const restored = reverse(state, saved, change => replace(state, change));
+    if (restored && saved.before.length <= 64 && !saved.before.startsWith("/")) {
+      const word = saved.before.toLowerCase();
+      declined.set(word, (declined.get(word) || 0) + 1);
+    }
+    reply(restored);
   });
 
   function onFocus(event) {
@@ -129,7 +137,9 @@
 
   globalThis.untypoReady = () => edit ? undefined : configure().catch(() => {});
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && changes[origin]) configure().catch(() => {});
+    if (area !== "local" || !changes[origin]) return;
+    if (!changes[origin].newValue) declined.clear();
+    configure().catch(() => {});
   });
   return configure().catch(() => {});
 })();

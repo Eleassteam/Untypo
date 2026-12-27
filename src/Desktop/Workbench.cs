@@ -26,8 +26,8 @@ internal sealed partial class Workbench : Form
     public Workbench(Preferences prefs, bool invalidFile = false)
     {
         options = prefs;
-        options.Apply(engine);
         live = new(engine);
+        live.ApplyPreferences(options);
         Text = "untypo  /  Черновик";
         KeyPreview = true;
         MinimumSize = new Size(590, 420);
@@ -147,7 +147,7 @@ internal sealed partial class Workbench : Form
         {
             if (settings.ShowDialog(this) != DialogResult.OK || settings.Result is not { } changed) return;
             options = changed;
-            options.Apply(engine);
+            live.ApplyPreferences(options);
             if (!options.KeepDrafts) { remember.Stop(); history.Clear(); }
             var warning = bridge?.Configure(Handle, options.Hotkeys, paused);
             status.Text = string.IsNullOrEmpty(warning) ? Mode() : warning;
@@ -221,8 +221,9 @@ internal sealed partial class Workbench : Form
     {
         busy = true;
         range ??= target;
-        using var dialog = new Capsule(options, engine, source ?? range?.Selection ?? "",
-            target == null ? null : value => Insert(target, range!, value), start, app ?? bridge?.Origin(target) ?? "untypo");
+        var writer = new Writer(options.Model) { Style = options.StyleFor(app ?? bridge?.Origin(target) ?? "untypo") };
+        using var dialog = new Capsule(writer, engine, source ?? range?.Selection ?? "",
+            target == null ? null : value => Insert(target, range!, value), start);
         try
         {
             if (target?.Handle == draft.Handle) { dialog.ShowDialog(this); draft.Focus(); }
@@ -311,7 +312,12 @@ internal sealed partial class Workbench : Form
         if (wheelSource != null && keys == Keys.Enter) { FinishWheel(true); return true; }
         if (keys == (Keys.Control | Keys.Alt | Keys.Space)) { EditDraft(ActionKind.Thought); return true; }
         if (keys == (Keys.Control | Keys.Alt | Keys.B)) { ClipboardCapsule(); return true; }
-        if (keys == (Keys.Control | Keys.Alt | Keys.Z)) { Undo(); return true; }
+        if (keys == (Keys.Control | Keys.Alt | Keys.Z))
+        {
+            if (NativeField.Read(draft.Handle) is not { } field || !TryUndo(field))
+                status.Text = "Нет доступной отмены.";
+            return true;
+        }
         if (keys == (Keys.Control | Keys.Alt | Keys.J)) { AddPocket(draft.SelectedText); return true; }
         if (keys == (Keys.Control | Keys.Alt | Keys.P)) { TogglePause(); return true; }
         return base.ProcessCmdKey(ref msg, keys);

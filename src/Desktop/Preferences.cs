@@ -54,7 +54,7 @@ internal sealed class Preferences
     public void Apply(CorrectionEngine engine)
     {
         engine.AutoLayout = AutoLayout;
-        engine.Ignored = new(Words(Ignored), StringComparer.OrdinalIgnoreCase);
+        engine.Ignored = CorrectionEngine.ParseIgnored(Ignored);
         TrySnippets(Snippets, out var parsed);
         engine.Snippets = new(StringComparer.OrdinalIgnoreCase);
         engine.Personal = new(StringComparer.OrdinalIgnoreCase);

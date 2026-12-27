@@ -54,11 +54,12 @@ PARAMS = {
 NEVER_RU = (
     "норм жиза сорян пжлст имба крип крипи чилл кринж хайп скилл скиллы буст баг баги "
     "фича фичи гайд гайды туториал лайк лайки дизлайк репост подписка стрим стримы стример "
-    "донат донаты эмодзи смайл смайлик"
+    "донат донаты эмодзи смайл смайлик "
+    "пушу войс фейл шортс тыща вебка вебку вебки вебке этож внатуре ржака харош ладн"
 ).split()
 NEVER_EN = (
     "nerf buff noob pls plz thx thnx imho imo idk tbh brb afk lmao rofl bruh yeet poggers "
-    "cringe sus chad laggy noobish"
+    "cringe sus chad laggy noobish ollama oauth nodejs winforms"
 ).split()
 
 PAT_RU = re.compile(r"^[а-яё]+$")

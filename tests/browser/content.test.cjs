@@ -7,9 +7,9 @@ const assert = require("node:assert/strict");
 const content = readFileSync(resolve(__dirname, "../../browser/content.js"), "utf8");
 
 // Isolated boundary for Chrome APIs. No browser, site or personal profile is opened.
-async function page(enabled = true) {
+async function page(enabled = true, options = {}) {
   const origin = "https://example.org";
-  const settings = enabled ? { [origin]: {} } : {};
+  const settings = enabled ? { [origin]: options } : {};
   const listeners = {};
   const field = {
     isConnected: true, localName: "input", type: "text", maxLength: -1,
@@ -57,6 +57,10 @@ async function page(enabled = true) {
       delete settings[origin];
       listeners.change({ [origin]: {} }, "local");
     },
+    async enable() {
+      settings[origin] = options;
+      await context.untypoReady();
+    },
     undo() {
       let result;
       listeners.message("undo", {id:"test"}, value => { result = value; });
@@ -64,6 +68,44 @@ async function page(enabled = true) {
     }
   };
 }
+
+test("two successful undos suppress only that word in the current page until disabled", async () => {
+  const p = await page();
+  p.input();
+  assert.equal(p.undo(), true);
+  p.input();
+  assert.equal(p.undo(), true);
+  p.field.value = "я НЕЗНАЮ сегодня";
+  p.field.setSelectionRange(9, 9);
+  p.fire();
+  assert.equal(p.field.value, "я НЕЗНАЮ сегодня");
+  assert.equal(p.undo(), false);
+  const other = await page();
+  other.input();
+  assert.equal(other.field.value, "я не знаю сегодня");
+  p.revoke();
+  await p.enable();
+  p.input();
+  assert.equal(p.field.value, "я не знаю сегодня");
+});
+
+test("a rejected undo does not teach an exception and explicit commands stay available", async () => {
+  const p = await page(true, { snippets: "/ok=готово" });
+  p.input();
+  p.field.setSelectionRange(0, 0);
+  assert.equal(p.undo(), false);
+  p.input();
+  assert.equal(p.undo(), true);
+  p.input();
+  assert.equal(p.field.value, "я не знаю сегодня");
+  for (let i = 0; i < 3; i++) {
+    p.field.value = "/ok ";
+    p.field.setSelectionRange(4, 4);
+    p.fire();
+    assert.equal(p.field.value, "готово ");
+    assert.equal(p.undo(), true);
+  }
+});
 
 function textNode(data) {
   return {

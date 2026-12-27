@@ -9,6 +9,16 @@
   const lu = /^\p{Lu}$/u;
   const ll = /^\p{Ll}$/u;
   const layoutPunct = new Set(Array.from("`,.;[]'"));
+  const layoutBoundaries = new Set(",.;]");
+
+  function layoutPrefixes(words) {
+    const keys = new Set();
+    for (const word of words) {
+      for (let i = 1; i < word.length; i++)
+        if ("бюжъ".includes(word[i])) keys.add(switchLayout(word.slice(0, i + 1)));
+    }
+    return keys;
+  }
 
   const isWs = ch => typeof ch === "string" && ch !== "" && /\s/u.test(ch);
 
@@ -251,7 +261,7 @@
       return withCase(start, before, best);
     }
 
-    const built = { ru, en, suggest, tryLayoutFull, tryEnding };
+    const built = { ru, en, suggest, tryLayoutFull, tryEnding, prefixes: layoutPrefixes(ru.layoutSet) };
     if (genericCache) genericCache.set(lexData, built);
     return built;
   }
@@ -264,13 +274,15 @@
     const phraseEnds = new Set([...typos.keys()].filter(k => k.includes(" ")).map(k => k.slice(k.lastIndexOf(" ") + 1)));
     const wrongLayout = new Map();
     for (const word of rules.layout || []) wrongLayout.set(switchLayout(word), word);
-    const ignored = new Set((settings.ignored || "").toLowerCase().split(/[\s,;]+/));
+    const prefixes = layoutPrefixes(rules.layout || []);
+    const exceptions = (settings.ignored || "").toLowerCase();
+    const ignored = new Set([...exceptions.split(/[\s,;]+/), ...exceptions.split(/\s+/)]);
     const parsed = parseSnippets(settings.snippets || "");
     const personal = new Map(), commands = new Map();
     for (const [key, value] of parsed)
       (key.startsWith("/") ? commands : personal).set(key, value);
 
-    function endingAt(text, end, copied) {
+    function matchWord(text, end, copied) {
       if (end <= copied) return null;
       if (end < text.length && !isWs(text[end])) {
         if (!closing.has(text[end])) return null;
@@ -335,11 +347,30 @@
       return generic ? generic.tryEnding(text, start, end, layoutEnabled, ignored) : null;
     }
 
+    // Comma, period, semicolon and ] can still be letters in a Russian word.
+    function pending(item, mark) {
+      if (!layoutBoundaries.has(mark) || personal.has(item.before.toLowerCase())) return false;
+      const keys = item.before.toLowerCase() + mark;
+      return prefixes.has(keys) || generic?.prefixes.has(keys);
+    }
+
+    function endingAt(text, end) {
+      const edit = matchWord(text, end, 0);
+      if (!layoutEnabled || end <= 0) return edit;
+      if (edit) return pending(edit, text[end]) ? null : edit;
+      const previous = text[end - 1];
+      if (!layoutBoundaries.has(previous) ||
+          (end < text.length && !isWs(text[end]) && !closing.has(text[end]))) return null;
+      const shorter = matchWord(text, end - 1, 0);
+      if (!shorter || !pending(shorter, previous) || ignored.has(shorter.before.toLowerCase() + previous)) return null;
+      return { start: shorter.start, before: shorter.before + previous, after: shorter.after + previous };
+    }
+
     return function edit(text, caret = text.length, previousWidth = 0) {
       if (caret <= 0 || caret > text.length) return null;
       let end = caret - 1;
       if (text[end] === "\n" && end > 0 && text[end - 1] === "\r") end--;
-      const found = endingAt(text, end, 0);
+      const found = endingAt(text, end);
       return !found || !found.after || found.after === found.before || protectedContext(text, found.start, previousWidth)
         ? null : found;
     };

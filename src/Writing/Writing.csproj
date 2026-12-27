@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Untypo.Writing.Tests" />
+    <InternalsVisibleTo Include="Desktop.Tests" />
   </ItemGroup>
 </Project>

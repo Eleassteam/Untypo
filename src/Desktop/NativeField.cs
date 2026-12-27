@@ -93,69 +93,80 @@ internal static class NativeField
     }
 
     public static bool Replace(Field expected, int start, int length, string value, int caret, bool requireFocus = false)
+        => ReplaceEdits(expected, [(start, length, value)], caret, requireFocus, out _);
+
+    // Keep the original offsets for validation. Apply shorter replacements first so
+    // that both a batch and its inverse fit even when the field is already full.
+    private static IEnumerable<(int Original, int Start, int Length, string Value)> InWriteOrder(
+        IReadOnlyList<(int Start, int Length, string Value)> edits)
     {
-        var h = expected.Handle;
-        if (start < 0 || length < 0 || length > expected.Text.Length - start || value.Contains('\0') ||
-            value.Length > MaxText || expected.Text.Length - length + value.Length > MaxText ||
-            caret < 0 || caret > expected.Text.Length - length + value.Length) return false;
-        if ((value.Contains('\r') || value.Contains('\n')) && (GetStyle(h,-16) & 4) == 0) return false;
-        if (Try(h, TextLimit, 0, 0, out var limit) && limit > 0 && expected.Text.Length - length + value.Length > limit)
-            return false;
-        if (Read(h) != expected || (requireFocus && Focus().Control != h)) return false;
-        var data = Marshal.StringToHGlobalUni(value);
-        try
+        int removed = 0;
+        foreach (var (start, length, value) in edits)
         {
-            if (!Try(h, SetSelection, start, start + length, out _)) return false;
-            if (Read(h) != (expected with { Start = start, End = start + length }) ||
-                (requireFocus && Focus().Control != h)) return false;
-            if (!Try(h, ReplaceSelection, 1, data, out _)) return false;
-            var after = Read(h);
-            var result = expected.Text.Remove(start, length).Insert(start, value);
-            if (after?.Text != result) return false;
-            return after.Start == caret && after.End == caret || Try(h, SetSelection, caret, caret, out _);
+            if (value.Length > length) continue;
+            yield return (start, start, length, value);
+            removed += length - value.Length;
         }
-        finally { Marshal.FreeHGlobal(data); }
+        foreach (var (start, length, value) in edits)
+        {
+            if (value.Length <= length) removed -= length - value.Length;
+            else yield return (start, start - removed, length, value);
+        }
     }
 
-    // Applies disjoint edits right-to-left so each replacement inherits only its own
-    // word's character formatting and never flattens text between words in RichEdit.
     public static bool ReplaceEdits(Field expected, IReadOnlyList<(int Start, int Length, string Value)> editsDescending,
         int finalCaret, bool requireFocus, out Field? after)
     {
         after = null;
         var h = expected.Handle;
-        int projected = expected.Text.Length, maxEnd = int.MaxValue;
+        if (editsDescending.Count == 0 || !Try(h, TextLimit, 0, 0, out var limit)) return false;
+        int maxEnd = expected.Text.Length;
         foreach (var (start, length, value) in editsDescending)
         {
-            if (start < 0 || length < 0 || start > expected.Text.Length - length || start + length > maxEnd ||
-                value.Contains('\0')) return false;
+            if (start < 0 || length < 0 || start > maxEnd - length ||
+                value.Length > MaxText || value.Contains('\0')) return false;
             maxEnd = start;
             if ((value.Contains('\r') || value.Contains('\n')) && (GetStyle(h, -16) & 4) == 0) return false;
-            projected += value.Length - length;
-            if (projected > MaxText || projected < 0) return false;
         }
-        if (finalCaret < 0 || finalCaret > projected || projected < 0) return false;
-        if (Read(h) != expected || (requireFocus && Focus().Control != h)) return false;
-
-        string text = expected.Text;
-        Field snapshot = expected;
-        foreach (var (start, length, value) in editsDescending)
+        // Check every intermediate size before touching the first selection. RichEdit
+        // uses one position per break, but Read's WM_GETTEXTLENGTH budget counts CRLF.
+        int projected = expected.Text.Length;
+        int breaks = expected.Rich ? expected.Text.AsSpan().Count('\r') : 0;
+        foreach (var (original, _, length, value) in InWriteOrder(editsDescending))
         {
-            if (Try(h, TextLimit, 0, 0, out var limit) && limit > 0 && text.Length - length + value.Length > limit)
-                return false;
+            projected += value.Length - length;
+            if (expected.Rich)
+                breaks += value.AsSpan().Count('\r') - expected.Text.AsSpan(original, length).Count('\r');
+            if (projected + breaks > MaxText || (limit > 0 && projected > limit)) return false;
+        }
+        if (finalCaret < 0 || finalCaret > projected) return false;
+
+        bool Matches(Field state) => Read(h) == state && (!requireFocus || Focus().Control == h);
+        Field snapshot = expected;
+        foreach (var (_, start, length, value) in InWriteOrder(editsDescending))
+        {
+            if (!ReferenceEquals(snapshot, expected) && (!Try(h, TextLimit, 0, 0, out limit) ||
+                (limit > 0 && snapshot.Text.Length - length + value.Length > limit))) return false;
+            if (!Matches(snapshot)) return false;
             if (!Try(h, SetSelection, start, start + length, out _)) return false;
-            snapshot = snapshot with { Text = text, Start = start, End = start + length };
-            if (Read(h) != snapshot || (requireFocus && Focus().Control != h)) return false;
+            if (!Matches(snapshot with { Start = start, End = start + length })) return false;
             var data = Marshal.StringToHGlobalUni(value);
             try
             {
                 if (!Try(h, ReplaceSelection, 1, data, out _)) return false;
             }
             finally { Marshal.FreeHGlobal(data); }
-            text = text.Remove(start, length).Insert(start, value);
+            var text = snapshot.Text.Remove(start, length).Insert(start, value);
+            snapshot = snapshot with { Text = text, Start = start + value.Length, End = start + value.Length };
         }
-        if (!Try(h, SetSelection, finalCaret, finalCaret, out _)) return false;
-        after = Read(h);
-        return after is not null && after.Text == text && after.Start == finalCaret && after.End == finalCaret;
+        if (!Matches(snapshot)) return false;
+        if (snapshot.Start != finalCaret)
+        {
+            if (!Try(h, SetSelection, finalCaret, finalCaret, out _)) return false;
+            snapshot = snapshot with { Start = finalCaret, End = finalCaret };
+            if (!Matches(snapshot)) return false;
+        }
+        after = snapshot;
+        return true;
     }
 }

@@ -5,6 +5,13 @@ using Untypo.Desktop;
 
 internal static class HiddenFields
 {
+    // Invoke the form's shortcut handler directly without sending any keyboard input.
+    public static bool Command(Form form, Keys keys)
+    {
+        var handler = form.GetType().GetMethod("ProcessCmdKey", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        return (bool)handler.Invoke(form, [new Message(), keys])!;
+    }
+
     // No top-level window, clipboard, synthetic input, tray or hotkey registration.
     public static bool Layout(Form form, Control area)
     {

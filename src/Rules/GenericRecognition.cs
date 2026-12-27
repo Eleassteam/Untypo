@@ -49,6 +49,7 @@ public sealed partial class CorrectionEngine
     {
         private readonly GenericParams _p;
         private readonly GenericSide _ru, _en;
+        public IEnumerable<string> RussianLayout => _ru.LayoutSet;
         private readonly int _bloomK;
         private static readonly string[] EnSufs = { "es", "s", "ed", "ing" };
 

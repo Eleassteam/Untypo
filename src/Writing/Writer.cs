@@ -16,6 +16,7 @@ public record WritingResult(string Text, bool UsedModel, string? Notice);
 public sealed partial class Writer(string model = "qwen2.5:3b-instruct")
 {
     public string Style { get; set; } = "";
+    public bool HasModel => !string.IsNullOrWhiteSpace(model);
 
     // The selected model is a payload field. It can never change the HTTP endpoint.
     private static readonly HttpClient Ollama = new(new HttpClientHandler
@@ -64,7 +65,7 @@ public sealed partial class Writer(string model = "qwen2.5:3b-instruct")
         }
 
         if (!Enum.IsDefined(kind)) return new(text, false, "Неизвестное действие.");
-        if (string.IsNullOrWhiteSpace(model)) return Fallback("Модель отключена.");
+        if (!HasModel) return Fallback("Модель отключена.");
         if (!LocalModels.IsCandidate(model)) return Fallback("Нужна локальная текстовая модель.");
         if (!(await ModelsAsync(cancellationToken).ConfigureAwait(false)).Contains(model))
             return Fallback("Проверьте запуск Ollama и выбранную локальную модель.");

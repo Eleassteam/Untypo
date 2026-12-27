@@ -16,6 +16,15 @@ public sealed partial class CorrectionEngine
         .Where(key => key.Contains(' ')).Select(key => key[(key.LastIndexOf(' ') + 1)..]));
     private const string Closing = ".,!?;:…)]}»”\"";
     private const string Opening = "([{«„“\"—";
+    private const string LayoutBoundaries = ",.;]";
+    private static readonly Lazy<HashSet<string>> LayoutPrefixes = new(() =>
+    {
+        var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string word in Words.Layout.Concat(Generic?.RussianLayout ?? []))
+            for (int i = 1; i < word.Length; i++)
+                if ("бюжъ".Contains(word[i])) keys.Add(SwitchLayout(word[..(i + 1)]));
+        return keys;
+    });
 
     private HashSet<string> ignored = new(StringComparer.OrdinalIgnoreCase);
     public HashSet<string> Ignored
@@ -27,6 +36,15 @@ public sealed partial class CorrectionEngine
     public Dictionary<string, string> Snippets { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, string> Personal { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public bool AutoLayout { get; set; } = true;
+
+    public static HashSet<string> ParseIgnored(string text)
+    {
+        // A comma or semicolon can also be a letter typed in the wrong layout.
+        var words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var result = new HashSet<string>(words, StringComparer.OrdinalIgnoreCase);
+        result.UnionWith(text.Split([',', ';', ' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries));
+        return result;
+    }
 
     private static Lexicon LoadWords()
     {
@@ -60,6 +78,26 @@ public sealed partial class CorrectionEngine
     }
 
     private TextEdit? EndingAt(string text, int end, int copied)
+    {
+        var edit = MatchWord(text, end, copied);
+        if (!AutoLayout || end <= copied) return edit;
+
+        // Wait until the next boundary if punctuation can still be part of the
+        // Russian word (cgfcb,j). Personal rules always take precedence.
+        bool Pending(TextEdit item, char mark) => LayoutBoundaries.Contains(mark) &&
+            !Personal.ContainsKey(item.Before) && LayoutPrefixes.Value.Contains(item.Before + mark);
+
+        if (edit != null) return end < text.Length && Pending(edit, text[end]) ? null : edit;
+        char previous = text[end - 1];
+        if (!LayoutBoundaries.Contains(previous) ||
+            (end < text.Length && !char.IsWhiteSpace(text[end]) && !Closing.Contains(text[end]))) return null;
+        // No full match. Keep the real punctuation in both the edit and its undo.
+        var shorter = MatchWord(text, end - 1, copied);
+        if (shorter == null || !Pending(shorter, previous) || ignored.Contains(shorter.Before + previous)) return null;
+        return new(shorter.Start, shorter.Before + previous, shorter.After + previous);
+    }
+
+    private TextEdit? MatchWord(string text, int end, int copied)
     {
         if (end <= copied) return null;
         if (end < text.Length && !char.IsWhiteSpace(text[end]))

@@ -12,6 +12,14 @@ internal sealed class LiveSession(CorrectionEngine engine)
     public void Reset() { previous = null; undo = null; }
     public void IgnoreNext(Field? field) { Reset(); previous = field; }
 
+    public void ApplyPreferences(Preferences options)
+    {
+        options.Apply(engine);
+        foreach (var (word, count) in declined)
+            if (count >= 2) engine.Ignored.Add(word);
+        Reset();
+    }
+
     // react only to insertion at the last cursor. Switching fields, large inserts, deletes and
     // cursor moves must never trigger a correction to previously unseen text.
     public bool Observe(Field current, bool requireFocus = false)
@@ -54,7 +62,7 @@ internal sealed class LiveSession(CorrectionEngine engine)
         if (current.Rich)
         {
             // RichEdit applies one font/color to an entire EM_REPLACESEL block. Replace each
-            // word separately right-to-left so neighbouring and intermediate formats survive.
+            // word separately so neighbouring and intermediate formats survive.
             var forward = pieces.Select(p => (p.OriginalStart, p.Before.Length, p.AfterNorm)).ToList();
             var inverseAsc = new List<(int Start, int Length, string Value)>();
             int shift = 0;

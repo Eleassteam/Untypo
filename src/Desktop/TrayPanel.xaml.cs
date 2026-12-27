@@ -30,14 +30,14 @@ internal static class Motion
     internal static void Slide(M.TranslateTransform shift, double distance, bool animate, int duration, bool vertical = false) =>
         Change(shift, vertical ? M.TranslateTransform.YProperty : M.TranslateTransform.XProperty, distance, animate, duration);
 
-    private static void Change(A.IAnimatable target, W.DependencyProperty property, double end, bool animate, int duration,
+    internal static A.AnimationClock? Change(A.IAnimatable target, W.DependencyProperty property, double end, bool animate, int duration,
         Action? finished = null)
     {
         var view = (W.DependencyObject)target;
         double start = (double)view.GetValue(property);
         target.BeginAnimation(property, null);
         view.SetValue(property, end);
-        if (!animate || Math.Abs(start - end) < .001) { finished?.Invoke(); return; }
+        if (!animate || Math.Abs(start - end) < .001) { finished?.Invoke(); return null; }
         var transition = new A.DoubleAnimation(start, end, TimeSpan.FromMilliseconds(duration))
         {
             EasingFunction = new A.CubicEase { EasingMode = A.EasingMode.EaseOut },
@@ -46,6 +46,7 @@ internal static class Motion
         if (finished != null) transition.Completed += (_, _) => finished();
         target.ApplyAnimationClock(property, transition);
         transition.Controller!.SeekAlignedToLastTick(TimeSpan.Zero, A.TimeSeekOrigin.BeginTime);
+        return transition;
     }
 }
 

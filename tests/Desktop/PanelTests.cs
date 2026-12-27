@@ -120,7 +120,8 @@ internal static class PanelTests
         check("new option independent of text correction", populated.Options.Collect() is { AutoLayout: true,
             FollowLayout: false } && full.FollowLayout);
         var instant = populated.Options.Follow;
-        check("reduced motion switch settles immediately", instant.Travel.X == 0 && !instant.Travel.HasAnimatedProperties);
+        var instantFace = (SwitchFace)instant.Template.FindName("Face", instant);
+        check("reduced motion switch settles immediately", instantFace.State.Position == 0 && instantFace.Clock == null);
         check("access hint is inside the settings body",
             tip.TranslatePoint(new W.Point(0, tip.ActualHeight), populated.Options).Y <= populated.Options.ActualHeight - 63);
         populated.Options.Apps.Text = "different";
@@ -242,24 +243,38 @@ internal static class PanelTests
         animated.Options.SelectPage(0);
         Layout(animated);
         var follow = animated.Options.Follow;
-        var on = (W.UIElement)follow.Template.FindName("TrackOn", follow);
-        var dark = (W.UIElement)follow.Template.FindName("KnobOn", follow);
-        check("switch initially off", follow.Travel.X == 0 && on.Opacity == 0 && dark.Opacity == 0);
+        var face = (SwitchFace)follow.Template.FindName("Face", follow);
+        check("switch initially off", face.State.Position == 0 && face.Clock == null);
+        var bounds = new W.Rect(follow.TranslatePoint(new W.Point(), animated), follow.RenderSize);
         follow.IsChecked = true;
-        Pump(60);
-        double at = follow.Travel.X, shade = on.Opacity;
-        check("switch knob, colour and track interpolate without mouse", at is > 0 and < 14 &&
-            shade is > 0 and < 1 && dark.Opacity is > 0 and < 1);
+        Seek(face, 60);
+        var moving = face.State;
+        check("switch eases into the travel and stretches", moving.Position is > .25 and < .52 &&
+            moving.Velocity > 0 && face.Thumb.Width > 19);
         follow.IsChecked = false;
-        check("switch reversal begins from displayed state", Math.Abs(follow.Travel.X - at) < .4 &&
-            Math.Abs(on.Opacity - shade) < .06);
-        Pump(40);
-        check("switch reverses direction", follow.Travel.X < at);
+        check("reversal keeps position and velocity", Math.Abs(face.State.Position - moving.Position) < .001 &&
+            Math.Abs(face.State.Velocity - moving.Velocity) < .001);
+        Seek(face, 60);
+        check("momentum turns back smoothly", face.State.Velocity < 0);
+        for (int i = 0; i < 18; i++)
+        {
+            follow.IsChecked = !follow.IsChecked;
+            Seek(face, 16 + i * 9);
+            if (face.Thumb.Left < 1 || face.Thumb.Right > 41 || face.Thumb.Height < 14)
+                throw new Exception("knob escaped the track");
+        }
+        check("rapid reversals stay inside track without moving rows",
+            new W.Rect(follow.TranslatePoint(new W.Point(), animated), follow.RenderSize) == bounds);
         follow.IsChecked = true;
-        Pump(280);
-        check("switch ends on after rapid toggle", follow.Travel.X == 14 && on.Opacity == 1 && dark.Opacity == 1);
+        Pump(420);
+        check("switch ends on after rapid toggle", face.State == (1d, 0d) && face.Thumb.Width == 16 &&
+            face.Clock?.CurrentState != M.Animation.ClockState.Active);
+        follow.IsChecked = false;
+        Seek(face, 60);
+        check("off direction mirrors on", Math.Abs(face.State.Position + moving.Position - 1) < .001);
         animated.Options.LoadValues(new Preferences(), true);
-        check("cancelled changes reset without animation", follow.Travel.X == 0 && on.Opacity == 0);
+        check("cancelled changes reset without animation", face.State == (0d, 0d) && face.Clock == null);
+        TestSwitch(check, animated);
         var shift = new M.TranslateTransform();
         Motion.Slide(shift, 100, true, 240);
         Pump(65);
@@ -274,6 +289,89 @@ internal static class PanelTests
         Pump(180);
         check("no stale animation after immediate keyboard change", shift.X == 20);
     }
+
+    private static void TestSwitch(Action<string, bool> check, TrayPanel panel)
+    {
+        var options = panel.Options;
+        var follow = options.Follow;
+        var face = (SwitchFace)follow.Template.FindName("Face", follow);
+        W.Point LabelOrigin() => follow.TranslatePoint(new W.Point(), panel);
+        var before = LabelOrigin();
+        face.Press(true, true);
+        Pump(165);
+        check("press expands inwards", face.Thumb.Width > 18 && face.Thumb.Left == 3);
+        face.Press(false, true);
+        Pump(200);
+        check("release after a cancelled press", face.Thumb.Width == 16 && !follow.IsChecked!.Value);
+
+        // Route local WPF CheckBox key events without sending system input or taking focus.
+        using (var source = new StartupBadge(false).CreateHost())
+        {
+            void Key(W.Input.Key key) => follow.RaiseEvent(new W.Input.KeyEventArgs(
+                W.Input.Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = W.Input.Keyboard.KeyDownEvent });
+            Key(W.Input.Key.OemPlus);
+            check("keyboard enables immediately", follow.IsTabStop && follow.Focusable &&
+                options.Collect()!.FollowLayout && face.Clock != null);
+            Seek(face, 80);
+            Key(W.Input.Key.OemMinus);
+            check("keyboard interrupts in place", !options.Collect()!.FollowLayout &&
+                face.State.Position is > .25 and < .8);
+        }
+
+        options.SelectPage(3);
+        Layout(panel);
+        Pump(410);
+        options.SelectPage(0);
+        Layout(panel);
+        check("leave and re-enter tab mid-flight", face.State == (0d, 0d) && LabelOrigin() == before);
+        follow.IsChecked = true;
+        for (int ms = 0; ms < SwitchFace.DurationMs; ms += 20)
+        {
+            Seek(face, ms);
+            Layout(panel);
+            if (face.Thumb.Left < 1 || face.Thumb.Right > 41 || LabelOrigin() != before)
+                throw new Exception($"switch bounds changed at {ms} ms");
+        }
+        Seek(face, SwitchFace.DurationMs - 1);
+        var tail = face.State;
+        check($"spring settles continuously ({tail.Position:F5}, {tail.Velocity:F4})",
+            Math.Abs(1 - tail.Position) < .0001 && Math.Abs(tail.Velocity) < .01);
+        Layout(panel);
+        int MarkPixels(byte minimum)
+        {
+            var bitmap = new RenderTargetBitmap(42, 22, 96, 96, M.PixelFormats.Pbgra32);
+            bitmap.Render(face);
+            var data = new byte[9 * 8 * 4];
+            int cx = (int)Math.Round(face.Thumb.Left + face.Thumb.Width / 2);
+            bitmap.CopyPixels(new W.Int32Rect(cx - 4, 7, 9, 8), data, 9 * 4, 0);
+            return Enumerable.Range(0, 72).Count(i => data[i * 4 + 1] >= minimum);
+        }
+        check("check mark has a bright stroke at native size", MarkPixels(160) >= 8);
+        follow.Load(false, true);
+        follow.IsChecked = true;
+        Seek(face, 80);
+        follow.IsChecked = false;
+        Seek(face, 20);
+        Layout(panel);
+        check("no flash of a check mark during a midpoint reversal", MarkPixels(36) == 0);
+
+        options.LoadValues(new Preferences(), false);
+        foreach (var control in new[] { options.Auto, options.Layout, follow, options.External,
+            options.Hotkeys, options.Drafts, options.Telegram, options.Discord })
+        {
+            options.SelectPage(control == options.Telegram || control == options.Discord ? 3 : 0);
+            Layout(panel);
+            var drawing = (SwitchFace)control.Template.FindName("Face", control);
+            control.Load(true, false);
+            bool on = drawing.State == (1d, 0d) && drawing.Clock == null;
+            control.Load(false, false);
+            check($"instant endpoints on {control.Name}", on && drawing.State == (0d, 0d) &&
+                drawing.Clock == null && drawing.RenderSize == new W.Size(42, 22));
+        }
+    }
+
+    private static void Seek(SwitchFace face, int ms) =>
+        face.Clock!.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(ms), M.Animation.TimeSeekOrigin.BeginTime);
 
     private static void Layout(TrayPanel panel)
     {
@@ -329,6 +427,7 @@ internal static class PanelTests
             surface.Save(Path.Combine(folder, form == editor ? "draft.png" : "chat.png"));
         }
         Record(folder);
+        RecordSwitch(folder);
         RecordStartup(folder);
     }
 
@@ -380,9 +479,21 @@ internal static class PanelTests
             image.Freeze();
             frames.Add((image, delay));
         }
-        void Step(Action change, int pause)
+        void Step(Action change, int pause, SwitchFace? toggle = null)
         {
             change();
+            if (toggle != null)
+            {
+                // Keep all the switch samples even on a slow software renderer.
+                for (int ms = 0; ms < SwitchFace.DurationMs; ms += 20)
+                {
+                    Seek(toggle, ms);
+                    Capture(2);
+                }
+                Seek(toggle, SwitchFace.DurationMs);
+                Capture(pause);
+                return;
+            }
             var watch = System.Diagnostics.Stopwatch.StartNew();
             while (watch.ElapsedMilliseconds < 210)
             {
@@ -402,13 +513,76 @@ internal static class PanelTests
         Step(panel.Enter, 65);
         Step(() => panel.PointTo(4), 32);
         Step(() => panel.Choose(TrayAction.Settings), 80);
-        Step(() => panel.Options.Follow.IsChecked = true, 85);
-        Step(() => panel.Options.Follow.IsChecked = false, 55);
+        var follow = panel.Options.Follow;
+        var face = (SwitchFace)follow.Template.FindName("Face", follow);
+        Step(() => follow.IsChecked = true, 85, face);
+        Step(() => follow.IsChecked = false, 55, face);
         Step(() => panel.Options.SelectPage(3), 130);
         Step(panel.Back, 42);
         Step(() => panel.PointTo(0), 58);
         M.CompositionTarget.Rendering -= KeepClock;
         SaveGif(Path.Combine(folder, "panel.gif"), frames);
+    }
+
+    // Sample the same WPF drawing at 50 Hz. No sleeps or display refresh
+    // assumptions: press, release and travel each have their own clock.
+    private static void RecordSwitch(string folder)
+    {
+        const int scale = 6, step = 20;
+        var face = new SwitchFace { Width = 42, Height = 22 };
+        var scene = new W.Controls.Border
+        {
+            Width = 70, Height = 46, Child = face,
+            Background = new M.SolidColorBrush(M.Color.FromRgb(13, 13, 15))
+        };
+        scene.Measure(new W.Size(scene.Width, scene.Height));
+        scene.Arrange(new W.Rect(0, 0, scene.Width, scene.Height));
+        var frames = new List<(BitmapSource Image, int Delay)>();
+        void Capture(int delay)
+        {
+            scene.UpdateLayout();
+            var image = new RenderTargetBitmap((int)scene.Width * scale, (int)scene.Height * scale,
+                96 * scale, 96 * scale, M.PixelFormats.Pbgra32);
+            image.Render(scene);
+            image.Freeze();
+            frames.Add((image, delay));
+        }
+        static void At(M.Animation.AnimationClock clock, int ms) =>
+            clock.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(ms), M.Animation.TimeSeekOrigin.BeginTime);
+
+        void Toggle(bool on, int hold, bool reverse = false)
+        {
+            var press = face.Press(true, true)!;
+            for (int ms = step; ms <= 120; ms += step)
+            {
+                At(press, ms);
+                Capture(step / 10);
+            }
+            var release = face.Press(false, true)!;
+            face.Move(on, true);
+            if (reverse)
+            {
+                for (int ms = step; ms <= 80; ms += step)
+                {
+                    At(release, ms);
+                    Seek(face, ms);
+                    Capture(step / 10);
+                }
+                face.Move(!on, true);
+            }
+            for (int ms = step; ms <= SwitchFace.DurationMs; ms += step)
+            {
+                At(release, ms + (reverse ? 80 : 0));
+                Seek(face, ms);
+                Capture(ms == SwitchFace.DurationMs ? hold : step / 10);
+            }
+        }
+
+        Capture(45);
+        Toggle(true, 70);
+        Toggle(false, 60);
+        Toggle(true, 25, reverse: true);
+        SaveGif(Path.Combine(folder, "switch.gif"), frames);
     }
 
     private static void SaveGif(string path, List<(BitmapSource Image, int Delay)> frames)

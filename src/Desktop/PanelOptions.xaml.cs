@@ -7,37 +7,31 @@ namespace Untypo.Desktop;
 
 internal sealed class ToggleSwitch : C.CheckBox
 {
-    internal M.TranslateTransform Travel { get; } = new();
     private bool animate;
-    private W.UIElement? track, dot;
+    private SwitchFace? face;
 
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
-        track = (W.UIElement)GetTemplateChild("TrackOn");
-        dot = (W.UIElement)GetTemplateChild("KnobOn");
-        ((W.UIElement)GetTemplateChild("Knob")).RenderTransform = Travel;
-        SetPosition(false);
+        face = (SwitchFace)GetTemplateChild("Face");
+        face.Move(IsChecked == true, false);
     }
 
     internal void Load(bool value, bool motion)
     {
         animate = false;
         IsChecked = value;
-        SetPosition(false);
+        face?.Move(value, false);
         animate = motion;
     }
 
-    protected override void OnChecked(W.RoutedEventArgs e) { base.OnChecked(e); SetPosition(animate); }
-    protected override void OnUnchecked(W.RoutedEventArgs e) { base.OnUnchecked(e); SetPosition(animate); }
+    protected override void OnChecked(W.RoutedEventArgs e) { base.OnChecked(e); face?.Move(true, animate); }
+    protected override void OnUnchecked(W.RoutedEventArgs e) { base.OnUnchecked(e); face?.Move(false, animate); }
 
-    private void SetPosition(bool smooth)
+    protected override void OnIsPressedChanged(W.DependencyPropertyChangedEventArgs e)
     {
-        if (track == null || dot == null) return;
-        bool on = IsChecked == true;
-        Motion.Slide(Travel, on ? 14 : 0, smooth, 205);
-        Motion.To(track, on ? 1 : 0, smooth, 185);
-        Motion.To(dot, on ? 1 : 0, smooth, 155);
+        base.OnIsPressedChanged(e);
+        face?.Press(IsPressed, animate);
     }
 }
 

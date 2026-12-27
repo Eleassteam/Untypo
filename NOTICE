@@ -1,0 +1,16 @@
+Untypo
+
+Original source code, build scripts and documentation text are provided under
+the MIT License in LICENSE. Project artwork identifies Untypo. No endorsement
+by the projects or data providers listed below is implied.
+
+browser/lexicon.json.gz and the corresponding data embedded in
+Untypo.Rules.dll contain an adapted wordfreq 3.1.1 lexicon under CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/). The build uses the Russian
+ru_RU Hunspell dictionary under Alexander I. Lebedev's terms and the English
+en_US dictionary under SCOWL and component terms. Both contribute to filtering
+and to the compiled data used to protect valid words.
+
+Retain THIRD_PARTY_NOTICES.md with distributions. It contains attributions,
+modification details and the dictionary notices. The MIT grant for Untypo
+code does not relicense those data.

@@ -1,6 +1,6 @@
 # Third-party notices
 
-Untypo itself is an independent project. The shared spelling/layout frequency lexicon (`browser/lexicon.json.gz`, also embedded in `Untypo.Rules.dll`) is a derived word list compiled from the sources below. Runtime uses no network and no external service.
+The original Untypo code is available under MIT. The shared lexicon ships as `browser/lexicon.json.gz` and as an embedded resource in `Untypo.Rules.dll`. Redistribution of that data is subject to the terms below. The lexicon works offline.
 
 ## 1. wordfreq 3.1.1 (CC BY-SA 4.0 data, Apache-2.0 code)
 
@@ -14,10 +14,11 @@ Untypo itself is an independent project. The shared spelling/layout frequency le
   - SUBTLEX word lists — created by Marc Brysbaert et al. (see upstream citations, http://crr.ugent.be/programs-data/subtitle-frequencies); credit to the SUBTLEX authors; SUBTLEX is freely available data.
   - Additional constituent corpora named by `wordfreq`/`exquisite-corpus`: NewsCrawl 2014, GlobalVoices, OSCAR web text (including Leeds Internet Corpus, University of Leeds Centre for Translation Studies, http://corpus.leeds.ac.uk/list.html, and ParaCrawl https://paracrawl.eu), Wikipedia, Twitter aggregate statistics (no tweets republished), Reddit aggregates.
 
-## 2. Russian Hunspell dictionary ru_RU (BSD-3-Clause)
+## 2. Russian Hunspell dictionary ru_RU
 
-Source: https://github.com/LibreOffice/dictionaries/tree/master/ru_RU (`ru_RU.dic`, `ru_RU.aff`). Used at build time only to validate/filter word lists; verbatim notice:
+[Source files and license](https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/ru_RU). Untypo uses modified data. The builder expands, normalizes and filters entries and encodes protected words in a Bloom filter. The original dictionary is not bundled. The terms below include a requirement to identify modified versions.
 
+```text
 * Copyright (c) 1997-2008, Alexander I. Lebedev
 
 Modifications:
@@ -56,14 +57,16 @@ INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
 CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
 ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
+```
 
-## 3. English Hunspell dictionary en_US (SCOWL and component notices)
+## 3. English Hunspell dictionary en_US
 
-Source: https://github.com/LibreOffice/dictionaries/tree/master/en (`en_US.dic`, `en_US.aff`). Used at build time only to validate/filter word lists; verbatim notices from `README_en_US.txt`:
+[Source files and license](https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/en). Entries are processed for validation and the compiled word protection filter. The following credits come from `README_en_US.txt`.
 
+```text
 COPYRIGHT, SOURCES, and CREDITS:
 
-The English dictionaries come directly from SCOWL 
+The English dictionaries come directly from SCOWL
 and is thus under the same copyright of SCOWL.  The affix file is
 a heavily modified version of the original english.aff file which was
 released as part of Geoff Kuenning's Ispell and as such is covered by
@@ -318,3 +321,8 @@ and Australian word list.  It is under the following copyright:
   LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
   OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
   SUCH DAMAGE.
+```
+
+## 4. Project graphics
+
+The wordmark and symbol follow the Untypo desktop artwork. The project owner supplied the hero banner. The social and release images use rendered Manrope (The Manrope Project Authors) and IBM Plex Mono (IBM Corp.), both distributed by their authors under SIL Open Font License 1.1. The packages include no font files. Screenshots show the desktop interface with sample text.

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Build browser/lexicon.json.gz shared by C# (Untypo.Rules.dll) and browser/engine.js.
 
-Reproducible offline lexicon build:
+Optional lexicon rebuild:
   pip install wordfreq==3.1.1
   python scripts/build-lexicon.py --cache <dir-for-source-files>
 
 Downloads the pinned LibreOffice Hunspell files (verified by SHA-256) and uses
-wordfreq==3.1.1. Writes deterministic gzip (mtime=0). Untypo itself uses no network.
+wordfreq==3.1.1. Writes deterministic gzip (mtime=0). Correction rules run offline.
 
 Data licenses (full texts and attribution in THIRD_PARTY_NOTICES.md):
 - wordfreq data: CC BY-SA 4.0 (code Apache-2.0), Robyn Speer / Luminoso / Exquisite Corpus.
-- ru_RU Hunspell: BSD-3-Clause, Copyright 1997-2008 Alexander I. Lebedev.
+- ru_RU Hunspell: Lebedev terms (including the modification notice), Copyright 1997-2008 Alexander I. Lebedev.
 - en_US Hunspell (SCOWL): permissive Kevin Atkinson / Geoff Kuenning notices.
 """
 from __future__ import annotations
@@ -25,7 +25,7 @@ import re
 import urllib.request
 from importlib.metadata import version as pkg_version
 
-LO_BASE = "https://raw.githubusercontent.com/LibreOffice/dictionaries/master/"
+LO_BASE = "https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/"
 EXPECTED_WF_VERSION = "3.1.1"
 EXPECTED_SHA256 = {
     "ru_RU/ru_RU.dic": "f6047416a0204adbecf3a451b874ec8a97ee37e2cbc714466ef04d8dbcc0d6fc",
@@ -276,12 +276,12 @@ def main():
 
     payload = {
         "format": 1,
-        "license": "CC BY-SA 4.0 (lexicon data); build-time filters under BSD-3-Clause and SCOWL licenses. See THIRD_PARTY_NOTICES.md",
+        "license": "CC BY-SA 4.0 (lexicon data); dictionary inputs under Lebedev and SCOWL terms. See THIRD_PARTY_NOTICES.md",
         "attribution": (
             "wordfreq 3.1.1 (Robyn Speer / Luminoso Exquisite Corpus, CC BY-SA 4.0; sources include Wikipedia, "
             "Google Books Ngram Viewer http://books.google.com/ngrams, OpenSubtitles http://www.opensubtitles.org, "
             "SUBTLEX Marc Brysbaert et al. (freely available data), OSCAR/NewsCrawl); "
-            "ru_RU Hunspell (c) 1997-2008 Alexander I. Lebedev BSD-3-Clause; "
+            "ru_RU Hunspell (c) 1997-2008 Alexander I. Lebedev (modified data, see notices); "
             "en_US SCOWL (c) 2000-2018 Kevin Atkinson and contributors"
         ),
         "params": PARAMS,

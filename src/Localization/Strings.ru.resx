@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Action_Shorten" xml:space="preserve"><value>Сократить</value></data>
+  <data name="Action_Expand" xml:space="preserve"><value>Развернуть</value></data>
+  <data name="Action_Formal" xml:space="preserve"><value>Сделать официальнее</value></data>
+  <data name="Action_Casual" xml:space="preserve"><value>Сделать разговорнее</value></data>
+  <data name="Action_Synonym" xml:space="preserve"><value>Подобрать синоним</value></data>
+  <data name="Action_Thought" xml:space="preserve"><value>Оформить мысль</value></data>
+  <data name="Action_ReplyYes" xml:space="preserve"><value>Согласиться</value></data>
+  <data name="Action_ReplyNo" xml:space="preserve"><value>Отказаться</value></data>
+  <data name="Action_ReplyClarify" xml:space="preserve"><value>Уточнить</value></data>
+  <data name="Action_ReplyLater" xml:space="preserve"><value>Перенести</value></data>
+  <data name="Action_Proofread" xml:space="preserve"><value>Исправить ошибки</value></data>
+  <data name="Action_Translate" xml:space="preserve"><value>Перевести RU ↔ EN</value></data>
+  <data name="Action_Continue" xml:space="preserve"><value>Продолжить</value></data>
+  <data name="Action_Summarize" xml:space="preserve"><value>Выделить главное</value></data>
+  <data name="Action_Explain" xml:space="preserve"><value>Объяснить проще</value></data>
+  <data name="Action_Soften" xml:space="preserve"><value>Смягчить</value></data>
+  <data name="Action_Confident" xml:space="preserve"><value>Написать увереннее</value></data>
+  <data name="Action_Check" xml:space="preserve"><value>Проверить смысл</value></data>
+  <data name="Action_Combine" xml:space="preserve"><value>Собрать из фрагментов</value></data>
+  <data name="Action_Chat" xml:space="preserve"><value>Для чата</value></data>
+  <data name="SearchCue" xml:space="preserve"><value>Найти команду</value></data>
+  <data name="SearchAutomation" xml:space="preserve"><value>Поиск команд</value></data>
+  <data name="ClosePanel" xml:space="preserve"><value>Закрыть панель</value></data>
+  <data name="CommandsAutomation" xml:space="preserve"><value>Команды</value></data>
+  <data name="NoCommands" xml:space="preserve"><value>Команда не найдена</value></data>
+  <data name="ClearSearch" xml:space="preserve"><value>Очистить поиск</value></data>
+  <data name="FooterSelect" xml:space="preserve"><value>Выбор</value></data>
+  <data name="FooterOpen" xml:space="preserve"><value>Открыть</value></data>
+  <data name="FooterClose" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="CmdClipboard" xml:space="preserve"><value>Исправить из буфера</value></data>
+  <data name="CmdDraft" xml:space="preserve"><value>Открыть черновик</value></data>
+  <data name="CmdPockets" xml:space="preserve"><value>Карманы</value></data>
+  <data name="CmdDictionary" xml:space="preserve"><value>Словарь</value></data>
+  <data name="CmdSettings" xml:space="preserve"><value>Настройки</value></data>
+  <data name="CmdPause" xml:space="preserve"><value>Приостановить работу</value></data>
+  <data name="CmdResume" xml:space="preserve"><value>Возобновить работу</value></data>
+  <data name="StatusPaused" xml:space="preserve"><value>На паузе</value></data>
+  <data name="StatusManual" xml:space="preserve"><value>Ручной режим</value></data>
+  <data name="StatusAuto" xml:space="preserve"><value>Автозамена включена</value></data>
+  <data name="StatusTelegramDiscord" xml:space="preserve"><value>Telegram и Discord</value></data>
+  <data name="StatusDraftOnly" xml:space="preserve"><value>Только в черновике</value></data>
+  <data name="CaptionQuick" xml:space="preserve"><value>Быстрые действия</value></data>
+  <data name="CaptionResults" xml:space="preserve"><value>Результаты поиска</value></data>
+  <data name="BackToCommands" xml:space="preserve"><value>К командам</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Настройки</value></data>
+  <data name="TabInput" xml:space="preserve"><value>Ввод</value></data>
+  <data name="TabDictionary" xml:space="preserve"><value>Словарь</value></data>
+  <data name="TabWriting" xml:space="preserve"><value>Редактура</value></data>
+  <data name="TabChats" xml:space="preserve"><value>Приложения</value></data>
+  <data name="LanguageLabel" xml:space="preserve"><value>Язык интерфейса</value></data>
+  <data name="LangAuto" xml:space="preserve"><value>По языку Windows</value></data>
+  <data name="OptAuto" xml:space="preserve"><value>Исправлять после пробела или знака препинания</value></data>
+  <data name="OptLayout" xml:space="preserve"><value>Исправлять слова в неверной раскладке</value></data>
+  <data name="OptFollow" xml:space="preserve"><value>Переключать раскладку после исправления</value></data>
+  <data name="OptFollowTip" xml:space="preserve"><value>После ghbdtn → привет следующее слово можно печатать по-русски. Работает в обе стороны, если в Windows есть обе раскладки.</value></data>
+  <data name="OptDrafts" xml:space="preserve"><value>Хранить версии черновика до выхода</value></data>
+  <data name="OptHotkeys" xml:space="preserve"><value>Глобальные сочетания Ctrl + Alt</value></data>
+  <data name="OptHotkeysTip" xml:space="preserve"><value>Пробел открывает капсулу, B берёт текст из буфера, Z отменяет замену, J сохраняет выделение, P включает паузу.</value></data>
+  <data name="OptExternal" xml:space="preserve"><value>Разрешить доступ к полям других приложений</value></data>
+  <data name="AppsAutomation" xml:space="preserve"><value>Имена разрешённых программ</value></data>
+  <data name="AccessHint" xml:space="preserve"><value>Имена через запятую. Больше вариантов на вкладке «Приложения».</value></data>
+  <data name="WordsIgnored" xml:space="preserve"><value>Исключения</value></data>
+  <data name="WordsSnippets" xml:space="preserve"><value>Свои замены и сокращения</value></data>
+  <data name="WordsSnippetsHint" xml:space="preserve"><value>По одной замене в строке. Например, гитхаб=GitHub</value></data>
+  <data name="SnippetsAutomation" xml:space="preserve"><value>Сокращения</value></data>
+  <data name="FindModelsButton" xml:space="preserve"><value>Найти модели</value></data>
+  <data name="ModelAutomation" xml:space="preserve"><value>Модель для редактуры</value></data>
+  <data name="WritingOllamaNote" xml:space="preserve"><value>Ollama получает текст только при запуске обработки. «Для чата» всегда работает по локальным правилам.</value></data>
+  <data name="WritingStyleLabel" xml:space="preserve"><value>Общий стиль</value></data>
+  <data name="WritingAppStyleLabel" xml:space="preserve"><value>Стиль для приложения, например notepad=Пиши кратко</value></data>
+  <data name="StylesAutomation" xml:space="preserve"><value>Стиль для приложения</value></data>
+  <data name="ChatsTitle" xml:space="preserve"><value>Где исправлять текст</value></data>
+  <data name="ChatsSubtitle" xml:space="preserve"><value>untypo читает текст активного поля. Включайте доступ только там, где нет секретов.</value></data>
+  <data name="ChatsNote" xml:space="preserve"><value>В браузере этот режим действует на всех сайтах с совместимыми редакторами. Для отдельных сайтов используйте расширение.</value></data>
+  <data name="ChatsDemoBefore" xml:space="preserve"><value>превет</value></data>
+  <data name="ChatsDemoAfter" xml:space="preserve"><value>привет</value></data>
+  <data name="CancelButton" xml:space="preserve"><value>Отмена</value></data>
+  <data name="SaveButton" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="NoticeWords" xml:space="preserve"><value>В исключениях разделяйте слова пробелами.</value></data>
+  <data name="NoticeWriting" xml:space="preserve"><value>Локальный сервер 127.0.0.1:11434</value></data>
+  <data name="NoticeChatsReady" xml:space="preserve"><value>Приостановить правку можно в трее.</value></data>
+  <data name="NoticeChatsOff" xml:space="preserve"><value>Включите автозамену на вкладке «Ввод».</value></data>
+  <data name="NoticeInput" xml:space="preserve"><value>Избегайте программ, где вводите пароли.</value></data>
+  <data name="NoticeInvalidSnippets" xml:space="preserve"><value>Проверьте записи вида слово=текст и уберите повторяющиеся ключи.</value></data>
+  <data name="NoticeSaveFailed" xml:space="preserve"><value>Не удалось записать настройки в LocalAppData.</value></data>
+  <data name="RulesOnly" xml:space="preserve"><value>Только правила</value></data>
+  <data name="NoticeSearchingModels" xml:space="preserve"><value>Ищу локальные модели…</value></data>
+  <data name="NoticeNoModels" xml:space="preserve"><value>Нет доступных моделей. Проверьте Ollama.</value></data>
+  <data name="NoticeChooseModel" xml:space="preserve"><value>Выберите модель в списке.</value></data>
+  <data name="BadgeRunning" xml:space="preserve"><value>Работает в трее</value></data>
+  <data name="BadgeExisting" xml:space="preserve"><value>Уже в трее</value></data>
+  <data name="DraftTitle" xml:space="preserve"><value>untypo  /  Черновик</value></data>
+  <data name="DraftAutomation" xml:space="preserve"><value>Черновик</value></data>
+  <data name="PauseButton" xml:space="preserve"><value>Пауза</value></data>
+  <data name="ResumeButton" xml:space="preserve"><value>Продолжить</value></data>
+  <data name="PocketsCount" xml:space="preserve"><value>Карманы ({0})</value></data>
+  <data name="FromClipboardButton" xml:space="preserve"><value>Из буфера</value></data>
+  <data name="CapsuleButton" xml:space="preserve"><value>Капсула</value></data>
+  <data name="FixButton" xml:space="preserve"><value>Исправить</value></data>
+  <data name="PolishButton" xml:space="preserve"><value>Пробелы и регистр</value></data>
+  <data name="LayoutButton" xml:space="preserve"><value>Раскладка</value></data>
+  <data name="CaseButton" xml:space="preserve"><value>Регистр</value></data>
+  <data name="UndoButton" xml:space="preserve"><value>Отмена</value></data>
+  <data name="AddPocketButton" xml:space="preserve"><value>В карман</value></data>
+  <data name="VersionsButton" xml:space="preserve"><value>Версии</value></data>
+  <data name="ToDictionaryButton" xml:space="preserve"><value>В словарь</value></data>
+  <data name="DraftPlaceholder" xml:space="preserve"><value>Начните печатать. Попробуйте ghbdtn и пробел.</value></data>
+  <data name="DraftHint" xml:space="preserve"><value>Выделите текст и прокрутите колесо с Alt. Shift меняет тон, Ctrl подбирает синонимы.</value></data>
+  <data name="InvalidSettingsFile" xml:space="preserve"><value>Не удалось прочитать настройки. Внешний доступ отключён.</value></data>
+  <data name="ModePaused" xml:space="preserve"><value>Автозамена на паузе.</value></data>
+  <data name="ModeAuto" xml:space="preserve"><value>Автозамена включена.</value></data>
+  <data name="ModeManual" xml:space="preserve"><value>Только ручная правка.</value></data>
+  <data name="ModeScopeExternal" xml:space="preserve"><value> Доступ к разрешённым программам включён.</value></data>
+  <data name="ModeScopeChats" xml:space="preserve"><value> В выбранных чатах и черновике untypo.</value></data>
+  <data name="ModeScopeDraft" xml:space="preserve"><value> Только в черновике untypo.</value></data>
+  <data name="ModeHotkeys" xml:space="preserve"><value> Ctrl + Alt + Пробел открывает капсулу.</value></data>
+  <data name="StatusFixed" xml:space="preserve"><value>Исправлено. Отменить можно сразу по Ctrl + Alt + Z.</value></data>
+  <data name="TrayPaused" xml:space="preserve"><value>untypo — пауза</value></data>
+  <data name="TrayCommands" xml:space="preserve"><value>Команды</value></data>
+  <data name="TrayPauseResume" xml:space="preserve"><value>Пауза / продолжить</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Выйти из untypo</value></data>
+  <data name="StatusUndone" xml:space="preserve"><value>Правка отменена.</value></data>
+  <data name="StatusNoUndo" xml:space="preserve"><value>Нет доступной отмены.</value></data>
+  <data name="StatusAutoUndone" xml:space="preserve"><value>Автозамена отменена.</value></data>
+  <data name="StatusAutoLearned" xml:space="preserve"><value>Повторную правку отключил до выхода. Для постоянного исключения добавьте слово в словарь.</value></data>
+  <data name="StatusSelectOneWord" xml:space="preserve"><value>Выделите одно слово.</value></data>
+  <data name="StatusWordIgnored" xml:space="preserve"><value>Слово добавлено в исключения.</value></data>
+  <data name="StatusSaveFailed" xml:space="preserve"><value>Не удалось сохранить слово на диск.</value></data>
+  <data name="StatusNoReplacements" xml:space="preserve"><value>Нет замен.</value></data>
+  <data name="StatusDone" xml:space="preserve"><value>Готово.</value></data>
+  <data name="StatusCantChange" xml:space="preserve"><value>Не удалось изменить текст.</value></data>
+  <data name="StatusSelectRange" xml:space="preserve"><value>Выделите от 1 до 65 536 символов.</value></data>
+  <data name="StatusPocketAdded" xml:space="preserve"><value>Фрагмент в кармане до выхода из untypo.</value></data>
+  <data name="StatusVersionsDisabled" xml:space="preserve"><value>Хранение версий выключено. Включите его в настройках ввода.</value></data>
+  <data name="StatusTextChangedRetry" xml:space="preserve"><value>Текст изменился. Попробуйте ещё раз.</value></data>
+  <data name="CapsuleTitle" xml:space="preserve"><value>untypo  /  Капсула</value></data>
+  <data name="OriginalTextLabel" xml:space="preserve"><value>Исходный текст</value></data>
+  <data name="ResultLabel" xml:space="preserve"><value>Результат</value></data>
+  <data name="CapsuleSourcePlaceholder" xml:space="preserve"><value>Набросайте мысль или вставьте фрагмент. Для диктовки Windows нажмите Win + H.</value></data>
+  <data name="CapsuleResultPlaceholder" xml:space="preserve"><value>Здесь появится вариант. Его можно отредактировать.</value></data>
+  <data name="CloseButton" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="CopyCloseButton" xml:space="preserve"><value>Скопировать и закрыть</value></data>
+  <data name="InsertButton" xml:space="preserve"><value>Вставить</value></data>
+  <data name="CopyButton" xml:space="preserve"><value>Скопировать</value></data>
+  <data name="OriginalButton" xml:space="preserve"><value>Исходник</value></data>
+  <data name="CapsuleCopyHint" xml:space="preserve"><value>Ctrl + Shift + Enter скопирует результат и закроет капсулу.</value></data>
+  <data name="CapsuleWheelHint" xml:space="preserve"><value>Alt + колесо меняет длину. С Shift меняется тон, с Ctrl — синоним.</value></data>
+  <data name="RunLocal" xml:space="preserve"><value>Исправить локально</value></data>
+  <data name="RunOllama" xml:space="preserve"><value>Обработать в Ollama</value></data>
+  <data name="RunProcess" xml:space="preserve"><value>Обработать</value></data>
+  <data name="CapsuleReadyHint" xml:space="preserve"><value>Ctrl + Enter обработает текст.</value></data>
+  <data name="CapsuleNoSelectionHint" xml:space="preserve"><value>Не вижу выделения. Вставьте текст с Ctrl + V и нажмите Ctrl + Enter.</value></data>
+  <data name="CapsuleCancelled" xml:space="preserve"><value>Запрос отменён.</value></data>
+  <data name="CapsuleOriginal" xml:space="preserve"><value>Исходный вариант.</value></data>
+  <data name="CapsuleNoTypos" xml:space="preserve"><value>Опечаток не нашёл.</value></data>
+  <data name="CapsuleCheckPreview" xml:space="preserve"><value>Проверьте исправления перед вставкой.</value></data>
+  <data name="CapsuleCheckEmpty" xml:space="preserve"><value>Повторов и явных расхождений в датах не нашёл.</value></data>
+  <data name="CapsuleCheckNotice" xml:space="preserve"><value>Локальная проверка текста. Отправку и вложения untypo не контролирует.</value></data>
+  <data name="CapsuleNoQuickModel" xml:space="preserve"><value>Быстрой замены нет. Попробуйте обработку в Ollama.</value></data>
+  <data name="CapsuleNoQuickOffline" xml:space="preserve"><value>Нет локального варианта. Для свободной редактуры выберите модель в настройках.</value></data>
+  <data name="CapsuleStrengthNotice" xml:space="preserve"><value>{0} · {1} из 3. Проверьте вариант перед вставкой.</value></data>
+  <data name="CapsuleEnterText" xml:space="preserve"><value>Введите текст.</value></data>
+  <data name="CapsuleWaitingModel" xml:space="preserve"><value>Жду ответ локальной модели. Esc отменит запрос.</value></data>
+  <data name="CapsuleEditKept" xml:space="preserve"><value>Не удалось получить новый вариант. Ваша правка осталась в поле.</value></data>
+  <data name="CapsuleModelFallback" xml:space="preserve"><value>Модель недоступна. Показан результат по правилам.</value></data>
+  <data name="CapsuleOllamaNotice" xml:space="preserve"><value>Вариант Ollama. Проверьте имена, числа и смысл.</value></data>
+  <data name="CapsuleCopied" xml:space="preserve"><value>Скопировано. Вставьте текст с Ctrl + V.</value></data>
+  <data name="CapsuleFieldChanged" xml:space="preserve"><value>Поле изменилось или недоступно. Скопируйте результат вручную.</value></data>
+  <data name="SelectTextFirst" xml:space="preserve"><value>Сначала выделите текст.</value></data>
+  <data name="OriginalTextShort" xml:space="preserve"><value>Исходный текст.</value></data>
+  <data name="NoQuickTryCapsule" xml:space="preserve"><value>Для этой фразы нет быстрой замены. Попробуйте капсулу.</value></data>
+  <data name="WheelStrengthNotice" xml:space="preserve"><value>{0} · {1} из 3. Отпустите Alt, чтобы оставить вариант, или нажмите Esc.</value></data>
+  <data name="ReplyDirections" xml:space="preserve"><value>Вверх — согласиться, вправо — отказать, вниз — перенести, влево — уточнить.</value></data>
+  <data name="ReplyPreviewHint" xml:space="preserve"><value>{0}. Отпустите кнопку для просмотра.</value></data>
+  <data name="ReplyShortDirections" xml:space="preserve"><value>Вверх — да, вправо — нет, вниз — перенести, влево — уточнить.</value></data>
+  <data name="ClipboardBusyRead" xml:space="preserve"><value>Буфер занят. Вставьте текст сюда с Ctrl + V.</value></data>
+  <data name="ClipboardChangedRead" xml:space="preserve"><value>Буфер изменился. Вставьте нужный текст с Ctrl + V.</value></data>
+  <data name="ClipboardTooLarge" xml:space="preserve"><value>Скопируйте фрагмент до 65 536 символов.</value></data>
+  <data name="ClipboardEmpty" xml:space="preserve"><value>В буфере нет текста. Введите сообщение в верхнее поле.</value></data>
+  <data name="ClipboardChangedWrite" xml:space="preserve"><value>Буфер изменился или недоступен. Для замены нажмите «Скопировать».</value></data>
+  <data name="ClipboardBusyWrite" xml:space="preserve"><value>Буфер занят. Попробуйте скопировать ещё раз.</value></data>
+  <data name="HotkeysBusy" xml:space="preserve"><value>Заняты сочетания Ctrl + Alt + {0}</value></data>
+  <data name="HistoryTitle" xml:space="preserve"><value>untypo  /  Версии черновика</value></data>
+  <data name="PocketsTitle" xml:space="preserve"><value>untypo  /  Карманы</value></data>
+  <data name="FragmentsLabel" xml:space="preserve"><value>Фрагменты</value></data>
+  <data name="SelectedTextLabel" xml:space="preserve"><value>Выбранный текст</value></data>
+  <data name="HistoryHint" xml:space="preserve"><value>Сверху последняя версия. Восстановление можно отменить.</value></data>
+  <data name="PocketsHint" xml:space="preserve"><value>Выберите несколько фрагментов с Ctrl. Они соединятся в порядке добавления.</value></data>
+  <data name="NoVersions" xml:space="preserve"><value>Версий пока нет.</value></data>
+  <data name="EmptyPockets" xml:space="preserve"><value>Перетащите текст в список или добавьте выделение из редактора.</value></data>
+  <data name="RestoreButton" xml:space="preserve"><value>Восстановить</value></data>
+  <data name="CombineButton" xml:space="preserve"><value>Собрать в капсуле</value></data>
+  <data name="DeleteButton" xml:space="preserve"><value>Удалить</value></data>
+  <data name="ClearButton" xml:space="preserve"><value>Очистить</value></data>
+  <data name="CopiedShort" xml:space="preserve"><value>Скопировано.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>Не удалось скопировать.</value></data>
+  <data name="CheckDuplicateWord" xml:space="preserve"><value>Повторяется слово «{0}».</value></data>
+  <data name="CheckWeekdayMismatch" xml:space="preserve"><value>Проверьте день недели. {0} — {1}.</value></data>
+  <data name="CheckAttachment" xml:space="preserve"><value>В сообщении упомянуто вложение. Проверьте, прикреплён ли файл.</value></data>
+  <data name="CheckAmounts" xml:space="preserve"><value>В тексте разные суммы. Проверьте их перед отправкой.</value></data>
+  <data name="WriterMaxLength" xml:space="preserve"><value>Выберите фрагмент до 6 000 символов.</value></data>
+  <data name="WriterFallbackUnchanged" xml:space="preserve"><value>{0} Текст оставлен без изменений.</value></data>
+  <data name="WriterFallbackRules" xml:space="preserve"><value>{0} Показан вариант по локальным правилам.</value></data>
+  <data name="WriterUnknownAction" xml:space="preserve"><value>Неизвестное действие.</value></data>
+  <data name="WriterChatLocalOnly" xml:space="preserve"><value>Для чата используются только локальные правила.</value></data>
+  <data name="WriterModelOff" xml:space="preserve"><value>Модель отключена.</value></data>
+  <data name="WriterNeedLocalModel" xml:space="preserve"><value>Нужна локальная текстовая модель.</value></data>
+  <data name="WriterCheckOllama" xml:space="preserve"><value>Проверьте запуск Ollama и выбранную локальную модель.</value></data>
+  <data name="WriterIncompleteReply" xml:space="preserve"><value>Модель не вернула полный ответ.</value></data>
+  <data name="WriterChangedDetails" xml:space="preserve"><value>В ответе могли измениться важные детали.</value></data>
+  <data name="WriterChangedStart" xml:space="preserve"><value>Модель изменила начало текста.</value></data>
+  <data name="WriterTimeout" xml:space="preserve"><value>Ollama не успела ответить.</value></data>
+  <data name="WriterOllamaError" xml:space="preserve"><value>Не удалось получить ответ от Ollama.</value></data>
+  <data name="OptBrowsers" xml:space="preserve"><value>Браузеры · редакторы на сайтах</value></data>
+  <data name="OptAllApps" xml:space="preserve"><value>Все остальные приложения, включая Codex</value></data>
+  <data name="OptDictionaryOnly" xml:space="preserve"><value>Опечатки только по словарю</value></data>
+  <data name="DictionaryOnlyHint" xml:space="preserve"><value>Точные замены и раскладка сохранятся. Подбор похожих слов отключится.</value></data>
+  <data name="StatusApps" xml:space="preserve"><value>Другие приложения</value></data>
+  <data name="StatusBrowser" xml:space="preserve"><value>Редакторы на сайтах</value></data>
+  <data name="MoreTools" xml:space="preserve"><value>Правка</value></data>
+  <data name="DraftMinimize" xml:space="preserve"><value>Свернуть</value></data>
+  <data name="DraftMaximize" xml:space="preserve"><value>Развернуть</value></data>
+  <data name="DraftRestore" xml:space="preserve"><value>Восстановить</value></data>
+  <data name="DraftHide" xml:space="preserve"><value>Скрыть черновик</value></data>
+  <data name="DraftCount" xml:space="preserve"><value>Символов: {0}</value></data>
+</root>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>Untypo.Localization</AssemblyName>
+    <RootNamespace>Untypo.Localization</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Update="Strings.resx" />
+    <EmbeddedResource Update="Strings.ru.resx" />
+  </ItemGroup>
+</Project>

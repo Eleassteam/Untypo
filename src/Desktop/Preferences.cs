@@ -11,6 +11,11 @@ internal sealed class Preferences
     public bool AutoLayout { get; set; } = true;
     public bool FollowLayout { get; set; }
     public bool External { get; set; }
+    public bool AllApps { get; set; }
+    public bool Browsers { get; set; }
+    public bool DictionaryOnly { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool GeneralTyping => AllApps || Browsers;
     public bool TelegramTyping { get; set; }
     public bool DiscordTyping { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
@@ -39,15 +44,40 @@ internal sealed class Preferences
         return Style;
     }
 
+    // Empty means follow Windows UI language; otherwise "ru" or "en".
+    public string Language { get; set; } = "";
     public string Ignored { get; set; } = "";
     public string Snippets { get; set; } = "/спс=Спасибо большое!\r\n/brb=be right back";
 
     private static string PathName => Path.Combine(Environment.GetFolderPath(
         Environment.SpecialFolder.LocalApplicationData), "untypo", "settings.json");
 
-    public bool Allows(string process) => External && process.Length > 0 &&
-        Words(Applications).Any(app => app.Equals(process, StringComparison.OrdinalIgnoreCase)
-            || app.Equals(process + ".exe", StringComparison.OrdinalIgnoreCase));
+    private static bool Browser(string name) => name is "chrome" or "msedge" or "firefox" or "brave"
+        or "opera" or "vivaldi" or "browser" or "chromium" or "waterfox" or "librewolf" or "zen" or "arc";
+
+    private static bool Excluded(string name) => name is "" or "conhost" or "windowsterminal" or "cmd"
+        or "powershell" or "pwsh" or "mintty" or "bitwarden" or "1password" or "dashlane" or "lastpass"
+        or "protonpass" or "credentialuibroker" or "logonui" or "consent" or "mstsc" or "keepass"
+        or "keepassxc" or "explorer" or "searchhost" or "untypo";
+
+    // Existing per-app grants never silently expand to background UI Automation.
+    public Messenger? EditorFor(string process)
+    {
+        string name = process.ToLowerInvariant();
+        if (name is "telegram" or "discord") return ChatFor(name);
+        if (Excluded(name)) return null;
+        if (Browser(name)) return Browsers ? Messenger.Browser : null;
+        return AllApps ? Messenger.Editor : null;
+    }
+
+    public bool Allows(string process)
+    {
+        string name = process.ToLowerInvariant();
+        if (Excluded(name)) return false;
+        if (External && Words(Applications).Any(app => app.Equals(process, StringComparison.OrdinalIgnoreCase)
+            || app.Equals(process + ".exe", StringComparison.OrdinalIgnoreCase))) return true;
+        return AllApps && !Browser(name) && name is not ("telegram" or "discord");
+    }
 
     private static string[] Words(string list) => list.Split([' ', ',', ';', '\t', '\n', '\r'],
         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -67,6 +97,7 @@ internal sealed class Preferences
     public void Apply(CorrectionEngine engine)
     {
         engine.AutoLayout = AutoLayout;
+        engine.DictionaryOnly = DictionaryOnly;
         engine.Ignored = CorrectionEngine.ParseIgnored(Ignored);
         TrySnippets(Snippets, out var parsed);
         engine.Snippets = new(StringComparer.OrdinalIgnoreCase);

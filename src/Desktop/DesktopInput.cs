@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using Untypo.Localization;
 
 namespace Untypo.Desktop;
 
@@ -28,14 +29,14 @@ internal sealed class DesktopInput(nint local)
             if (RegisterHotKey(window, (int)key, 0x4003, (uint)key)) registered.Add((int)key);
             else unavailable.Add(key);
         }
-        return unavailable.Count == 0 ? "" : "Заняты сочетания Ctrl + Alt + " + string.Join(", ", unavailable);
+        return unavailable.Count == 0 ? "" : Loc.T("HotkeysBusy", string.Join(", ", unavailable));
     }
 
     public string Origin(Field? field) => field != null && field.Process == processId ? processName : "untypo";
 
     public string? AllowedApp(Preferences preferences, uint pid)
     {
-        if (pid == 0 || pid == Environment.ProcessId || !preferences.External) return null;
+        if (pid == 0 || pid == Environment.ProcessId || !(preferences.External || preferences.AllApps)) return null;
         if (pid != processId)
         {
             processId = pid;
@@ -55,18 +56,21 @@ internal sealed class DesktopInput(nint local)
     public static ChatTarget? ChatTargetFor(Preferences options, (nint Window, nint Control, uint Pid) focus)
     {
         var (window, control, pid) = focus;
-        if (!options.ChatTyping || !options.Automatic || window == 0 || control == 0 || pid == 0 ||
+        if (!(options.ChatTyping || options.GeneralTyping) || !options.Automatic || window == 0 || control == 0 || pid == 0 ||
             pid == Environment.ProcessId) return null;
+        if (NativeField.Standard(control, out _)) return null;
         string type = NativeField.ClassName(window);
         bool qt = options.TelegramTyping && type.StartsWith("Qt", StringComparison.Ordinal)
             && type.EndsWith("QWindowIcon", StringComparison.Ordinal);
         bool chrome = options.DiscordTyping && type == "Chrome_WidgetWin_1";
-        if (!qt && !chrome) return null;
+        if (!qt && !chrome && !options.GeneralTyping) return null;
         try
         {
             using var app = Process.GetProcessById((int)pid);
-            var expected = qt ? Messenger.Telegram : Messenger.Discord;
-            return options.ChatFor(app.ProcessName) == expected ? new(window, control, pid, expected) : null;
+            var editor = options.EditorFor(app.ProcessName);
+            if (editor == null || (editor == Messenger.Telegram && !qt) ||
+                (editor == Messenger.Discord && !chrome)) return null;
+            return new(window, control, pid, editor.Value);
         }
         catch (Exception e) when (e is ArgumentException or Win32Exception or InvalidOperationException) { return null; }
     }

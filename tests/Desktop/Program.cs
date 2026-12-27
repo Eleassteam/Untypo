@@ -1,5 +1,6 @@
 using System.Drawing;
 using Untypo.Desktop;
+using Untypo.Localization;
 using Untypo.Rules;
 using Untypo.Writing;
 
@@ -18,9 +19,12 @@ internal static class Program
     {
         try
         {
+            Loc.SetLanguage("ru");
             if (args.Contains("--fields")) return HiddenFields.Host();
             if (args is ["--messengers"]) return MessengerProbe.Run();
             if (args is ["--tray-smoke"]) return PanelTests.TraySmoke();
+            if (args is ["--localization"]) { LocalizationTests.Run(Check); Console.WriteLine($"Localization: {passed} passed"); return 0; }
+            if (args is ["--shots", var shotsDir]) { LocalizationTests.RenderBoth(shotsDir); return 0; }
             System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
             if (args is ["--render", var folder]) { PanelTests.Render(folder); return 0; }
             PanelTests.Run(Check);
@@ -31,6 +35,7 @@ internal static class Program
             ChatTypingTests.Run(Check);
             PendingRewrite();
             HiddenFields.CrossProcess(Check);
+            LocalizationTests.Run(Check);
             Console.WriteLine($"Desktop: {passed} passed");
             return 0;
         }

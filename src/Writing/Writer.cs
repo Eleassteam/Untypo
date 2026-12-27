@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Untypo.Localization;
 
 namespace Untypo.Writing;
 
@@ -51,25 +52,24 @@ public sealed partial class Writer(string model = "qwen2.5:3b-instruct")
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (string.IsNullOrWhiteSpace(text)) return new(text, false, "Сначала выделите текст.");
-        if (text.Length > 6_000) return new(text, false, "Выберите фрагмент до 6 000 символов.");
+        if (string.IsNullOrWhiteSpace(text)) return new(text, false, Loc.T("SelectTextFirst"));
+        if (text.Length > 6_000) return new(text, false, Loc.T("WriterMaxLength"));
         level = Math.Clamp(level, 1, 3);
 
         WritingResult Fallback(string reason)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var suggestion = Quick(kind, text, level);
-            return new(suggestion, false, reason + (suggestion == text
-                ? " Текст оставлен без изменений."
-                : " Показан вариант по локальным правилам."));
+            return new(suggestion, false, Loc.T(suggestion == text
+                ? "WriterFallbackUnchanged" : "WriterFallbackRules", reason));
         }
 
-        if (!Enum.IsDefined(kind)) return new(text, false, "Неизвестное действие.");
-        if (kind == ActionKind.Chat) return new(text, false, "Для чата используются только локальные правила.");
-        if (!HasModel) return Fallback("Модель отключена.");
-        if (!LocalModels.IsCandidate(model)) return Fallback("Нужна локальная текстовая модель.");
+        if (!Enum.IsDefined(kind)) return new(text, false, Loc.T("WriterUnknownAction"));
+        if (kind == ActionKind.Chat) return new(text, false, Loc.T("WriterChatLocalOnly"));
+        if (!HasModel) return Fallback(Loc.T("WriterModelOff"));
+        if (!LocalModels.IsCandidate(model)) return Fallback(Loc.T("WriterNeedLocalModel"));
         if (!(await ModelsAsync(cancellationToken).ConfigureAwait(false)).Contains(model))
-            return Fallback("Проверьте запуск Ollama и выбранную локальную модель.");
+            return Fallback(Loc.T("WriterCheckOllama"));
 
         var request = new
         {
@@ -95,22 +95,22 @@ public sealed partial class Writer(string model = "qwen2.5:3b-instruct")
                 || data.Remote_Host != null || data.Remote_Model != null || data.Message?.Role != "assistant"
                 || string.IsNullOrEmpty(output) || output.Contains('\0')
                 || Regex.IsMatch(output, @"</?think\b", IgnoreCase))
-                return Fallback("Модель не вернула полный ответ.");
+                return Fallback(Loc.T("WriterIncompleteReply"));
             if (ChangedFacts(kind, text, output))
-                return Fallback("В ответе могли измениться важные детали.");
+                return Fallback(Loc.T("WriterChangedDetails"));
             if (kind == ActionKind.Continue && !output.StartsWith(text.Trim(), StringComparison.Ordinal))
-                return Fallback("Модель изменила начало текста.");
+                return Fallback(Loc.T("WriterChangedStart"));
             if (kind is not (ActionKind.ReplyYes or ActionKind.ReplyNo or ActionKind.ReplyLater or ActionKind.ReplyClarify))
                 output = KeepSpacing(text, output);
             return new(output, true, null);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            return Fallback("Ollama не успела ответить.");
+            return Fallback(Loc.T("WriterTimeout"));
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException)
         {
-            return Fallback("Не удалось получить ответ от Ollama.");
+            return Fallback(Loc.T("WriterOllamaError"));
         }
     }
 

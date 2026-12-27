@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Untypo.Localization;
 
 namespace Untypo.Desktop;
 
@@ -22,12 +23,12 @@ internal sealed class ClipboardSession(Func<string> read, Func<string, bool> wri
         try { text = read(); }
         catch (ExternalException)
         {
-            Notice = "Буфер занят. Вставьте текст сюда с Ctrl + V.";
+            Notice = Loc.T("ClipboardBusyRead");
             return "";
         }
-        Notice = revision != sequence() ? "Буфер изменился. Вставьте нужный текст с Ctrl + V."
-            : text.Length > 65536 ? "Скопируйте фрагмент до 65 536 символов."
-            : string.IsNullOrWhiteSpace(text) ? "В буфере нет текста. Введите сообщение в верхнее поле."
+        Notice = revision != sequence() ? Loc.T("ClipboardChangedRead")
+            : text.Length > 65536 ? Loc.T("ClipboardTooLarge")
+            : string.IsNullOrWhiteSpace(text) ? Loc.T("ClipboardEmpty")
             : null;
         return Notice == null ? text : "";
     }
@@ -35,8 +36,8 @@ internal sealed class ClipboardSession(Func<string> read, Func<string, bool> wri
     public string? Copy(string text, bool replace = false)
     {
         if (!replace && revision is { } expected && (expected == 0 || sequence() != expected))
-            return "Буфер изменился или недоступен. Для замены нажмите «Скопировать».";
-        if (!write(text)) return "Буфер занят. Попробуйте скопировать ещё раз.";
+            return Loc.T("ClipboardChangedWrite");
+        if (!write(text)) return Loc.T("ClipboardBusyWrite");
         revision = sequence();
         return null;
     }

@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Action_Shorten" xml:space="preserve"><value>Shorten</value></data>
+  <data name="Action_Expand" xml:space="preserve"><value>Expand</value></data>
+  <data name="Action_Formal" xml:space="preserve"><value>More formal</value></data>
+  <data name="Action_Casual" xml:space="preserve"><value>More casual</value></data>
+  <data name="Action_Synonym" xml:space="preserve"><value>Find synonym</value></data>
+  <data name="Action_Thought" xml:space="preserve"><value>Draft a message</value></data>
+  <data name="Action_ReplyYes" xml:space="preserve"><value>Agree</value></data>
+  <data name="Action_ReplyNo" xml:space="preserve"><value>Decline</value></data>
+  <data name="Action_ReplyClarify" xml:space="preserve"><value>Clarify</value></data>
+  <data name="Action_ReplyLater" xml:space="preserve"><value>Reschedule</value></data>
+  <data name="Action_Proofread" xml:space="preserve"><value>Fix errors</value></data>
+  <data name="Action_Translate" xml:space="preserve"><value>Translate RU ↔ EN</value></data>
+  <data name="Action_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Action_Summarize" xml:space="preserve"><value>Summarize</value></data>
+  <data name="Action_Explain" xml:space="preserve"><value>Explain simply</value></data>
+  <data name="Action_Soften" xml:space="preserve"><value>Soften</value></data>
+  <data name="Action_Confident" xml:space="preserve"><value>Sound confident</value></data>
+  <data name="Action_Check" xml:space="preserve"><value>Check meaning</value></data>
+  <data name="Action_Combine" xml:space="preserve"><value>Combine fragments</value></data>
+  <data name="Action_Chat" xml:space="preserve"><value>For chat</value></data>
+  <data name="SearchCue" xml:space="preserve"><value>Find a command</value></data>
+  <data name="SearchAutomation" xml:space="preserve"><value>Search commands</value></data>
+  <data name="ClosePanel" xml:space="preserve"><value>Close panel</value></data>
+  <data name="CommandsAutomation" xml:space="preserve"><value>Commands</value></data>
+  <data name="NoCommands" xml:space="preserve"><value>No command found</value></data>
+  <data name="ClearSearch" xml:space="preserve"><value>Clear search</value></data>
+  <data name="FooterSelect" xml:space="preserve"><value>Select</value></data>
+  <data name="FooterOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="FooterClose" xml:space="preserve"><value>Close</value></data>
+  <data name="CmdClipboard" xml:space="preserve"><value>Fix from clipboard</value></data>
+  <data name="CmdDraft" xml:space="preserve"><value>Open draft</value></data>
+  <data name="CmdPockets" xml:space="preserve"><value>Pockets</value></data>
+  <data name="CmdDictionary" xml:space="preserve"><value>Dictionary</value></data>
+  <data name="CmdSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="CmdPause" xml:space="preserve"><value>Pause</value></data>
+  <data name="CmdResume" xml:space="preserve"><value>Resume</value></data>
+  <data name="StatusPaused" xml:space="preserve"><value>Paused</value></data>
+  <data name="StatusManual" xml:space="preserve"><value>Manual mode</value></data>
+  <data name="StatusAuto" xml:space="preserve"><value>Autocorrect enabled</value></data>
+  <data name="StatusTelegramDiscord" xml:space="preserve"><value>Telegram and Discord</value></data>
+  <data name="StatusDraftOnly" xml:space="preserve"><value>Draft only</value></data>
+  <data name="CaptionQuick" xml:space="preserve"><value>Quick actions</value></data>
+  <data name="CaptionResults" xml:space="preserve"><value>Search results</value></data>
+  <data name="BackToCommands" xml:space="preserve"><value>Back to commands</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Settings</value></data>
+  <data name="TabInput" xml:space="preserve"><value>Input</value></data>
+  <data name="TabDictionary" xml:space="preserve"><value>Dictionary</value></data>
+  <data name="TabWriting" xml:space="preserve"><value>Writing</value></data>
+  <data name="TabChats" xml:space="preserve"><value>Apps</value></data>
+  <data name="LanguageLabel" xml:space="preserve"><value>Interface language</value></data>
+  <data name="LangAuto" xml:space="preserve"><value>Windows default</value></data>
+  <data name="OptAuto" xml:space="preserve"><value>Correct after a space or punctuation</value></data>
+  <data name="OptLayout" xml:space="preserve"><value>Fix words typed in the wrong layout</value></data>
+  <data name="OptFollow" xml:space="preserve"><value>Switch layout after correcting</value></data>
+  <data name="OptFollowTip" xml:space="preserve"><value>After ghbdtn is corrected, the next word can be typed in Russian. Works both ways if Windows has both layouts.</value></data>
+  <data name="OptDrafts" xml:space="preserve"><value>Keep draft versions until exit</value></data>
+  <data name="OptHotkeys" xml:space="preserve"><value>Global Ctrl + Alt shortcuts</value></data>
+  <data name="OptHotkeysTip" xml:space="preserve"><value>Space opens the capsule, B takes text from the clipboard, Z undoes a change, J saves a selection, P pauses.</value></data>
+  <data name="OptExternal" xml:space="preserve"><value>Allow access to fields in other apps</value></data>
+  <data name="AppsAutomation" xml:space="preserve"><value>Allowed app names</value></data>
+  <data name="AccessHint" xml:space="preserve"><value>Separate names with commas. For more options, open Apps.</value></data>
+  <data name="WordsIgnored" xml:space="preserve"><value>Exceptions</value></data>
+  <data name="WordsSnippets" xml:space="preserve"><value>Custom replacements and snippets</value></data>
+  <data name="WordsSnippetsHint" xml:space="preserve"><value>One replacement per line, e.g. brb=be right back</value></data>
+  <data name="SnippetsAutomation" xml:space="preserve"><value>Snippets</value></data>
+  <data name="FindModelsButton" xml:space="preserve"><value>Find models</value></data>
+  <data name="ModelAutomation" xml:space="preserve"><value>Writing model</value></data>
+  <data name="WritingOllamaNote" xml:space="preserve"><value>Ollama only receives text when processing starts. For chat mode always uses local rules.</value></data>
+  <data name="WritingStyleLabel" xml:space="preserve"><value>General style</value></data>
+  <data name="WritingAppStyleLabel" xml:space="preserve"><value>Style for an app, e.g. notepad=Keep it brief</value></data>
+  <data name="StylesAutomation" xml:space="preserve"><value>App style</value></data>
+  <data name="ChatsTitle" xml:space="preserve"><value>Where to correct text</value></data>
+  <data name="ChatsSubtitle" xml:space="preserve"><value>untypo reads the active field. Only allow access where you don’t type sensitive information.</value></data>
+  <data name="ChatsNote" xml:space="preserve"><value>Browser access applies to compatible editors on all sites. Use the extension instead to pick individual sites.</value></data>
+  <data name="ChatsDemoBefore" xml:space="preserve"><value>teh</value></data>
+  <data name="ChatsDemoAfter" xml:space="preserve"><value>the</value></data>
+  <data name="CancelButton" xml:space="preserve"><value>Cancel</value></data>
+  <data name="SaveButton" xml:space="preserve"><value>Save</value></data>
+  <data name="NoticeWords" xml:space="preserve"><value>Separate words with spaces in the exceptions list.</value></data>
+  <data name="NoticeWriting" xml:space="preserve"><value>Local server 127.0.0.1:11434</value></data>
+  <data name="NoticeChatsReady" xml:space="preserve"><value>You can pause corrections from the tray.</value></data>
+  <data name="NoticeChatsOff" xml:space="preserve"><value>Enable autocorrect on the Input tab.</value></data>
+  <data name="NoticeInput" xml:space="preserve"><value>Avoid apps where you enter passwords.</value></data>
+  <data name="NoticeInvalidSnippets" xml:space="preserve"><value>Check word=text lines and remove duplicate keys.</value></data>
+  <data name="NoticeSaveFailed" xml:space="preserve"><value>Could not save settings to LocalAppData.</value></data>
+  <data name="RulesOnly" xml:space="preserve"><value>Rules only</value></data>
+  <data name="NoticeSearchingModels" xml:space="preserve"><value>Searching for local models…</value></data>
+  <data name="NoticeNoModels" xml:space="preserve"><value>No models available. Check Ollama.</value></data>
+  <data name="NoticeChooseModel" xml:space="preserve"><value>Choose a model from the list.</value></data>
+  <data name="BadgeRunning" xml:space="preserve"><value>Running in tray</value></data>
+  <data name="BadgeExisting" xml:space="preserve"><value>Already in tray</value></data>
+  <data name="DraftTitle" xml:space="preserve"><value>untypo  /  Draft</value></data>
+  <data name="DraftAutomation" xml:space="preserve"><value>Draft</value></data>
+  <data name="PauseButton" xml:space="preserve"><value>Pause</value></data>
+  <data name="ResumeButton" xml:space="preserve"><value>Resume</value></data>
+  <data name="PocketsCount" xml:space="preserve"><value>Pockets ({0})</value></data>
+  <data name="FromClipboardButton" xml:space="preserve"><value>From clipboard</value></data>
+  <data name="CapsuleButton" xml:space="preserve"><value>Capsule</value></data>
+  <data name="FixButton" xml:space="preserve"><value>Fix</value></data>
+  <data name="PolishButton" xml:space="preserve"><value>Fix errors</value></data>
+  <data name="LayoutButton" xml:space="preserve"><value>Layout</value></data>
+  <data name="CaseButton" xml:space="preserve"><value>Case</value></data>
+  <data name="UndoButton" xml:space="preserve"><value>Undo</value></data>
+  <data name="AddPocketButton" xml:space="preserve"><value>To pocket</value></data>
+  <data name="VersionsButton" xml:space="preserve"><value>Versions</value></data>
+  <data name="ToDictionaryButton" xml:space="preserve"><value>To dictionary</value></data>
+  <data name="DraftPlaceholder" xml:space="preserve"><value>Start typing. Try ghbdtn followed by a space.</value></data>
+  <data name="DraftHint" xml:space="preserve"><value>Select text and scroll with Alt. Add Shift for tone or Ctrl for synonyms.</value></data>
+  <data name="InvalidSettingsFile" xml:space="preserve"><value>Could not read settings. External access is disabled.</value></data>
+  <data name="ModePaused" xml:space="preserve"><value>Autocorrect is paused.</value></data>
+  <data name="ModeAuto" xml:space="preserve"><value>Autocorrect is on.</value></data>
+  <data name="ModeManual" xml:space="preserve"><value>Manual editing only.</value></data>
+  <data name="ModeScopeExternal" xml:space="preserve"><value> Access to allowed apps is on.</value></data>
+  <data name="ModeScopeChats" xml:space="preserve"><value> In selected chats and the untypo draft.</value></data>
+  <data name="ModeScopeDraft" xml:space="preserve"><value> Only in the untypo draft.</value></data>
+  <data name="ModeHotkeys" xml:space="preserve"><value> Ctrl + Alt + Space opens the capsule.</value></data>
+  <data name="StatusFixed" xml:space="preserve"><value>Fixed. Press Ctrl + Alt + Z right away to undo.</value></data>
+  <data name="TrayPaused" xml:space="preserve"><value>untypo — paused</value></data>
+  <data name="TrayCommands" xml:space="preserve"><value>Commands</value></data>
+  <data name="TrayPauseResume" xml:space="preserve"><value>Pause / resume</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Exit untypo</value></data>
+  <data name="StatusUndone" xml:space="preserve"><value>Edit undone.</value></data>
+  <data name="StatusNoUndo" xml:space="preserve"><value>Nothing to undo.</value></data>
+  <data name="StatusAutoUndone" xml:space="preserve"><value>Autocorrection undone.</value></data>
+  <data name="StatusAutoLearned" xml:space="preserve"><value>Repeat correction disabled until exit. Add the word to the dictionary for a permanent exception.</value></data>
+  <data name="StatusSelectOneWord" xml:space="preserve"><value>Select a single word.</value></data>
+  <data name="StatusWordIgnored" xml:space="preserve"><value>Word added to exceptions.</value></data>
+  <data name="StatusSaveFailed" xml:space="preserve"><value>Could not save the word to disk.</value></data>
+  <data name="StatusNoReplacements" xml:space="preserve"><value>No replacements.</value></data>
+  <data name="StatusDone" xml:space="preserve"><value>Done.</value></data>
+  <data name="StatusCantChange" xml:space="preserve"><value>Could not change the text.</value></data>
+  <data name="StatusSelectRange" xml:space="preserve"><value>Select 1 to 65,536 characters.</value></data>
+  <data name="StatusPocketAdded" xml:space="preserve"><value>Snippet saved in a pocket until untypo exits.</value></data>
+  <data name="StatusVersionsDisabled" xml:space="preserve"><value>Version history is off. Enable it in Input settings.</value></data>
+  <data name="StatusTextChangedRetry" xml:space="preserve"><value>The text has changed. Please try again.</value></data>
+  <data name="CapsuleTitle" xml:space="preserve"><value>untypo  /  Capsule</value></data>
+  <data name="OriginalTextLabel" xml:space="preserve"><value>Source text</value></data>
+  <data name="ResultLabel" xml:space="preserve"><value>Result</value></data>
+  <data name="CapsuleSourcePlaceholder" xml:space="preserve"><value>Draft an idea or paste a fragment. For Windows dictation press Win + H.</value></data>
+  <data name="CapsuleResultPlaceholder" xml:space="preserve"><value>The result will appear here. You can edit it.</value></data>
+  <data name="CloseButton" xml:space="preserve"><value>Close</value></data>
+  <data name="CopyCloseButton" xml:space="preserve"><value>Copy and close</value></data>
+  <data name="InsertButton" xml:space="preserve"><value>Insert</value></data>
+  <data name="CopyButton" xml:space="preserve"><value>Copy</value></data>
+  <data name="OriginalButton" xml:space="preserve"><value>Original</value></data>
+  <data name="CapsuleCopyHint" xml:space="preserve"><value>Ctrl + Shift + Enter copies the result and closes the capsule.</value></data>
+  <data name="CapsuleWheelHint" xml:space="preserve"><value>Alt + wheel changes length. With Shift it changes tone, with Ctrl a synonym.</value></data>
+  <data name="RunLocal" xml:space="preserve"><value>Fix locally</value></data>
+  <data name="RunOllama" xml:space="preserve"><value>Process in Ollama</value></data>
+  <data name="RunProcess" xml:space="preserve"><value>Process</value></data>
+  <data name="CapsuleReadyHint" xml:space="preserve"><value>Ctrl + Enter processes the text.</value></data>
+  <data name="CapsuleNoSelectionHint" xml:space="preserve"><value>No selection detected. Paste text with Ctrl + V and press Ctrl + Enter.</value></data>
+  <data name="CapsuleCancelled" xml:space="preserve"><value>Request cancelled.</value></data>
+  <data name="CapsuleOriginal" xml:space="preserve"><value>Original version.</value></data>
+  <data name="CapsuleNoTypos" xml:space="preserve"><value>No typos found.</value></data>
+  <data name="CapsuleCheckPreview" xml:space="preserve"><value>Review the corrections before inserting.</value></data>
+  <data name="CapsuleCheckEmpty" xml:space="preserve"><value>No repetitions or obvious date conflicts found.</value></data>
+  <data name="CapsuleCheckNotice" xml:space="preserve"><value>Local text check. untypo does not control sending or attachments.</value></data>
+  <data name="CapsuleNoQuickModel" xml:space="preserve"><value>No quick replacement. Try processing in Ollama.</value></data>
+  <data name="CapsuleNoQuickOffline" xml:space="preserve"><value>No local option. Choose a model in settings for free-form editing.</value></data>
+  <data name="CapsuleStrengthNotice" xml:space="preserve"><value>{0} · {1} of 3. Review the result before inserting.</value></data>
+  <data name="CapsuleEnterText" xml:space="preserve"><value>Enter some text.</value></data>
+  <data name="CapsuleWaitingModel" xml:space="preserve"><value>Waiting for the local model. Esc cancels the request.</value></data>
+  <data name="CapsuleEditKept" xml:space="preserve"><value>Could not get a new version. Your edit is kept in the field.</value></data>
+  <data name="CapsuleModelFallback" xml:space="preserve"><value>Model unavailable. Showing the rule-based result.</value></data>
+  <data name="CapsuleOllamaNotice" xml:space="preserve"><value>Ollama version. Check names, numbers and meaning.</value></data>
+  <data name="CapsuleCopied" xml:space="preserve"><value>Copied. Paste with Ctrl + V.</value></data>
+  <data name="CapsuleFieldChanged" xml:space="preserve"><value>The field changed or is unavailable. Copy the result manually.</value></data>
+  <data name="SelectTextFirst" xml:space="preserve"><value>Select some text first.</value></data>
+  <data name="OriginalTextShort" xml:space="preserve"><value>Original text.</value></data>
+  <data name="NoQuickTryCapsule" xml:space="preserve"><value>No quick replacement for this phrase. Try the capsule.</value></data>
+  <data name="WheelStrengthNotice" xml:space="preserve"><value>{0} · {1} of 3. Release Alt to keep the option, or press Esc.</value></data>
+  <data name="ReplyDirections" xml:space="preserve"><value>Up: agree, right: decline, down: reschedule, left: clarify.</value></data>
+  <data name="ReplyPreviewHint" xml:space="preserve"><value>{0}. Release the button to preview.</value></data>
+  <data name="ReplyShortDirections" xml:space="preserve"><value>Up: yes, right: no, down: reschedule, left: clarify.</value></data>
+  <data name="ClipboardBusyRead" xml:space="preserve"><value>Clipboard is busy. Paste the text here with Ctrl + V.</value></data>
+  <data name="ClipboardChangedRead" xml:space="preserve"><value>Clipboard changed. Paste the text you want with Ctrl + V.</value></data>
+  <data name="ClipboardTooLarge" xml:space="preserve"><value>Copy a fragment of up to 65 536 characters.</value></data>
+  <data name="ClipboardEmpty" xml:space="preserve"><value>No text in the clipboard. Type a message in the upper field.</value></data>
+  <data name="ClipboardChangedWrite" xml:space="preserve"><value>Clipboard changed or is unavailable. Use Copy to replace it.</value></data>
+  <data name="ClipboardBusyWrite" xml:space="preserve"><value>Clipboard is busy. Try copying again.</value></data>
+  <data name="HotkeysBusy" xml:space="preserve"><value>These Ctrl + Alt combinations are in use: {0}</value></data>
+  <data name="HistoryTitle" xml:space="preserve"><value>untypo  /  Draft versions</value></data>
+  <data name="PocketsTitle" xml:space="preserve"><value>untypo  /  Pockets</value></data>
+  <data name="FragmentsLabel" xml:space="preserve"><value>Fragments</value></data>
+  <data name="SelectedTextLabel" xml:space="preserve"><value>Selected text</value></data>
+  <data name="HistoryHint" xml:space="preserve"><value>The latest version is at the top. Restoring can be undone.</value></data>
+  <data name="PocketsHint" xml:space="preserve"><value>Select several fragments with Ctrl. They will be joined in the order added.</value></data>
+  <data name="NoVersions" xml:space="preserve"><value>No versions yet.</value></data>
+  <data name="EmptyPockets" xml:space="preserve"><value>Drag text into the list or add a selection from the editor.</value></data>
+  <data name="RestoreButton" xml:space="preserve"><value>Restore</value></data>
+  <data name="CombineButton" xml:space="preserve"><value>Combine in capsule</value></data>
+  <data name="DeleteButton" xml:space="preserve"><value>Delete</value></data>
+  <data name="ClearButton" xml:space="preserve"><value>Clear</value></data>
+  <data name="CopiedShort" xml:space="preserve"><value>Copied.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>Could not copy.</value></data>
+  <data name="CheckDuplicateWord" xml:space="preserve"><value>The word '{0}' is repeated.</value></data>
+  <data name="CheckWeekdayMismatch" xml:space="preserve"><value>Check the day of the week. {0} is {1}.</value></data>
+  <data name="CheckAttachment" xml:space="preserve"><value>An attachment is mentioned. Check that a file is attached.</value></data>
+  <data name="CheckAmounts" xml:space="preserve"><value>There are different amounts in the text. Check them before sending.</value></data>
+  <data name="WriterMaxLength" xml:space="preserve"><value>Choose a fragment of up to 6,000 characters.</value></data>
+  <data name="WriterFallbackUnchanged" xml:space="preserve"><value>{0} The text was left unchanged.</value></data>
+  <data name="WriterFallbackRules" xml:space="preserve"><value>{0} A rule-based local version is shown.</value></data>
+  <data name="WriterUnknownAction" xml:space="preserve"><value>Unknown action.</value></data>
+  <data name="WriterChatLocalOnly" xml:space="preserve"><value>Chat mode uses only local rules.</value></data>
+  <data name="WriterModelOff" xml:space="preserve"><value>Model is off.</value></data>
+  <data name="WriterNeedLocalModel" xml:space="preserve"><value>A local text model is required.</value></data>
+  <data name="WriterCheckOllama" xml:space="preserve"><value>Check that Ollama is running and a local model is selected.</value></data>
+  <data name="WriterIncompleteReply" xml:space="preserve"><value>The model did not return a complete response.</value></data>
+  <data name="WriterChangedDetails" xml:space="preserve"><value>Important details may have changed in the response.</value></data>
+  <data name="WriterChangedStart" xml:space="preserve"><value>The model changed the beginning of the text.</value></data>
+  <data name="WriterTimeout" xml:space="preserve"><value>Ollama did not respond in time.</value></data>
+  <data name="WriterOllamaError" xml:space="preserve"><value>Could not get a response from Ollama.</value></data>
+  <data name="OptBrowsers" xml:space="preserve"><value>Browsers · web editors</value></data>
+  <data name="OptAllApps" xml:space="preserve"><value>All other apps, including Codex</value></data>
+  <data name="OptDictionaryOnly" xml:space="preserve"><value>Only fix typos listed in the dictionary</value></data>
+  <data name="DictionaryOnlyHint" xml:space="preserve"><value>Keep exact replacements and keyboard layout fixes. Skip spelling guesses.</value></data>
+  <data name="StatusApps" xml:space="preserve"><value>Other apps</value></data>
+  <data name="StatusBrowser" xml:space="preserve"><value>Web editors</value></data>
+  <data name="MoreTools" xml:space="preserve"><value>Edit</value></data>
+  <data name="DraftMinimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="DraftMaximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="DraftRestore" xml:space="preserve"><value>Restore</value></data>
+  <data name="DraftHide" xml:space="preserve"><value>Hide draft</value></data>
+  <data name="DraftCount" xml:space="preserve"><value>Characters: {0}</value></data>
+</root>

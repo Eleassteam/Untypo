@@ -6,12 +6,14 @@ namespace Untypo.Desktop;
 
 internal sealed class Capsule : Form
 {
-    private readonly TextBox source = Area("Source", "Исходный текст");
-    private readonly TextBox result = Area("Result", "Результат");
+    private readonly TextBox source = Area("Source", Loc.T("OriginalTextLabel"));
+    private readonly TextBox result = Area("Result", Loc.T("ResultLabel"));
     private readonly Button actions;
     private ActionKind current;
     private readonly Label hint = Note("");
-    private readonly Button apply, copy, run;
+    private readonly Button apply, copy, run, closeBtn, originalBtn;
+    private readonly Label topNote, wheelNote;
+    private readonly ContextMenuStrip menu;
     private readonly ClipboardSession clipboard;
     private readonly CorrectionEngine engine;
     private readonly Writer writer;
@@ -29,14 +31,14 @@ internal sealed class Capsule : Form
         this.writer = writer;
         Graphite(this);
         clipboard = fromClipboard ?? new ClipboardSession();
-        Text = "untypo  /  Капсула";
+        Text = Loc.T("CapsuleTitle");
         MinimumSize = new Size(540, 445);
         ClientSize = new Size(640, 470);
         StartPosition = FormStartPosition.CenterScreen;
         source.Text = (fromClipboard?.Read() ?? initial).ReplaceLineEndings();
         hint.Name = "Hint";
-        source.PlaceholderText = "Набросайте мысль или вставьте фрагмент. Для диктовки Windows нажмите Win + H.";
-        result.PlaceholderText = "Здесь появится вариант. Его можно отредактировать.";
+        source.PlaceholderText = Loc.T("CapsuleSourcePlaceholder");
+        result.PlaceholderText = Loc.T("CapsuleResultPlaceholder");
         current = start;
         actions = Btn(Title(start), ShowActions);
         actions.Name = "ActionMenu";
@@ -51,29 +53,34 @@ internal sealed class Capsule : Form
             using var pen = new Pen(actions.ForeColor, 1.5f);
             e.Graphics.DrawLines(pen, new Point[] { new(x - 4, y - 2), new(x, y + 2), new(x + 4, y - 2) });
         };
-        var menu = TrayMenu();
+        menu = TrayMenu();
         actions.ContextMenuStrip = menu;
         foreach (var kind in Enum.GetValues<ActionKind>())
-            menu.Items.Add(Title(kind), null, (_, _) => { wheel = new(); Preview(kind, 1); });
+        {
+            var captured = kind;
+            menu.Items.Add(Title(kind), null, (_, _) => { wheel = new(); Preview(captured, 1); });
+        }
         Disposed += (_, _) => menu.Dispose();
         run = Btn(RunTitle(start), async () => await ProcessText());
-        var close = Btn("Закрыть", Close);
-        CancelButton = close;
-        apply = Btn(insert == null ? "Скопировать и закрыть" : "Вставить", Insert);
+        closeBtn = Btn(Loc.T("CloseButton"), Close);
+        CancelButton = closeBtn;
+        apply = Btn(insert == null ? Loc.T("CopyCloseButton") : Loc.T("InsertButton"), Insert);
         apply.BackColor = Color.FromArgb(235, 235, 238);
         apply.ForeColor = Color.FromArgb(18, 18, 20);
         apply.FlatAppearance.MouseOverBackColor = Color.White;
         apply.FlatAppearance.MouseDownBackColor = Color.Silver;
-        copy = Btn("Скопировать", () => CopyResult(true));
-        Controls.Add(Stack((Note(insert == null ? "Ctrl + Shift + Enter скопирует результат и закроет капсулу." : "Исходный текст"), 0), (source, 44), (Row(actions, run, Btn("Исходник", Original)), 0),
-            (Note("Alt + колесо меняет длину. С Shift меняется тон, с Ctrl — синоним."), 0),
-            (result, 56), (hint, 0), (Row(apply, copy, close), 0)));
+        copy = Btn(Loc.T("CopyButton"), () => CopyResult(true));
+        topNote = Note("");
+        wheelNote = Note(Loc.T("CapsuleWheelHint"));
+        originalBtn = Btn(Loc.T("OriginalButton"), Original);
+        Controls.Add(Stack((topNote, 0), (source, 44), (Row(actions, run, originalBtn), 0),
+            (wheelNote, 0), (result, 56), (hint, 0), (Row(apply, copy, closeBtn), 0)));
         source.TextChanged += (_, _) =>
         {
             CancelRequest();
             wheel = new();
             result.Clear();
-            hint.Text = "Ctrl + Enter обработает текст.";
+            hint.Text = Loc.T("CapsuleReadyHint");
         };
         result.TextChanged += (_, _) =>
         {
@@ -90,14 +97,43 @@ internal sealed class Capsule : Form
         {
             UpdateInsert();
             hint.Text = clipboard.Notice ?? (insert == null
-                ? "Не вижу выделения. Вставьте текст с Ctrl + V и нажмите Ctrl + Enter."
-                : "Ctrl + Enter обработает текст.");
+                ? Loc.T("CapsuleNoSelectionHint")
+                : Loc.T("CapsuleReadyHint"));
         }
         Shown += (_, _) => source.Focus();
+        LocalizeChrome();
+        Loc.LanguageChanged += OnLanguageChanged;
+        Disposed += (_, _) => Loc.LanguageChanged -= OnLanguageChanged;
     }
 
-    private string RunTitle(ActionKind kind) => kind == ActionKind.Chat ? "Исправить локально" :
-        writer.HasModel ? "Обработать в Ollama" : "Обработать";
+    private void OnLanguageChanged()
+    {
+        LocalizeChrome();
+        hint.Text = Loc.T("CapsuleReadyHint");
+    }
+
+    private void LocalizeChrome()
+    {
+        Text = Loc.T("CapsuleTitle");
+        source.AccessibleName = Loc.T("OriginalTextLabel");
+        result.AccessibleName = Loc.T("ResultLabel");
+        source.PlaceholderText = Loc.T("CapsuleSourcePlaceholder");
+        result.PlaceholderText = Loc.T("CapsuleResultPlaceholder");
+        topNote.Text = insert == null ? Loc.T("CapsuleCopyHint") : Loc.T("OriginalTextLabel");
+        wheelNote.Text = Loc.T("CapsuleWheelHint");
+        originalBtn.Text = Loc.T("OriginalButton");
+        apply.Text = insert == null ? Loc.T("CopyCloseButton") : Loc.T("InsertButton");
+        copy.Text = Loc.T("CopyButton");
+        closeBtn.Text = Loc.T("CloseButton");
+        actions.Text = Title(current);
+        run.Text = RunTitle(current);
+        for (int i = 0; i < menu.Items.Count && i < Enum.GetValues<ActionKind>().Length; i++)
+            menu.Items[i].Text = Title((ActionKind)i);
+        PerformLayout();
+    }
+
+    private string RunTitle(ActionKind kind) => kind == ActionKind.Chat ? Loc.T("RunLocal") :
+        writer.HasModel ? Loc.T("RunOllama") : Loc.T("RunProcess");
 
     private void ShowActions() => actions.ContextMenuStrip!.Show(actions, new Point(0, actions.Height));
 
@@ -112,7 +148,7 @@ internal sealed class Capsule : Form
         if (pending is not { } request) return;
         pending = null;
         request.Cancel();
-        hint.Text = "Запрос отменён.";
+        hint.Text = Loc.T("CapsuleCancelled");
         UpdateInsert();
     }
 
@@ -120,7 +156,7 @@ internal sealed class Capsule : Form
     {
         CancelRequest();
         wheel = new();
-        ShowResult(source.Text, "Исходный вариант.");
+        ShowResult(source.Text, Loc.T("CapsuleOriginal"));
     }
 
     private void ShowResult(string value, string notice)
@@ -141,35 +177,34 @@ internal sealed class Capsule : Form
         actions.Text = Title(kind);
         run.Text = RunTitle(kind);
         string text = source.Text;
-        if (strength == 0) { ShowResult(text, "Исходный вариант."); return; }
+        if (strength == 0) { ShowResult(text, Loc.T("CapsuleOriginal")); return; }
         if (kind == ActionKind.Chat)
         {
             string message = engine.CorrectMessage(text);
-            ShowResult(message, message == text ? "Опечаток не нашёл." : "Проверьте исправления перед вставкой.");
+            ShowResult(message, message == text ? Loc.T("CapsuleNoTypos") : Loc.T("CapsuleCheckPreview"));
             return;
         }
         if (kind == ActionKind.Check)
         {
             string report = TextChecks.Inspect(text, DateTime.Today);
-            ShowResult(report.Length == 0 ? "Повторов и явных расхождений в датах не нашёл." : report,
-                "Локальная проверка текста. Отправку и вложения untypo не контролирует.");
+            ShowResult(report.Length == 0 ? Loc.T("CapsuleCheckEmpty") : report, Loc.T("CapsuleCheckNotice"));
             return;
         }
         string quick = kind == ActionKind.Proofread ? engine.Polish(text) : Writer.Quick(kind, text, strength);
         ShowResult(quick, quick == text
-            ? writer.HasModel ? "Быстрой замены нет. Попробуйте обработку в Ollama." : "Нет локального варианта. Для свободной редактуры выберите модель в настройках."
-            : $"{Title(kind)} · {strength} из 3. Проверьте вариант перед вставкой.");
+            ? writer.HasModel ? Loc.T("CapsuleNoQuickModel") : Loc.T("CapsuleNoQuickOffline")
+            : Loc.T("CapsuleStrengthNotice", Title(kind), strength));
     }
 
     internal async Task ProcessText()
     {
         var kind = current;
-        if (string.IsNullOrWhiteSpace(source.Text)) { hint.Text = "Введите текст."; return; }
+        if (string.IsNullOrWhiteSpace(source.Text)) { hint.Text = Loc.T("CapsuleEnterText"); return; }
         if (kind == ActionKind.Chat || !writer.HasModel) { Preview(kind, level); return; }
         CancelRequest();
         using var request = new CancellationTokenSource();
         pending = request;
-        hint.Text = "Жду ответ локальной модели. Esc отменит запрос.";
+        hint.Text = Loc.T("CapsuleWaitingModel");
         UpdateInsert();
         try
         {
@@ -178,15 +213,15 @@ internal sealed class Capsule : Form
             pending = null;
             if (!response.UsedModel && edited)
             {
-                hint.Text = "Не удалось получить новый вариант. Ваша правка осталась в поле.";
+                hint.Text = Loc.T("CapsuleEditKept");
                 UpdateInsert();
             }
             else if (!response.UsedModel && kind is ActionKind.Check or ActionKind.Proofread)
             {
                 Preview(kind, level);
-                hint.Text = "Модель недоступна. Показан результат по правилам.";
+                hint.Text = Loc.T("CapsuleModelFallback");
             }
-            else ShowResult(response.Text, response.Notice ?? "Вариант Ollama. Проверьте имена, числа и смысл.");
+            else ShowResult(response.Text, response.Notice ?? Loc.T("CapsuleOllamaNotice"));
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }
     }
@@ -195,7 +230,7 @@ internal sealed class Capsule : Form
     {
         if (!copy.Enabled) return false;
         string? error = clipboard.Copy(result.Text, replace);
-        hint.Text = error ?? "Скопировано. Вставьте текст с Ctrl + V.";
+        hint.Text = error ?? Loc.T("CapsuleCopied");
         return error == null;
     }
 
@@ -208,7 +243,7 @@ internal sealed class Capsule : Form
             return;
         }
         if (insert(result.Text)) Close();
-        else hint.Text = "Поле изменилось или недоступно. Скопируйте результат вручную.";
+        else hint.Text = Loc.T("CapsuleFieldChanged");
     }
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keys)

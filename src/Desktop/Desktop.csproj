@@ -10,6 +10,9 @@
     <ApplicationIcon>untypo.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <Using Include="Untypo.Localization" />
+    <ProjectReference Include="../Localization/Localization.csproj" />
+
     <ProjectReference Include="../Rules/Rules.csproj" />
     <EmbeddedResource Include="untypo.ico" LogicalName="untypo.ico" />
     <ProjectReference Include="../Writing/Writing.csproj" />

@@ -62,6 +62,48 @@
                 </ControlTemplate>
             </Setter.Value></Setter>
         </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="#E1E1E5"/>
+            <Setter Property="Background" Value="#171719"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template"><Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <Border Name="Box" Background="{TemplateBinding Background}" BorderBrush="#303034" BorderThickness="1" CornerRadius="6"/>
+                        <Path Data="M1,2 L5,6 9,2" Stroke="#D7D7DC" StrokeThickness="1.2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" IsHitTestVisible="False"/>
+                        <ContentPresenter IsHitTestVisible="False" VerticalAlignment="Center" Margin="10,0,28,0"
+                            Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding ItemTemplate}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"/>
+                        <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" PopupAnimation="None">
+                            <Border Background="#222225" BorderBrush="#3A3A40" BorderThickness="1" CornerRadius="6" Padding="3" MinWidth="{TemplateBinding ActualWidth}" Margin="0,4,0,0">
+                                <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto" Focusable="False">
+                                    <ItemsPresenter/>
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#505054"/></Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#BCBCC2"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value></Setter>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="#E1E1E5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template"><Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border Name="Row" Background="Transparent" Padding="9,6" CornerRadius="4">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Row" Property="Background" Value="#303034"/></Trigger>
+                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#303034"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value></Setter>
+        </Style>
         <Style TargetType="TextBlock" x:Key="Detail">
             <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="FontSize" Value="12"/>
             <Setter Property="Foreground" Value="#ABABB2"/>
@@ -73,11 +115,14 @@
             <RowDefinition Height="63"/>
         </Grid.RowDefinitions>
         <Grid>
-            <Button Click="Back" AutomationProperties.Name="К командам" HorizontalAlignment="Left" Width="32" Height="32" Padding="0">
+            <Button Click="Back" AutomationProperties.Name="{local:Tr BackToCommands}" HorizontalAlignment="Left" Width="32" Height="32" Padding="0">
                 <Path Data="M7,1 L1,7 7,13 M1,7 H15" Stroke="#E3E3E6" StrokeThickness="1.5" StrokeLineJoin="Round"/>
             </Button>
-            <TextBlock Text="Настройки" VerticalAlignment="Center" Margin="45,0,0,0" FontWeight="SemiBold" FontSize="17"/>
-            <TextBlock Text="untypo" FontSize="14" FontWeight="SemiBold" Foreground="#ABABB0"
+            <TextBlock x:Name="SettingsHeading" Text="{local:Tr SettingsTitle}" VerticalAlignment="Center" Margin="45,0,0,0" FontWeight="SemiBold" FontSize="17"/>
+            <ComboBox x:Name="LanguageBox" Width="156" Height="28" HorizontalAlignment="Right" Margin="0,0,58,0"
+                      DisplayMemberPath="Name" SelectedValuePath="Code" VerticalAlignment="Center"
+                      ToolTip="{local:Tr LanguageLabel}" AutomationProperties.Name="{local:Tr LanguageLabel}"/>
+            <TextBlock x:Name="BrandMark" Text="untypo" FontSize="14" FontWeight="SemiBold" Foreground="#ABABB0"
                        VerticalAlignment="Center" HorizontalAlignment="Right"/>
         </Grid>
         <Grid Grid.Row="1" Margin="0,0,0,4" Width="522" HorizontalAlignment="Center">
@@ -86,42 +131,45 @@
                 <Border.RenderTransform><TranslateTransform x:Name="TabShift"/></Border.RenderTransform>
             </Border>
             <UniformGrid Columns="4" Rows="1" VerticalAlignment="Center">
-                <RadioButton x:Name="InputTab" Content="Ввод" Tag="0" Checked="TabChanged"/>
-                <RadioButton x:Name="WordsTab" Content="Словарь" Tag="1" Checked="TabChanged"/>
-                <RadioButton x:Name="WritingTab" Content="Редактура" Tag="2" Checked="TabChanged"/>
-                <RadioButton x:Name="ChatsTab" Content="Чаты" Tag="3" Checked="TabChanged"/>
+                <RadioButton x:Name="InputTab" Content="{local:Tr TabInput}" Tag="0" Checked="TabChanged"/>
+                <RadioButton x:Name="WordsTab" Content="{local:Tr TabDictionary}" Tag="1" Checked="TabChanged"/>
+                <RadioButton x:Name="WritingTab" Content="{local:Tr TabWriting}" Tag="2" Checked="TabChanged"/>
+                <RadioButton x:Name="ChatsTab" Content="{local:Tr TabChats}" Tag="3" Checked="TabChanged"/>
             </UniformGrid>
         </Grid>
         <Grid Grid.Row="2" Margin="1,7,1,8">
             <StackPanel x:Name="Input">
-                <local:ToggleSwitch x:Name="Auto" Content="Исправлять после пробела или знака препинания"/>
-                <local:ToggleSwitch x:Name="Layout" Content="Исправлять слова в неверной раскладке"/>
+                <local:ToggleSwitch x:Name="Auto" Content="{local:Tr OptAuto}"/>
+                <local:ToggleSwitch x:Name="Layout" Content="{local:Tr OptLayout}"/>
                 <Grid IsEnabled="{Binding IsChecked, ElementName=Auto}">
-                    <local:ToggleSwitch x:Name="Follow" Content="Переключать раскладку после исправления" Margin="16,0,0,0"
+                    <local:ToggleSwitch x:Name="Follow" Content="{local:Tr OptFollow}" Margin="16,0,0,0"
                         IsEnabled="{Binding IsChecked, ElementName=Layout}"
-                        ToolTip="После ghbdtn → привет следующее слово можно печатать по-русски. Работает в обе стороны, если в Windows есть обе раскладки."/>
+                        ToolTip="{local:Tr OptFollowTip}"/>
                 </Grid>
-                <local:ToggleSwitch x:Name="Drafts" Content="Хранить версии черновика до выхода"/>
+                <local:ToggleSwitch x:Name="Drafts" Content="{local:Tr OptDrafts}"/>
                 <Border Height="1" Margin="0,3" Background="#27272A"/>
-                <local:ToggleSwitch x:Name="Hotkeys" Content="Глобальные сочетания Ctrl + Alt"
-                    ToolTip="Пробел открывает капсулу, B берёт текст из буфера, Z отменяет замену, J сохраняет выделение, P включает паузу."/>
-                <local:ToggleSwitch x:Name="External" Content="Разрешить доступ к полям других приложений"/>
-                <TextBox x:Name="Apps" AutomationProperties.Name="Имена разрешённых программ" Height="34" Margin="0,3,0,4"
+                <local:ToggleSwitch x:Name="Hotkeys" Content="{local:Tr OptHotkeys}"
+                    ToolTip="{local:Tr OptHotkeysTip}"/>
+                <local:ToggleSwitch x:Name="External" Content="{local:Tr OptExternal}"/>
+                <TextBox x:Name="Apps" AutomationProperties.Name="{local:Tr AppsAutomation}" Height="34" Margin="0,3,0,4"
                          VerticalScrollBarVisibility="Disabled" Padding="10,5"
                          IsEnabled="{Binding IsChecked, ElementName=External}"/>
-                <TextBlock x:Name="AccessHint" Style="{StaticResource Detail}" Text="Имена через запятую. Для Telegram и Discord откройте вкладку «Чаты»."/>
+                <TextBlock x:Name="AccessHint" Style="{StaticResource Detail}" Text="{local:Tr AccessHint}"/>
             </StackPanel>
             <Grid x:Name="Words" Visibility="Collapsed">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/><RowDefinition Height="76"/><RowDefinition Height="Auto"/><RowDefinition/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="62"/><RowDefinition Height="Auto"/><RowDefinition/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="Исключения" Margin="0,5,0,8"/>
-                <TextBox x:Name="Ignored" Grid.Row="1" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="Исключения"/>
-                <StackPanel Grid.Row="2" Margin="0,13,0,8">
-                    <TextBlock Text="Свои замены и сокращения"/>
-                    <TextBlock Style="{StaticResource Detail}" Margin="0,3,0,0" Text="По одной замене в строке. Например, гитхаб=GitHub"/>
+                <StackPanel>
+                    <local:ToggleSwitch x:Name="DictionaryOnly" Content="{local:Tr OptDictionaryOnly}" ToolTip="{local:Tr DictionaryOnlyHint}"/>
+                    <TextBlock Text="{local:Tr WordsIgnored}" Margin="0,5,0,8"/>
                 </StackPanel>
-                <TextBox x:Name="Snippets" Grid.Row="3" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="Сокращения"/>
+                <TextBox x:Name="Ignored" Grid.Row="1" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{local:Tr WordsIgnored}"/>
+                <StackPanel Grid.Row="2" Margin="0,13,0,8">
+                    <TextBlock Text="{local:Tr WordsSnippets}"/>
+                    <TextBlock Style="{StaticResource Detail}" Margin="0,3,0,0" Text="{local:Tr WordsSnippetsHint}"/>
+                </StackPanel>
+                <TextBox x:Name="Snippets" Grid.Row="3" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{local:Tr SnippetsAutomation}"/>
             </Grid>
             <Grid x:Name="Writing" Visibility="Collapsed">
                 <Grid.RowDefinitions>
@@ -129,8 +177,8 @@
                     <RowDefinition/><RowDefinition Height="34"/><RowDefinition/>
                 </Grid.RowDefinitions>
                 <DockPanel VerticalAlignment="Center">
-                    <Button x:Name="Refresh" Click="FindModels" DockPanel.Dock="Right" Background="#252528" Content="Найти модели" Margin="10,0,0,0"/>
-                    <Button Click="ShowModels" Background="#19191C" AutomationProperties.Name="Модель для редактуры">
+                    <Button x:Name="Refresh" Click="FindModels" DockPanel.Dock="Right" Background="#252528" Content="{local:Tr FindModelsButton}" Margin="10,0,0,0"/>
+                    <Button Click="ShowModels" Background="#19191C" AutomationProperties.Name="{local:Tr ModelAutomation}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Name="Model" TextTrimming="CharacterEllipsis" MaxWidth="315"/>
                             <Path Data="M1,2 L5,6 9,2" Stroke="White" StrokeThickness="1.2" Margin="12,0,0,0" VerticalAlignment="Center"/>
@@ -138,29 +186,23 @@
                     </Button>
                 </DockPanel>
                 <TextBlock Grid.Row="1" Style="{StaticResource Detail}" VerticalAlignment="Center"
-                    Text="Ollama получает текст только при запуске обработки. «Для чата» всегда работает по локальным правилам."/>
-                <TextBlock Text="Общий стиль" Grid.Row="2" VerticalAlignment="Center"/>
-                <TextBox x:Name="DefaultStyle" Grid.Row="3" MaxLength="500" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="Общий стиль"/>
-                <TextBlock Text="Стиль для приложения, например notepad=Пиши кратко" Grid.Row="4" VerticalAlignment="Center"/>
-                <TextBox x:Name="Styles" Grid.Row="5" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="Стиль для приложения"/>
+                    Text="{local:Tr WritingOllamaNote}"/>
+                <TextBlock Text="{local:Tr WritingStyleLabel}" Grid.Row="2" VerticalAlignment="Center"/>
+                <TextBox x:Name="DefaultStyle" Grid.Row="3" MaxLength="500" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{local:Tr WritingStyleLabel}"/>
+                <TextBlock Text="{local:Tr WritingAppStyleLabel}" Grid.Row="4" VerticalAlignment="Center"/>
+                <TextBox x:Name="Styles" Grid.Row="5" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{local:Tr StylesAutomation}"/>
             </Grid>
             <StackPanel x:Name="Chats" Visibility="Collapsed">
-                <TextBlock Margin="0,9,0,3" FontWeight="SemiBold" Text="Автозамена в сообщениях"/>
-                <TextBlock Style="{StaticResource Detail}" Margin="0,0,0,12"
-                    Text="Печатайте как обычно. Пробел или знак препинания запускает проверку слова."/>
-                <local:ToggleSwitch x:Name="Telegram" Content="Telegram Desktop" Height="37"/>
-                <Border Height="1" Background="#27272A" Margin="0,3"/>
-                <local:ToggleSwitch x:Name="Discord" Content="Discord" Height="37"/>
-                <Border Margin="0,13,0,10" Padding="14,10" CornerRadius="7" Background="#171719">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="превет" Foreground="#AEAEB7"/>
-                        <Path Data="M1,6 H17 M12,1 L17,6 12,11" VerticalAlignment="Center" Margin="13,0"
-                              Stroke="#A4A4AC" StrokeThickness="1.25" StrokeLineJoin="Round"/>
-                        <TextBlock Text="привет" FontWeight="SemiBold"/>
-                    </StackPanel>
-                </Border>
-                <TextBlock Style="{StaticResource Detail}"
-                    Text="untypo читает черновик в активном поле и правит слова в конце текста. Всё происходит на компьютере, без буфера обмена и отправки сообщений."/>
+                <TextBlock Margin="0,6,0,3" FontWeight="SemiBold" Text="{local:Tr ChatsTitle}"/>
+                <TextBlock Style="{StaticResource Detail}" Margin="0,0,0,6"
+                    Text="{local:Tr ChatsSubtitle}"/>
+                <local:ToggleSwitch x:Name="Telegram" Content="Telegram Desktop" Height="36"/>
+                <local:ToggleSwitch x:Name="Discord" Content="Discord" Height="36"/>
+                <Border Height="1" Background="#27272A" Margin="0,2"/>
+                <local:ToggleSwitch x:Name="Browsers" Content="{local:Tr OptBrowsers}" Height="36"/>
+                <local:ToggleSwitch x:Name="AllApps" Content="{local:Tr OptAllApps}" Height="36"/>
+                <TextBlock x:Name="ScopeHint" Style="{StaticResource Detail}" Margin="0,6,0,0"
+                    Text="{local:Tr ChatsNote}"/>
             </StackPanel>
             <Border x:Name="ModelMenu" Visibility="Collapsed" VerticalAlignment="Top" Margin="0,42,142,0" Background="#222225"
                     BorderBrush="#3A3A40" BorderThickness="1" CornerRadius="8" Padding="4">
@@ -174,8 +216,8 @@
             <TextBlock x:Name="Notice" TextWrapping="Wrap" FontSize="12" Margin="0,0,228,0" VerticalAlignment="Center"
                        Foreground="#AAAAAF" AutomationProperties.LiveSetting="Polite"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <Button Content="Отмена" Click="Back" Margin="0,0,8,0"/>
-                <Button Content="Сохранить" Click="Save" Foreground="#111114" Background="#ECECEF" FontWeight="SemiBold" Padding="15,7"/>
+                <Button Content="{local:Tr CancelButton}" Click="Back" Margin="0,0,8,0"/>
+                <Button Content="{local:Tr SaveButton}" Click="Save" Foreground="#111114" Background="#ECECEF" FontWeight="SemiBold" Padding="15,7"/>
             </StackPanel>
         </Grid>
     </Grid>

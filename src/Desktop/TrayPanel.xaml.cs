@@ -52,9 +52,11 @@ internal static class Motion
 
 internal partial class TrayPanel : C.UserControl
 {
-    private const string ChatTerms = "чаты telegram discord телеграм дискорд";
+    private const string ChatTerms = "чаты telegram discord телеграм дискорд codex chatgpt браузеры программы окна apps browsers chrome edge firefox";
     private sealed record Command(TrayAction Action, string Title, string Key, string Terms, string Icon, W.Thickness Gap = default);
-    private readonly Command[] all;
+    private Command[] all = [];
+    private bool pausedState;
+    private Preferences panelOptions = new();
     private readonly bool animate;
     private readonly M.TranslateTransform settingsShift = new();
     private bool pointing;
@@ -68,29 +70,46 @@ internal partial class TrayPanel : C.UserControl
     {
         this.animate = animate;
         InitializeComponent();
+        panelOptions = options;
+        pausedState = paused;
         Options.RenderTransform = settingsShift;
-        all =
-        [
-            new(TrayAction.Clipboard, "Исправить из буфера", "B", "текст сообщение clipboard вставить",
-                "M8,4 H5 Q3,4 3,6 V18 Q3,20 5,20 H16 Q18,20 18,18 V6 Q18,4 16,4 H14 M8,2 H13 Q14,2 14,3 V6 H7 V3 Q7,2 8,2 M7,13 L10,16 15,10"),
-            new(TrayAction.Draft, "Открыть черновик", "N", "редактор текст написать draft",
-                "M11,4 H5 Q3,4 3,6 V17 Q3,19 5,19 H16 Q18,19 18,17 V12 M9,14 L10,10 17,3 Q19,1 21,5 L13,13 Z M16,4 L19,7"),
-            new(TrayAction.Pockets, "Карманы", "J", "вставки фрагменты pockets",
-                "M3,4 H19 V11 Q19,16 11,20 Q3,16 3,11 Z M7,10 L11,14 15,10", new W.Thickness(0,20,0,0)),
-            new(TrayAction.Dictionary, "Словарь", "D", "dictionary замены исключения сокращения",
-                "M5,3 H18 V19 H5 Q3,19 3,17 V5 Q3,3 5,3 M3,17 Q3,15 5,15 H18 M8,11 L10.5,6 13,11 M9,9 H12"),
-            new(TrayAction.Settings, "Настройки", ",", "горячие клавиши ввод раскладка раскладку язык ru en модель ollama settings " + ChatTerms,
-                "M3,6 H7 M13,6 H19 M3,16 H11 M17,16 H19 M13,6 A3,3 0 1 1 7,6 A3,3 0 1 1 13,6 M17,16 A3,3 0 1 1 11,16 A3,3 0 1 1 17,16"),
-            new(TrayAction.Pause, paused ? "Возобновить работу" : "Приостановить работу", "P", "пауза pause resume",
-                paused ? "M6,3 L19,11 6,19 Z" : "M6,4 H9 V18 H6 Z M14,4 H17 V18 H14 Z")
-        ];
-        Status.Text = paused ? "На паузе" : !options.Automatic ? "Ручной режим" :
-            options.External ? "Автозамена включена" : options.TelegramTyping && options.DiscordTyping ?
-                "Telegram и Discord" : options.TelegramTyping ? "Telegram" : options.DiscordTyping ? "Discord" : "Только в черновике";
+        all = BuildCommands(paused);
+        Loc.LanguageChanged += OnLanguageChanged;
+        Unloaded += (_, _) => Loc.LanguageChanged -= OnLanguageChanged;
+        Status.Text = StatusLine(paused, options);
         Signal.Opacity = paused ? .4 : 1;
         Options.LoadValues(options, animate);
         Options.GoBack = Back;
         Options.Commit = saved => { Saved = saved; Finish(TrayAction.None); };
+        Refresh();
+    }
+
+    private static Command[] BuildCommands(bool paused) =>
+    [
+        new(TrayAction.Clipboard, Loc.T("CmdClipboard"), "B", "текст сообщение clipboard вставить fix clipboard text message insert",
+            "M8,4 H5 Q3,4 3,6 V18 Q3,20 5,20 H16 Q18,20 18,18 V6 Q18,4 16,4 H14 M8,2 H13 Q14,2 14,3 V6 H7 V3 Q7,2 8,2 M7,13 L10,16 15,10"),
+        new(TrayAction.Draft, Loc.T("CmdDraft"), "N", "редактор текст написать draft editor write text open",
+            "M11,4 H5 Q3,4 3,6 V17 Q3,19 5,19 H16 Q18,19 18,17 V12 M9,14 L10,10 17,3 Q19,1 21,5 L13,13 Z M16,4 L19,7"),
+        new(TrayAction.Pockets, Loc.T("CmdPockets"), "J", "вставки фрагменты pockets fragments snippets",
+            "M3,4 H19 V11 Q19,16 11,20 Q3,16 3,11 Z M7,10 L11,14 15,10", new W.Thickness(0,20,0,0)),
+        new(TrayAction.Dictionary, Loc.T("CmdDictionary"), "D", "dictionary замены исключения сокращения words snippets exceptions",
+            "M5,3 H18 V19 H5 Q3,19 3,17 V5 Q3,3 5,3 M3,17 Q3,15 5,15 H18 M8,11 L10.5,6 13,11 M9,9 H12"),
+        new(TrayAction.Settings, Loc.T("CmdSettings"), ",", "горячие клавиши ввод раскладка раскладку язык ru en модель ollama настройки settings language hotkeys input layout model preferences " + ChatTerms,
+            "M3,6 H7 M13,6 H19 M3,16 H11 M17,16 H19 M13,6 A3,3 0 1 1 7,6 A3,3 0 1 1 13,6 M17,16 A3,3 0 1 1 11,16 A3,3 0 1 1 17,16"),
+        new(TrayAction.Pause, paused ? Loc.T("CmdResume") : Loc.T("CmdPause"), "P", "пауза pause resume приостановить возобновить stop continue",
+            paused ? "M6,3 L19,11 6,19 Z" : "M6,4 H9 V18 H6 Z M14,4 H17 V18 H14 Z")
+    ];
+
+    private static string StatusLine(bool paused, Preferences options) => paused ? Loc.T("StatusPaused") :
+        !options.Automatic ? Loc.T("StatusManual") : options.AllApps ? Loc.T("StatusApps") :
+        options.Browsers ? Loc.T("StatusBrowser") : options.External ? Loc.T("StatusAuto") :
+        options.TelegramTyping && options.DiscordTyping ? Loc.T("StatusTelegramDiscord") :
+        options.TelegramTyping ? "Telegram" : options.DiscordTyping ? "Discord" : Loc.T("StatusDraftOnly");
+
+    private void OnLanguageChanged()
+    {
+        all = BuildCommands(pausedState);
+        Status.Text = StatusLine(pausedState, panelOptions);
         Refresh();
     }
 
@@ -103,7 +122,7 @@ internal partial class TrayPanel : C.UserControl
         string term = Query.Text.Trim();
         bool full = term == "";
         pointing = false;
-        Caption.Text = full ? "Быстрые действия" : "Результаты поиска";
+        Caption.Text = full ? Loc.T("CaptionQuick") : Loc.T("CaptionResults");
         Cue.Visibility = Query.Text.Length == 0 ? W.Visibility.Visible : W.Visibility.Collapsed;
         Divider.Visibility = full ? W.Visibility.Visible : W.Visibility.Collapsed;
         Commands.ItemsSource = full ? all : all.Where(c => (c.Title + " " + c.Terms)
@@ -155,6 +174,7 @@ internal partial class TrayPanel : C.UserControl
         if (SettingsShown)
         {
             if (Options.HideModels()) return;
+            Options.RevertLanguagePreview();
             SwitchPage(false);
             Query.Focus();
         }

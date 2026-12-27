@@ -9,10 +9,12 @@ internal static class Program
         ApplicationConfiguration.Initialize();
         if (!first)
         {
+            Loc.Initialize(Preferences.Load(out _).Language);
             if (StartupBadge.ShowOnce(true)) Application.Run();
             return;
         }
         var settings = Preferences.Load(out bool invalid);
+        Loc.Initialize(settings.Language);
         if (!invalid && args is ["--chats"]) settings.EnableChats();
         using var workbench = new Workbench(settings, invalid);
         workbench.StartTray();

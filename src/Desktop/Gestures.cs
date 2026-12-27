@@ -1,4 +1,5 @@
 using Untypo.Writing;
+using Untypo.Localization;
 
 namespace Untypo.Desktop;
 
@@ -24,7 +25,7 @@ internal sealed partial class Workbench
         {
             var selection = NativeField.Read(draft.Handle);
             if (selection == null || selection.Start == selection.End)
-            { status.Text = "Сначала выделите текст."; return; }
+            { status.Text = Loc.T("SelectTextFirst"); return; }
             wheelSource = selection;
             shown = selection.Selection;
             wheel = new();
@@ -41,9 +42,9 @@ internal sealed partial class Workbench
             shown = next;
             remember.Stop();
         }
-        status.Text = level == 0 ? "Исходный текст." : next == original
-            ? "Для этой фразы нет быстрой замены. Попробуйте капсулу."
-            : $"{Ui.Title(kind)} · {level} из 3. Отпустите Alt, чтобы оставить вариант, или нажмите Esc.";
+        status.Text = level == 0 ? Loc.T("OriginalTextShort") : next == original
+            ? Loc.T("NoQuickTryCapsule")
+            : Loc.T("WheelStrengthNotice", Ui.Title(kind), level);
     }
 
     internal void FinishWheel(bool accept)
@@ -68,7 +69,7 @@ internal sealed partial class Workbench
         if (e.Button != MouseButtons.XButton1 || draft.SelectionLength == 0 || wheelSource != null) return;
         replyAnchor = e.Location;
         draft.Capture = true;
-        status.Text = "Вверх — согласиться, вправо — отказать, вниз — перенести, влево — уточнить.";
+        status.Text = Loc.T("ReplyDirections");
     }
 
     private ActionKind? Direction(Point position) => replyAnchor is Point anchor ?
@@ -78,8 +79,8 @@ internal sealed partial class Workbench
     {
         if (replyAnchor == null) return;
         status.Text = Direction(e.Location) is { } kind
-            ? Ui.Title(kind) + ". Отпустите кнопку для просмотра."
-            : "Вверх — да, вправо — нет, вниз — перенести, влево — уточнить.";
+            ? Loc.T("ReplyPreviewHint", Ui.Title(kind))
+            : Loc.T("ReplyShortDirections");
     }
 
     private void EndReply(object? sender, MouseEventArgs e)

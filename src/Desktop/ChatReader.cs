@@ -4,7 +4,7 @@ using System.Windows.Automation.Text;
 
 namespace Untypo.Desktop;
 
-internal enum Messenger { Telegram, Discord }
+internal enum Messenger { Telegram, Discord, Editor, Browser }
 internal readonly record struct ChatTarget(nint Window, nint Control, uint Pid, Messenger App)
 {
     internal bool Focused => Pid != 0 && Window != 0 && Control != 0 &&
@@ -15,6 +15,36 @@ internal readonly record struct ChatTarget(nint Window, nint Control, uint Pid, 
 // markup in the editor. Never select a range or focus a UIA element.
 internal static class ChatReader
 {
+    private static readonly string[] Sensitive = ["password", "passwd", "passcode", "secret", "token", "otp",
+        "verification", "one-time", "one_time", "authcode", "securitycode", "creditcard", "cardnumber",
+        "cc-number", "cvc", "cvv", "pin-code", "email", "username", "login", "addressbar", "urlbar",
+        "omnibox", "search", "terminal", "monaco", "xterm", "codemirror", "пароль", "поиск"];
+
+    internal static bool EligibleEditor(string framework, string type, string id, bool browser, bool inDocument)
+    {
+        string tag = (type + " " + id).ToLowerInvariant();
+        if (Sensitive.Any(tag.Contains)) return false;
+        if (browser && !inDocument) return false;
+        // Chromium also exposes single-line login and payment fields as Edit.
+        // Only recognizable writing surfaces may use the desktop adapter.
+        return !(browser || framework == "Chrome") ||
+            tag.Contains("prosemirror") || tag.Contains("textarea") || tag.Contains("text-area") ||
+            tag.Contains("contenteditable") || tag.Contains("slate") || tag.Contains("lexical") ||
+            tag.Contains("tiptap") || tag.Contains("composer") || tag.Contains("ql-editor") ||
+            tag.Contains("prompt-text") || tag.Contains("message-input");
+    }
+
+    private static bool InDocument(AutomationElement node, uint pid)
+    {
+        for (int depth = 0; depth < 16; depth++)
+        {
+            node = TreeWalker.RawViewWalker.GetParent(node);
+            if (node == null || node.Current.ProcessId != pid) return false;
+            if (node.Current.ControlType == ControlType.Document) return true;
+        }
+        return false;
+    }
+
     internal static bool IsComposer(Messenger app, string framework, string type, string[] parents)
     {
         static string Class(string name) => name.StartsWith("class ", StringComparison.Ordinal) ? name[6..] : name;
@@ -48,8 +78,11 @@ internal static class ChatReader
                 parents[i] = node.Current.ClassName;
             }
         }
-        if (!IsComposer(app, element.Current.FrameworkId, element.Current.ClassName, parents) ||
-            !element.TryGetCurrentPattern(ValuePattern.Pattern, out var value)
+        bool supported = app is Messenger.Editor or Messenger.Browser
+            ? EligibleEditor(element.Current.FrameworkId, element.Current.ClassName, element.Current.AutomationId,
+                app == Messenger.Browser, app == Messenger.Browser && InDocument(element, pid))
+            : IsComposer(app, element.Current.FrameworkId, element.Current.ClassName, parents);
+        if (!supported || !element.TryGetCurrentPattern(ValuePattern.Pattern, out var value)
             || value is not ValuePattern editable || editable.Current.IsReadOnly) return null;
         return pattern;
     }

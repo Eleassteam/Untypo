@@ -13,7 +13,11 @@ internal partial class StartupBadge : W.Controls.UserControl
     internal StartupBadge(bool existing)
     {
         InitializeComponent();
-        if (existing) Status.Text = "Уже в трее";
+        Status.Text = Loc.T(existing ? "BadgeExisting" : "BadgeRunning");
+        Loc.LanguageChanged += OnLanguageChanged;
+        Unloaded += (_, _) => Loc.LanguageChanged -= OnLanguageChanged;
+
+        void OnLanguageChanged() => Status.Text = Loc.T(existing ? "BadgeExisting" : "BadgeRunning");
     }
 
     internal HwndSource CreateHost()

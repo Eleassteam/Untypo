@@ -10,10 +10,14 @@ internal sealed partial class Workbench : Form
     private readonly CorrectionEngine engine = new();
     private readonly LiveSession live;
     private readonly ChatMonitor chat;
-    private readonly TextBox draft = Area("Draft", "Черновик");
+    private readonly TextBox draft = Area("Draft", Loc.T("DraftAutomation"));
     private readonly Label status = Note("");
-    private readonly Button pause;
-    private readonly Button pockets;
+    private readonly DraftButton pause, pockets, fromClipboardBtn, capsuleBtn, fixBtn, undoBtn;
+    private readonly DraftButton versionsBtn, settingsBtn, editBtn, minimizeBtn, maximizeBtn, closeBtn;
+    private readonly ContextMenuStrip editMenu = Ui.TrayMenu();
+    private readonly ToolTip tips = new() { ShowAlways = true, InitialDelay = 350 };
+    private readonly ToolStripMenuItem menuCommands = new(), menuSettings = new(), menuPause = new(), menuExit = new();
+    private readonly bool invalidFile;
     private readonly Scratchbook clips = new(30);
     private readonly Scratchbook history = new(40);
     private readonly System.Windows.Forms.Timer tick = new() { Interval = 95 };
@@ -26,24 +30,26 @@ internal sealed partial class Workbench : Form
     public Workbench(Preferences prefs, bool invalidFile = false)
     {
         options = prefs;
+        this.invalidFile = invalidFile;
         Graphite(this);
         live = new(engine);
         chat = new(engine, new WindowsChatInput());
         live.ApplyPreferences(options);
-        Text = "untypo  /  Черновик";
+        Text = Loc.T("DraftTitle");
         KeyPreview = true;
+        FormBorderStyle = FormBorderStyle.None;
         MinimumSize = new Size(590, 420);
         ClientSize = new Size(790, 530);
         StartPosition = FormStartPosition.CenterScreen;
-        pause = Btn("Пауза", TogglePause);
-        pockets = Btn("Карманы", () => OpenMemory(false));
+        pause = Tool("Pause", TogglePause);
+        pockets = Tool("Pockets", () => OpenMemory(false));
         pockets.AllowDrop = true;
         pockets.DragEnter += MemoryWindow.DragText;
         pockets.DragDrop += (_, e) =>
         {
             if (e.Data?.GetData(DataFormats.UnicodeText) is string value) AddPocket(value);
         };
-        draft.PlaceholderText = "Попробуйте «превет », «севодня » или «ghbdtn ». Для синонимов выделите слово «крутой».";
+        draft.PlaceholderText = Loc.T("DraftPlaceholder");
         draft.TextChanged += (_, _) =>
         {
             remember.Stop();
@@ -51,22 +57,17 @@ internal sealed partial class Workbench : Form
         };
         remember.Tick += (_, _) => { remember.Stop(); history.Remember(draft.Text); };
         tick.Tick += (_, _) => Poll();
-        var fromClipboard = Btn("Из буфера", ClipboardCapsule);
-        fromClipboard.Name = "FromClipboard";
-        var actions = Row(Btn("Капсула", () => EditDraft(ActionKind.Thought)), fromClipboard,
-            Btn("Исправить", () => Transform(engine.Correct)),
-            Btn("Пробелы и регистр", () => EditDraft(ActionKind.Proofread)),
-            Btn("Раскладка", () => Transform(CorrectionEngine.SwitchLayout)),
-            Btn("Регистр", () => Transform(TextChecks.ToggleCase)),
-            Btn("Проверить смысл", () => EditDraft(ActionKind.Check)),
-            Btn("Отмена", Undo));
-        var extra = Row(Btn("В карман", () => AddPocket(draft.SelectedText)), pockets,
-            Btn("Версии", () => OpenMemory(true)),
-            Btn("В словарь", IgnoreWord), pause, Btn("Настройки", Configure));
-        Controls.Add(Stack((actions, 0), (draft, 100),
-            (Note("Выделите текст. Alt + колесо меняет длину, Shift добавляет смену тона, Ctrl — синонимы. Esc отменяет."), 0),
-            (extra, 0), (status, 0)));
-        status.Text = invalidFile ? "Не удалось прочитать настройки. Внешний доступ отключён." : Mode();
+        fromClipboardBtn = Tool("FromClipboard", ClipboardCapsule);
+        capsuleBtn = Tool("Capsule", () => EditDraft(ActionKind.Thought));
+        fixBtn = Tool("Fix", () => Transform(engine.Correct));
+        undoBtn = Tool("Undo", Undo);
+        versionsBtn = Tool("History", () => OpenMemory(true));
+        settingsBtn = Tool("Settings", Configure);
+        editBtn = Tool("Edit", ShowEditMenu);
+        minimizeBtn = Tool("Minimize", () => WindowState = FormWindowState.Minimized);
+        maximizeBtn = Tool("Maximize", ToggleWindowSize);
+        closeBtn = Tool("Close", Hide);
+        SetupEditor();
         draft.MouseDown += StartReply;
         draft.MouseMove += MoveReply;
         draft.MouseUp += EndReply;
@@ -74,10 +75,16 @@ internal sealed partial class Workbench : Form
         Deactivate += (_, _) => { FinishWheel(false); replyAnchor = null; };
         tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) OpenPanel(); };
         tray.ContextMenuStrip = TrayMenu();
-        tray.ContextMenuStrip.Items.Add("Команды", null, (_, _) => OpenPanel());
-        tray.ContextMenuStrip.Items.Add("Настройки", null, (_, _) => Configure());
-        tray.ContextMenuStrip.Items.Add("Пауза / продолжить", null, (_, _) => { if (!busy) TogglePause(); });
-        tray.ContextMenuStrip.Items.Add("Выйти из untypo", null, (_, _) => Application.ExitThread());
+        menuCommands.Text = Loc.T("TrayCommands"); menuCommands.Click += (_, _) => OpenPanel();
+        menuSettings.Text = Loc.T("SettingsTitle"); menuSettings.Click += (_, _) => Configure();
+        menuPause.Text = Loc.T("TrayPauseResume"); menuPause.Click += (_, _) => { if (!busy) TogglePause(); };
+        menuExit.Text = Loc.T("TrayExit"); menuExit.Click += (_, _) => Application.ExitThread();
+        tray.ContextMenuStrip.Items.Add(menuCommands);
+        tray.ContextMenuStrip.Items.Add(menuSettings);
+        tray.ContextMenuStrip.Items.Add(menuPause);
+        tray.ContextMenuStrip.Items.Add(menuExit);
+        Localize();
+        Loc.LanguageChanged += OnLanguageChanged;
         VisibleChanged += (_, _) => RefreshTimer();
         FormClosing += (_, e) =>
         {
@@ -91,14 +98,40 @@ internal sealed partial class Workbench : Form
         };
     }
 
-    private string Mode() => paused ? "Автозамена на паузе." :
-        (options.Automatic ? "Автозамена включена." : "Только ручная правка.") +
-        (options.External ? " Доступ к разрешённым программам включён." :
-            options.ChatTyping ? " В выбранных чатах и черновике untypo." : " Только в черновике untypo.") +
-        (options.Hotkeys ? " Ctrl + Alt + Пробел открывает капсулу." : "");
+    private string Mode() => paused ? Loc.T("ModePaused") :
+        (options.Automatic ? Loc.T("ModeAuto") : Loc.T("ModeManual")) +
+        (options.External || options.GeneralTyping ? Loc.T("ModeScopeExternal") :
+            options.ChatTyping ? Loc.T("ModeScopeChats") : Loc.T("ModeScopeDraft")) +
+        (options.Hotkeys ? Loc.T("ModeHotkeys") : "");
+
+    private void OnLanguageChanged() => Localize();
+
+    private void Localize()
+    {
+        Text = Loc.T("DraftTitle");
+        draft.AccessibleName = Loc.T("DraftAutomation");
+        draft.PlaceholderText = Loc.T("DraftPlaceholder");
+        fromClipboardBtn.Text = Loc.T("FromClipboardButton");
+        capsuleBtn.Text = Loc.T("CapsuleButton");
+        fixBtn.Text = Loc.T("FixButton");
+        editBtn.Text = Loc.T("MoreTools");
+        undoBtn.Text = Loc.T("UndoButton");
+        versionsBtn.Text = Loc.T("VersionsButton");
+        settingsBtn.Text = Loc.T("SettingsTitle");
+        pause.Text = paused ? Loc.T("ResumeButton") : Loc.T("PauseButton");
+        pockets.Text = clips.Items.Count == 0 ? Loc.T("CmdPockets") : Loc.T("PocketsCount", clips.Items.Count);
+        LocalizeEditor();
+        menuCommands.Text = Loc.T("TrayCommands");
+        menuSettings.Text = Loc.T("SettingsTitle");
+        menuPause.Text = Loc.T("TrayPauseResume");
+        menuExit.Text = Loc.T("TrayExit");
+        tray.Text = paused ? Loc.T("TrayPaused") : "untypo";
+        status.Text = invalidFile ? Loc.T("InvalidSettingsFile") : Mode();
+        PerformLayout();
+    }
 
     internal static bool ShouldPoll(Preferences prefs, bool visible, bool paused) =>
-        !paused && prefs.Automatic && (visible || prefs.External || prefs.ChatTyping);
+        !paused && prefs.Automatic && (visible || prefs.External || prefs.ChatTyping || prefs.GeneralTyping);
 
     internal bool Polling => tick.Enabled;
     internal bool TrayVisible => tray.Visible;
@@ -125,6 +158,9 @@ internal sealed partial class Workbench : Form
             if (filter != null) Application.RemoveMessageFilter(filter);
             tick.Dispose();
             remember.Dispose();
+            tips.Dispose();
+            editMenu.Dispose();
+            Loc.LanguageChanged -= OnLanguageChanged;
             tray.ContextMenuStrip?.Dispose();
             tray.Dispose();
         }
@@ -143,7 +179,7 @@ internal sealed partial class Workbench : Form
     {
         if (busy || paused || !options.Automatic || wheelSource != null || replyAnchor != null)
         { chat.Reset(); return; }
-        if (!options.External && !options.ChatTyping && !draft.Focused) { live.Reset(); chat.Reset(); return; }
+        if (!options.External && !options.ChatTyping && !options.GeneralTyping && !draft.Focused) { live.Reset(); chat.Reset(); return; }
         var origin = NativeField.Focus();
         if (DesktopInput.ChatTargetFor(options, origin) is { } target)
         {
@@ -156,7 +192,7 @@ internal sealed partial class Workbench : Form
         if (current == null) { live.Reset(); return; }
         if (!live.Observe(current, true)) return;
         KeyboardLayout.Request(origin, live.Language);
-        status.Text = "Исправлено. Отменить можно сразу по Ctrl + Alt + Z.";
+        status.Text = Loc.T("StatusFixed");
     }
 
     private void TogglePause()
@@ -166,8 +202,11 @@ internal sealed partial class Workbench : Form
         RefreshTimer();
         remember.Stop();
         live.Reset();
-        pause.Text = paused ? "Продолжить" : "Пауза";
-        tray.Text = paused ? "untypo — пауза" : "untypo";
+        pause.Text = paused ? Loc.T("ResumeButton") : Loc.T("PauseButton");
+        pause.Active = paused;
+        pause.Invalidate();
+        LayoutEditor();
+        tray.Text = paused ? Loc.T("TrayPaused") : "untypo";
         var warning = bridge?.Configure(Handle, options.Hotkeys, paused);
         status.Text = string.IsNullOrEmpty(warning) ? Mode() : warning;
     }
@@ -193,6 +232,8 @@ internal sealed partial class Workbench : Form
             if (panel.Saved is { } changed)
             {
                 options = changed;
+                Loc.ApplyPreference(options.Language);
+                Localize();
                 live.ApplyPreferences(options);
                 if (!options.KeepDrafts) { remember.Stop(); history.Clear(); }
                 var warning = bridge?.Configure(Handle, options.Hotkeys, paused);
@@ -216,16 +257,16 @@ internal sealed partial class Workbench : Form
         {
             draft.Undo();
             live.IgnoreNext(NativeField.Read(draft.Handle));
-            status.Text = "Правка отменена.";
+            status.Text = Loc.T("StatusUndone");
         }
-        else status.Text = "Нет доступной отмены.";
+        else status.Text = Loc.T("StatusNoUndo");
         draft.Focus();
     }
 
     private bool TryUndo(Field field)
     {
         if (!live.Undo(field, field.Handle != draft.Handle)) return false;
-        status.Text = live.Learned == null ? "Автозамена отменена." : "Повторную правку отключил до выхода. Для постоянного исключения добавьте слово в словарь.";
+        status.Text = live.Learned == null ? Loc.T("StatusAutoUndone") : Loc.T("StatusAutoLearned");
         if (field.Handle == draft.Handle) draft.Focus();
         return true;
     }
@@ -233,10 +274,10 @@ internal sealed partial class Workbench : Form
     private void IgnoreWord()
     {
         string word = draft.SelectedText.Trim();
-        if (word.Length is 0 or > 64 || word.Any(char.IsWhiteSpace)) { status.Text = "Выделите одно слово."; return; }
+        if (word.Length is 0 or > 64 || word.Any(char.IsWhiteSpace)) { status.Text = Loc.T("StatusSelectOneWord"); return; }
         options.Ignored = (options.Ignored + " " + word).Trim();
         engine.Ignored.Add(word);
-        status.Text = options.Save() ? "Слово добавлено в исключения." : "Не удалось сохранить слово на диск.";
+        status.Text = options.Save() ? Loc.T("StatusWordIgnored") : Loc.T("StatusSaveFailed");
         draft.Focus();
     }
 
@@ -248,7 +289,7 @@ internal sealed partial class Workbench : Form
         if (NativeField.Read(draft.Handle) is not { } field) return;
         var range = WholeIfEmpty(field);
         var result = transform(range.Selection);
-        status.Text = result == range.Selection ? "Нет замен." : Insert(field, range, result) ? "Готово." : "Не удалось изменить текст.";
+        status.Text = result == range.Selection ? Loc.T("StatusNoReplacements") : Insert(field, range, result) ? Loc.T("StatusDone") : Loc.T("StatusCantChange");
         draft.Focus();
     }
 
@@ -289,33 +330,34 @@ internal sealed partial class Workbench : Form
     private void AddPocket(string text)
     {
         if (string.IsNullOrWhiteSpace(text) || text.Length > 65536)
-        { status.Text = "Выделите от 1 до 65 536 символов."; return; }
+        { status.Text = Loc.T("StatusSelectRange"); return; }
         clips.Remember(text);
-        pockets.Text = $"Карманы ({clips.Items.Count})";
-        status.Text = "Фрагмент в кармане до выхода из untypo.";
+        pockets.Text = Loc.T("PocketsCount", clips.Items.Count);
+        status.Text = Loc.T("StatusPocketAdded");
     }
 
     private void OpenMemory(bool versions)
     {
-        if (versions && !options.KeepDrafts) { status.Text = "Хранение версий выключено. Включите его в настройках ввода."; return; }
+        if (versions && !options.KeepDrafts) { status.Text = Loc.T("StatusVersionsDisabled"); return; }
         var target = NativeField.Read(draft.Handle);
         using var dialog = new MemoryWindow(versions ? history : clips, versions);
         BeginBusy();
         try { dialog.ShowDialog(this); }
         finally { busy = false; live.Reset(); }
-        pockets.Text = $"Карманы ({clips.Items.Count})";
+        pockets.Text = Loc.T("PocketsCount", clips.Items.Count);
         if (target == null || dialog.Pick == null) return;
         if (dialog.Combine) OpenCapsule(target, ActionKind.Combine, source: dialog.Pick);
         else
         {
             Field range = versions ? target with { Start = 0, End = target.Text.Length } : target;
-            status.Text = Insert(target, range, dialog.Pick) ? "Готово." : "Текст изменился. Попробуйте ещё раз.";
+            status.Text = Insert(target, range, dialog.Pick) ? Loc.T("StatusDone") : Loc.T("StatusTextChangedRetry");
             draft.Focus();
         }
     }
 
     protected override void WndProc(ref Message message)
     {
+        if (message.Msg is 0x84 or 0xA3 && EditorHitTest(ref message)) return;
         if (message.Msg != 0x312 || bridge == null || busy) { base.WndProc(ref message); return; }
         var key = (Keys)(int)message.WParam;
         if (key == Keys.P) { TogglePause(); return; }
@@ -362,6 +404,7 @@ internal sealed partial class Workbench : Form
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keys)
     {
+        if (keys == (Keys.Control | Keys.E)) { ShowEditMenu(); return true; }
         if (keys == Keys.Escape && (wheelSource != null || replyAnchor != null))
         {
             FinishWheel(false); replyAnchor = null; draft.Capture = false; status.Text = Mode(); return true;
@@ -373,7 +416,7 @@ internal sealed partial class Workbench : Form
         if (keys == (Keys.Control | Keys.Alt | Keys.Z))
         {
             if (NativeField.Read(draft.Handle) is not { } field || !TryUndo(field))
-                status.Text = "Нет доступной отмены.";
+                status.Text = Loc.T("StatusNoUndo");
             return true;
         }
         if (keys == (Keys.Control | Keys.Alt | Keys.J)) { AddPocket(draft.SelectedText); return true; }

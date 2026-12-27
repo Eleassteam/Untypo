@@ -40,6 +40,32 @@ internal static class PanelTests
         check("pause and manual mode stop the timer", !Workbench.ShouldPoll(prefs, true, true) &&
             !Workbench.ShouldPoll(new Preferences { Automatic = false, External = true }, true, false));
         check("messenger access stays opt-in", !prefs.ChatTyping && !prefs.External);
+        var scope = new Preferences { AllApps = true };
+        check("new app permissions default to off and pause overrides them",
+            !prefs.AllApps && !prefs.Browsers && Workbench.ShouldPoll(scope, false, false)
+            && !Workbench.ShouldPoll(scope, true, true));
+        check("Codex desktop and other editors route through the compatible editor adapter",
+            scope.EditorFor("ChatGPT") == Messenger.Editor && scope.EditorFor("Codex") == Messenger.Editor &&
+            scope.Allows("wordpad") && scope.EditorFor("OtherEditor") == Messenger.Editor);
+        check("all apps cannot bypass a separate app choice",
+            scope.EditorFor("Chrome") == null && scope.EditorFor("Telegram") == null &&
+            scope.EditorFor("Discord") == null && !scope.Allows("Firefox"));
+        check("browser switch works without other external access",
+            new Preferences { Browsers = true }.EditorFor("msedge") == Messenger.Browser &&
+            new Preferences { Browsers = true }.EditorFor("OtherEditor") == null);
+        check("password managers and shells stay outside the general option",
+            !scope.Allows("KeePassXC") && scope.EditorFor("1Password") == null &&
+            scope.EditorFor("WindowsTerminal") == null && !scope.Allows("powershell"));
+        check("avoid sensitive controls and browser chrome",
+            !ChatReader.EligibleEditor("Chrome", "ProseMirror", "otp", true, true) &&
+            !ChatReader.EligibleEditor("Chrome", "OmniboxViewViews", "", true, false) &&
+            !ChatReader.EligibleEditor("Chrome", "searchbox", "search", true, true) &&
+            ChatReader.EligibleEditor("Chrome", "ProseMirror editable", "", false, true) &&
+            ChatReader.EligibleEditor("Chrome", "textarea", "comment", true, true));
+        var safe = new Untypo.Rules.CorrectionEngine();
+        new Preferences { DictionaryOnly = true }.Apply(safe);
+        check("dictionary-only mode retains exact and layout corrections",
+            safe.Correct("инфармация превет ghbdtn") == "инфармация привет привет");
         var telegram = new Preferences { TelegramTyping = true };
         check("standalone Telegram permission", Workbench.ShouldPoll(telegram, false, false) &&
             telegram.ChatFor("Telegram") == Messenger.Telegram && telegram.ChatFor("Discord") == null &&
@@ -96,6 +122,7 @@ internal static class PanelTests
         check("paused mode offers resume", paused.Selected == TrayAction.Pause);
         var full = new Preferences
         {
+            AllApps = true, Browsers = true, DictionaryOnly = true,
             FollowLayout = true,
             TelegramTyping = true, DiscordTyping = true,
             Applications = "notepad, Telegram.exe, Discord, SampleEditorWithAnUnusuallyLongProcessName, Writer",

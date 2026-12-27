@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Untypo.Writing;
+using Untypo.Localization;
 
 namespace Untypo.Desktop;
 
@@ -39,7 +40,7 @@ internal static class TextChecks
     {
         var notes = new List<string>();
         var duplicate = Regex.Match(text, @"\b(\p{L}{2,})\s+\1\b", RegexOptions.IgnoreCase);
-        if (duplicate.Success) notes.Add($"Повторяется слово «{duplicate.Groups[1].Value}».");
+        if (duplicate.Success) notes.Add(Loc.T("CheckDuplicateWord", duplicate.Groups[1].Value));
         string[] days = ["воскресенье", "понедельник", "вторник", "среду", "четверг", "пятницу", "субботу"];
         var match = Regex.Match(text, @"\b(завтра|сегодня|послезавтра)\b[\s,–—-]+(?:во?\s+)?(воскресенье|понедельник|вторник|сред[ау]|четверг|пятниц[ау]|суббот[ау])\b",
             RegexOptions.IgnoreCase);
@@ -48,13 +49,13 @@ internal static class TextChecks
             int offset = match.Groups[1].Value.ToLowerInvariant() switch { "завтра" => 1, "послезавтра" => 2, _ => 0 };
             var day = today.AddDays(offset);
             if (!match.Groups[2].Value.StartsWith(days[(int)day.DayOfWeek][..^1], StringComparison.OrdinalIgnoreCase))
-                notes.Add($"Проверьте день недели. {day:dd.MM} — {day.ToString("dddd", new System.Globalization.CultureInfo("ru-RU"))}.");
+                notes.Add(Loc.T("CheckWeekdayMismatch", day.ToString("d", Loc.Culture), day.ToString("dddd", Loc.Culture)));
         }
         if (Regex.IsMatch(text, @"\b(прикрепляю|вложени[ие]|прикрепил[аи]?)\b", RegexOptions.IgnoreCase))
-            notes.Add("В сообщении упомянуто вложение. Проверьте, прикреплён ли файл.");
+            notes.Add(Loc.T("CheckAttachment"));
         var sums = Regex.Matches(text, @"\b\d+(?:[.,]\d+)?\s*(?:₽|руб\b|грн\b|₴|\$|€|USD\b|EUR\b)", RegexOptions.IgnoreCase)
             .Select(m => m.Value).Distinct().Take(3).ToArray();
-        if (sums.Length > 1) notes.Add("В тексте разные суммы. Проверьте их перед отправкой.");
+        if (sums.Length > 1) notes.Add(Loc.T("CheckAmounts"));
         return string.Join(Environment.NewLine, notes);
     }
 }

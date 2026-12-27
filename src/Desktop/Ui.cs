@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Untypo.Localization;
 using Untypo.Writing;
 
 namespace Untypo.Desktop;
@@ -100,16 +101,16 @@ internal static class Ui
 
     public static string Title(ActionKind kind) => kind switch
     {
-        ActionKind.Shorten => "Сократить", ActionKind.Expand => "Развернуть",
-        ActionKind.Formal => "Сделать официальнее", ActionKind.Casual => "Сделать разговорнее",
-        ActionKind.Synonym => "Подобрать синоним", ActionKind.Thought => "Оформить мысль",
-        ActionKind.ReplyYes => "Согласиться", ActionKind.ReplyNo => "Отказаться",
-        ActionKind.ReplyClarify => "Уточнить", ActionKind.ReplyLater => "Перенести",
-        ActionKind.Proofread => "Исправить ошибки", ActionKind.Translate => "Перевести RU ↔ EN",
-        ActionKind.Continue => "Продолжить", ActionKind.Summarize => "Выделить главное",
-        ActionKind.Explain => "Объяснить проще", ActionKind.Soften => "Смягчить",
-        ActionKind.Confident => "Написать увереннее", ActionKind.Check => "Проверить смысл",
-        ActionKind.Combine => "Собрать из фрагментов", ActionKind.Chat => "Для чата",
+        ActionKind.Shorten => Loc.T("Action_Shorten"), ActionKind.Expand => Loc.T("Action_Expand"),
+        ActionKind.Formal => Loc.T("Action_Formal"), ActionKind.Casual => Loc.T("Action_Casual"),
+        ActionKind.Synonym => Loc.T("Action_Synonym"), ActionKind.Thought => Loc.T("Action_Thought"),
+        ActionKind.ReplyYes => Loc.T("Action_ReplyYes"), ActionKind.ReplyNo => Loc.T("Action_ReplyNo"),
+        ActionKind.ReplyClarify => Loc.T("Action_ReplyClarify"), ActionKind.ReplyLater => Loc.T("Action_ReplyLater"),
+        ActionKind.Proofread => Loc.T("Action_Proofread"), ActionKind.Translate => Loc.T("Action_Translate"),
+        ActionKind.Continue => Loc.T("Action_Continue"), ActionKind.Summarize => Loc.T("Action_Summarize"),
+        ActionKind.Explain => Loc.T("Action_Explain"), ActionKind.Soften => Loc.T("Action_Soften"),
+        ActionKind.Confident => Loc.T("Action_Confident"), ActionKind.Check => Loc.T("Action_Check"),
+        ActionKind.Combine => Loc.T("Action_Combine"), ActionKind.Chat => Loc.T("Action_Chat"),
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 }

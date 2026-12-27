@@ -37,15 +37,61 @@ internal sealed class ToggleSwitch : C.CheckBox
 
 internal partial class PanelOptions : C.UserControl
 {
-    private bool animate;
-    private const string RulesOnly = "Только правила";
+    private bool animate, modelRulesOnly, validationError, updatingLanguageList;
+    private string RulesOnlyText => Loc.T("RulesOnly");
+    private sealed record LanguageItem(string Code, string Name) { public override string ToString() => Name; }
     private Preferences initial = new();
     internal Preferences Initial => initial;
     internal Action? GoBack;
     internal Action<Preferences>? Commit;
     internal int Active { get; private set; }
 
-    public PanelOptions() => InitializeComponent();
+    public PanelOptions()
+    {
+        InitializeComponent();
+        BuildLanguageItems();
+        LanguageBox.SelectionChanged += LanguageSelected;
+        LanguageBox.PreviewMouseLeftButtonDown += LanguageMouseDown;
+        Loc.LanguageChanged += OnLanguageChanged;
+        Unloaded += (_, _) => Loc.LanguageChanged -= OnLanguageChanged;
+    }
+
+    internal string SelectedLanguageCode() => LanguageBox.SelectedItem is LanguageItem item ? item.Code : "";
+
+    internal void RevertLanguagePreview() => Loc.ApplyPreference(initial.Language);
+
+    private void BuildLanguageItems()
+    {
+        updatingLanguageList = true;
+        string selected = SelectedLanguageCode();
+        var items = new List<LanguageItem> { new("", Loc.T("LangAuto")) };
+        foreach (var code in Loc.SupportedLanguages) items.Add(new LanguageItem(code, Loc.NativeName(code)));
+        LanguageBox.ItemsSource = items;
+        LanguageBox.SelectedValue = selected;
+        updatingLanguageList = false;
+    }
+
+    private void LanguageMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        LanguageBox.Focus();
+        LanguageBox.IsDropDownOpen = !LanguageBox.IsDropDownOpen;
+        e.Handled = true;
+    }
+
+    private void LanguageSelected(object sender, C.SelectionChangedEventArgs e)
+    {
+        if (updatingLanguageList || loadingLanguage) return;
+        Loc.ApplyPreference(SelectedLanguageCode());
+    }
+
+    private void OnLanguageChanged()
+    {
+        BuildLanguageItems();
+        if (modelRulesOnly) Model.Text = RulesOnlyText;
+        if (!validationError) Notice.Text = PageNotice(Active);
+    }
+
+    private bool loadingLanguage;
 
     internal void LoadValues(Preferences values, bool motion)
     {
@@ -56,6 +102,9 @@ internal partial class PanelOptions : C.UserControl
         External.Load(values.External, motion);
         Telegram.Load(values.TelegramTyping, motion);
         Discord.Load(values.DiscordTyping, motion);
+        AllApps.Load(values.AllApps, motion);
+        Browsers.Load(values.Browsers, motion);
+        DictionaryOnly.Load(values.DictionaryOnly, motion);
         Hotkeys.Load(values.Hotkeys, motion);
         Drafts.Load(values.KeepDrafts, motion);
         Apps.Text = values.Applications;
@@ -63,7 +112,14 @@ internal partial class PanelOptions : C.UserControl
         Snippets.Text = values.Snippets;
         DefaultStyle.Text = values.Style;
         Styles.Text = values.Styles;
-        Model.Text = values.Model == "" ? RulesOnly : values.Model;
+        modelRulesOnly = values.Model == "";
+        Model.Text = modelRulesOnly ? RulesOnlyText : values.Model;
+        validationError = false;
+        loadingLanguage = true;
+        LanguageBox.SelectedValue = string.IsNullOrWhiteSpace(values.Language) ? "" : values.Language;
+        if (LanguageBox.SelectedItem == null) LanguageBox.SelectedValue = "";
+        loadingLanguage = false;
+        Loc.ApplyPreference(values.Language);
         SelectPage(0);
         animate = motion;
     }
@@ -81,15 +137,17 @@ internal partial class PanelOptions : C.UserControl
         Chats.Visibility = index == 3 ? W.Visibility.Visible : W.Visibility.Collapsed;
         ModelMenu.Visibility = W.Visibility.Collapsed;
         Motion.Slide(TabShift, index * 130.5, animate && Visibility == W.Visibility.Visible, 180);
-        Notice.Text = index switch
-        {
-            1 => "В исключениях разделяйте слова пробелами.",
-            2 => "Локальный сервер 127.0.0.1:11434",
-            3 => Auto.IsChecked == true ? "Приостановить правку можно в трее." :
-                "Включите автозамену на вкладке «Ввод».",
-            _ => "Избегайте программ, где вводите пароли."
-        };
+        validationError = false;
+        Notice.Text = PageNotice(Active);
     }
+
+    private string PageNotice(int index) => index switch
+    {
+        1 => Loc.T("NoticeWords"),
+        2 => Loc.T("NoticeWriting"),
+        3 => Auto.IsChecked == true ? Loc.T("NoticeChatsReady") : Loc.T("NoticeChatsOff"),
+        _ => Loc.T("NoticeInput")
+    };
 
     internal bool HideModels()
     {
@@ -98,14 +156,15 @@ internal partial class PanelOptions : C.UserControl
         return true;
     }
 
-    private void Back(object sender, W.RoutedEventArgs e) => GoBack?.Invoke();
+    private void Back(object sender, W.RoutedEventArgs e) { RevertLanguagePreview(); GoBack?.Invoke(); }
 
     internal Preferences? Collect()
     {
         if (!Preferences.TrySnippets(Snippets.Text, out _))
         {
             SelectPage(1);
-            Notice.Text = "Проверьте записи вида слово=текст и уберите повторяющиеся ключи.";
+            validationError = true;
+            Notice.Text = Loc.T("NoticeInvalidSnippets");
             Snippets.Focus();
             return null;
         }
@@ -115,16 +174,19 @@ internal partial class PanelOptions : C.UserControl
             FollowLayout = Follow.IsChecked == true,
             External = External.IsChecked == true, Hotkeys = Hotkeys.IsChecked == true,
             TelegramTyping = Telegram.IsChecked == true, DiscordTyping = Discord.IsChecked == true,
+            AllApps = AllApps.IsChecked == true, Browsers = Browsers.IsChecked == true,
+            DictionaryOnly = DictionaryOnly.IsChecked == true,
             KeepDrafts = Drafts.IsChecked == true, Applications = Apps.Text, Snippets = Snippets.Text,
             Ignored = Ignored.Text, Style = DefaultStyle.Text, Styles = Styles.Text,
-            Model = Model.Text == RulesOnly ? "" : Model.Text
+            Model = modelRulesOnly || Model.Text == RulesOnlyText ? "" : Model.Text,
+            Language = SelectedLanguageCode()
         };
     }
 
     private void Save(object sender, W.RoutedEventArgs e)
     {
         if (Collect() is not { } next) return;
-        if (!next.Save()) { Notice.Text = "Не удалось записать настройки в LocalAppData."; return; }
+        if (!next.Save()) { validationError = true; Notice.Text = Loc.T("NoticeSaveFailed"); return; }
         Commit?.Invoke(next);
     }
 
@@ -133,11 +195,17 @@ internal partial class PanelOptions : C.UserControl
     {
         if (HideModels()) return;
         Models.Children.Clear();
-        foreach (var name in new[] { RulesOnly, initial.Model, Model.Text }.Concat(found).Where(n => n != "").Distinct())
+        var codes = new List<string> { "" };
+        foreach (var candidate in new[] { initial.Model, modelRulesOnly ? "" : Model.Text }.Concat(found))
+            if (candidate != "" && !codes.Contains(candidate)) codes.Add(candidate);
+        foreach (var code in codes)
         {
+            string name = code == "" ? RulesOnlyText : code;
+            bool chosen = code == "" ? modelRulesOnly : !modelRulesOnly && name == Model.Text;
             var item = new C.Button { Content = new C.TextBlock { Text = name, TextTrimming = W.TextTrimming.CharacterEllipsis },
-                ToolTip = name, Background = name == Model.Text ? new M.SolidColorBrush(M.Color.FromRgb(54,54,59)) : M.Brushes.Transparent };
-            item.Click += (_, _) => { Model.Text = name; HideModels(); };
+                ToolTip = name, Background = chosen ? new M.SolidColorBrush(M.Color.FromRgb(54,54,59)) : M.Brushes.Transparent };
+            var selectedCode = code;
+            item.Click += (_, _) => { modelRulesOnly = selectedCode == ""; Model.Text = modelRulesOnly ? RulesOnlyText : selectedCode; HideModels(); };
             Models.Children.Add(item);
         }
         ModelMenu.Visibility = W.Visibility.Visible;
@@ -147,10 +215,11 @@ internal partial class PanelOptions : C.UserControl
     {
         HideModels();
         Refresh.IsEnabled = false;
-        Notice.Text = "Ищу локальные модели…";
+        validationError = false;
+        Notice.Text = Loc.T("NoticeSearchingModels");
         found = await new Writer().ModelsAsync();
         Refresh.IsEnabled = true;
         if (!IsVisible || Active != 2) return;
-        Notice.Text = found.Length == 0 ? "Нет доступных моделей. Проверьте Ollama." : "Выберите модель в списке.";
+        Notice.Text = found.Length == 0 ? Loc.T("NoticeNoModels") : Loc.T("NoticeChooseModel");
     }
 }

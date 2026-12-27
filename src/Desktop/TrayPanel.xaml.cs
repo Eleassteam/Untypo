@@ -161,8 +161,12 @@ internal partial class TrayPanel : C.UserControl
             Motion.Slide(enter, 16 * direction, false, 0);
             next.Visibility = W.Visibility.Visible;
         }
-        next.IsHitTestVisible = next.IsEnabled = true;
-        previous.IsHitTestVisible = previous.IsEnabled = false;
+        // Disabling a native WPF list replaces its dark background with the
+        // system disabled surface for a frame. Route input to the new page instead.
+        next.IsHitTestVisible = true;
+        previous.IsHitTestVisible = false;
+        K.KeyboardNavigation.SetTabNavigation(next, K.KeyboardNavigationMode.Continue);
+        K.KeyboardNavigation.SetTabNavigation(previous, K.KeyboardNavigationMode.None);
         Motion.Slide(leave, -16 * direction, animate, 150);
         Motion.To(previous, 0, animate, 150, () =>
         {

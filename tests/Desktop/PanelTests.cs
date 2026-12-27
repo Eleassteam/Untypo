@@ -110,12 +110,19 @@ internal static class PanelTests
     private static void TestMotion(Action<string, bool> check)
     {
         var animated = new TrayPanel(new Preferences(), false, true);
+        Layout(animated);
         animated.Enter();
         animated.PointTo(4);
         Pump(320);
         check("panel remains visible after entrance", animated.Surface.Opacity == 1 && animated.Rise.Y == 0);
         check("hover settles over settings", animated.Track.Y == 188);
         animated.Choose(TrayAction.Settings);
+        Layout(animated);
+        var transition = new RenderTargetBitmap(568, 444, 96, 96, M.PixelFormats.Pbgra32);
+        transition.Render(animated);
+        byte[] pixel = new byte[4];
+        transition.CopyPixels(new W.Int32Rect(360, 215, 1, 1), pixel, 4, 0);
+        check("outgoing command list stays graphite", pixel[1] < 65);
         Pump(55);
         check("incoming and outgoing panels overlap without blank frame", animated.Home.Opacity > 0 &&
             animated.Options.Opacity > 0 && !animated.Home.IsHitTestVisible && animated.Options.IsHitTestVisible);

@@ -1,129 +1,96 @@
-# untypo
+<p align="center">
+  <img src="assets/banner.png" alt="Untypo — Type freely. Stay focused. ghbdtn → привет" width="100%">
+</p>
 
-Помощник для набора текста на русском и английском. Исправляет опечатки и ошибки раскладки после пробела или знака препинания — и по точным правилам словаря, и общим распознаванием слов за пределами жёсткого списка. Смысловые правки можно проверить до вставки.
+<p align="center">
+  <a href="#installation"><img src="assets/windows.svg" height="32" alt="Windows x64"></a>&nbsp;
+  <a href="https://github.com/Eleassteam/Untypo/releases/tag/v0.6.0-alpha"><img src="assets/tag.svg" height="32" alt="v0.6.0-alpha"></a>&nbsp;
+  <a href="LICENSE"><img src="assets/license.svg" height="32" alt="MIT"></a>
+</p>
 
-Версия 0.5.1 для Windows. У [расширения для Chrome и Edge](browser/README.md) своя версия 0.2.1.
+<p align="center">
+  <a href="https://github.com/Eleassteam/Untypo/releases/download/v0.6.0-alpha/Untypo-Portable-0.6.0-alpha-x64.zip"><img src="assets/download-en.svg" alt="Download for Windows" width="328"></a>
+</p>
 
-## Трей и команды
+<p align="center">
+  <a href="#installation">Installation</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Eleassteam/Untypo/releases/tag/v0.6.0-alpha">Release notes</a> &nbsp;·&nbsp;
+  <a href="README.ru.md">Русский</a>
+</p>
 
-При запуске рядом с часами ненадолго появляется надпись «Работает в трее». Если untypo уже запущен, появится «Уже в трее». Плашка сама исчезнет через 1,6 секунды. Она не запрашивает фокус и пропускает клики. Нажми значок с белой галочкой в букве u. Если значок скрыт, раскрой список рядом с часами. Левый клик открывает поиск команд, правый даёт быстрый доступ к настройкам, паузе и выходу. Автозапуск Windows программа не меняет.
+## What Untypo does
 
-В панели выбери команду стрелками и нажми Enter. Esc очищает поиск, возвращает из настроек или скрывает панель. Сочетания на строках работают только внутри панели. Клик вне списка закрывает его. В настройках изменения применяются после сохранения. Если в Windows отключена анимация интерфейса, переходы выполняются сразу.
+<p><img src="assets/examples-en.svg" width="100%" alt="Layout correction and typo correction. ghbdtn → привет, teh → the"></p>
 
-При обычном первом запуске доступ к чатам, другим программам и системным сочетаниям выключен. Когда все внешние поля отключены и черновик скрыт, untypo не опрашивает ввод. Существующие настройки сохраняются.
+Untypo fixes English and Russian text as you type on Windows. Finish a word with a space or punctuation and keep writing. The rules and dictionaries run on your computer.
 
-## Переключение раскладки
+![The real draft correcting ghbdtn, севодня, руддщ and informtion](assets/typing-en.gif)
 
-По умолчанию untypo исправляет слово и оставляет текущую раскладку. Если хочешь сразу продолжить на нужном языке, открой «Настройки» → «Ввод» и включи «Переключать раскладку после исправления». Нажми «Сохранить». Для этой функции нужны автозамена, исправление слов в неверной раскладке и обе раскладки в Windows. Параметр `--chats` сам по себе переключение не включает.
+- **Choose what changes.** Add exceptions for names, define replacements such as `githb=GitHub`, or type `/brb` to expand a snippet. Switch on **Dictionary → Only fix typos listed in the dictionary** to turn off spelling guesses.
+- **Review a longer passage.** Open the capsule from the tray, compare the result and copy it back when ready. You can also change case or switch the keyboard layout of a selection in the draft.
+- **Keep text close.** Pockets hold up to 30 snippets. Optional versions keep up to 40 states of the Untypo draft during the session.
 
-После `ghbdtn` и пробела untypo исправит слово на «привет» и попросит активное поле перейти на русский. После `руддщ` и пробела получится `hello` с переходом на английский. Обычные опечатки, личные замены и отмена не меняют язык. Функция действует при автоматической правке в черновике, разрешённых стандартных полях Windows и включённых чатах. Расширение браузера не управляет раскладкой Windows.
+## A quick tour
 
-В Telegram и Discord untypo сначала проверяет результат замены в том же поле. Если текст уже изменился, окно потеряло фокус или редактор задержал ответ, смена языка пропускается. Программа выбирает установленную раскладку и отправляет [запрос Windows](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-inputlangchangerequest). Приложение может его отклонить. В этом случае исправленное слово останется в поле, а раскладка останется прежней.
+![Untypo draft with a writing area, Edit menu and Undo](docs/screenshots/en/draft-en.png)
 
-## Telegram и Discord
+| Find a command | Choose where to type |
+| :--- | :--- |
+| [![Command palette](docs/screenshots/en/menu-en.png)](docs/screenshots/en/menu-en.png) | [![Apps settings](docs/screenshots/en/settings-chats-en.png)](docs/screenshots/en/settings-chats-en.png) |
 
-В трее открой «Настройки» → «Чаты», включи Telegram Desktop или Discord и нажми «Сохранить». На вкладке «Ввод» должна быть включена автозамена после пробела или знака препинания. Разрешать доступ к другим программам, заполнять список процессов и включать сочетания клавиш для этого не нужно.
+[Dictionary](docs/screenshots/en/settings-dictionary-en.png) · [Capsule](docs/screenshots/en/capsule-en.png) · [Pockets](docs/screenshots/en/pockets-en.png) · [All screenshots](docs/screenshots/en)
 
-Для запуска сразу с обоими мессенджерами есть параметр `untypo.exe --chats`. Он включает оба переключателя при каждом таком запуске. Сам запуск не записывает настройки на диск. Для сохранения выбора открой настройки, отметь нужные приложения и нажми «Сохранить». Дальше запускай обычный `untypo.exe`. Параметр не отменяет ручной режим и не меняет ранее запущенный экземпляр.
+## Where it works
 
-Набери `превет` или `ghbdtn` и поставь пробел. untypo проверяет законченное слово в конце черновика и при совпадении оставляет `привет` с тем же пробелом. Правила работают локально без Ollama и буфера обмена. Программа не отправляет сообщение и не переключает окна. Для паузы используй меню трея. Если системные сочетания уже включены, Ctrl + Alt + Z отменяет последнюю замену в неизменённом поле.
+| Editor | How to enable it |
+| :--- | :--- |
+| Untypo draft | Ready on first launch. |
+| Telegram Desktop and Discord | Turn on either app in **Settings → Apps**. |
+| Native Windows text fields | Under **Input**, grant access to selected processes, such as `notepad`. Standard Edit and RichEdit fields support in-place changes. |
+| Browsers | Under **Apps**, enable browser editors across sites. For individual sites use the [Chrome / Edge extension](https://github.com/Eleassteam/Untypo/releases/download/v0.6.0-alpha/Untypo-Browser-0.6.0-alpha.zip) instead. |
+| Other apps, including AI clients such as Codex | Enable **All other apps** under **Apps**. The editor must expose compatible Windows text or accessibility controls. |
 
-**Ограничения.** Windows UI Automation должна распознать активную строку сообщения и показать курсор в конце без выделения. untypo читает текущий черновик до 4096 символов. При смене поля или текста во время проверки, долгом ответе редактора, сложном направлении письма или большом фрагменте вставки правка пропускается. В быстром наборе отдельные слова могут остаться без исправления. Вкладка «Чаты» рассчитана на настольные приложения, у браузерных версий другой механизм.
+Start with the narrowest access you need. The browser switch covers compatible editors on **all sites** in recognized browsers. Keep it off when using the extension. Some custom editors reject changes or hide the caret. Use **Fix from clipboard** in the tray to review text manually.
 
-Перед правкой untypo повторно сверяет поле, текст, позицию курсора, активное окно и время последнего ввода. Изменившуюся часть слова он выделяет стрелками и заменяет одной серией событий Windows `SendInput`. В ней нет Enter, Tab и команд буфера обмена. Если фокус поменяется между последней проверкой и обработкой ввода Windows, события могут попасть в другое поле. Программа не повторяет неудавшуюся отправку событий.
+## Installation
 
-В Telegram Desktop 7.5.4 и Discord 1.0.9275 фоновая проверка обнаружила по одному подходящему полю. Фильтр исключил поиск Telegram. В самих чатах проверяли только признаки редактора, без чтения текста и ввода. В отдельных тестовых редакторах Qt и Slate проверили замену и положение курсора. Совместимость зависит от версии мессенджера и доступности поля.
+1. On Windows x64, install the [**.NET 8 Desktop Runtime** for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) if missing.
+2. [Download the portable ZIP](https://github.com/Eleassteam/Untypo/releases/download/v0.6.0-alpha/Untypo-Portable-0.6.0-alpha-x64.zip). The executable is **unsigned**. Compare the archive's SHA-256 with [SHA256SUMS.txt](https://github.com/Eleassteam/Untypo/releases/download/v0.6.0-alpha/SHA256SUMS.txt) before opening it.
+3. Extract the entire folder and run `untypo.exe`. Click the tray icon, including under hidden icons, and choose **Open draft**. The desktop UI follows Windows, with English as fallback. You can choose English or Russian in Settings.
 
-### Ручная правка из буфера
+**Browser only** · Extract the separate extension archive. Open `chrome://extensions` or `edge://extensions`, enable Developer mode, choose **Load unpacked** and select the folder containing `manifest.json`. Open the extension on a trusted site, choose **Включить на этом сайте** and grant access. Reload the tab. The popup is in Russian and settings are separate from Windows.
 
-Эта команда работает отдельно, в том числе для неподдерживаемых полей.
+## Try it
 
-1. Скопируй фрагмент с Ctrl + C. Открой значок в трее и выбери «Исправить из буфера». Если системные сочетания включены, сразу нажми Ctrl + Alt + B.
-2. Проверь результат в режиме «Для чата». Например, `**превет**  в 15:40` станет `**привет**  в 15:40`. Режим исправляет опечатки и раскладку локально, без Ollama. Он сохраняет пробелы, не добавляет заглавную букву в начале фразы и не раскрывает команды вроде `/спс`. Можно изменить результат вручную. Ctrl + Enter пересчитывает его из исходника.
-3. Нажми Ctrl + Shift + Enter. Если за время правки буфер изменился, untypo предложит заменить его кнопкой «Скопировать». Вернись в нужное поле чата и вставь результат с Ctrl + V. untypo не нажимает Enter в мессенджере. Буфер переносит обычный текст. Вложения и оформление, которого нет в тексте, могут потеряться.
+Type `ghbdtn` followed by a space. You should see `привет`. Press **Ctrl + Alt + Z** immediately to restore the original. Now try `teh` and a space. If you regularly use a word that looks like a typo, add it to **Settings → Dictionary → Exceptions**.
 
-## Что изменилось в 0.2.1
+| Shortcut | Action |
+| :--- | :--- |
+| `Ctrl + E` | Open the draft's Edit menu |
+| `Ctrl + Alt + Space` | Open the capsule for a selection or a new passage |
+| `Ctrl + Alt + B` | Review clipboard text |
+| `Ctrl + Alt + Z` | Undo the latest automatic edit while the field and caret still match |
+| `Ctrl + Alt + J` | Save a selection to Pockets |
+| `Ctrl + Alt + P` | Pause or resume |
+| `Ctrl + Enter` / `Ctrl + Shift + Enter` | Process text / apply or copy the result in the capsule |
+| `Alt + Shift + Z` | Undo in the separate browser extension |
 
-- Попробуй набрать `cgfcb,j` или `hf,jnf.` и нажми пробел. Получится «спасибо» или «работаю». Если знак может быть буквой в русской раскладке, untypo ждёт следующего разделителя. При совпадении двух вариантов выбирает целое слово. Например, `xnj,` с пробелом даст «чтоб», хотя можно было иметь в виду «что,».
-- Слова «войс», «вебка», «фейл» и названия вроде Ollama больше не меняются по догадке. Свои замены для них можно задать в словаре.
-- **Ctrl + Alt + Z** отменяет только последнюю автозамену. Ручную правку в черновике по-прежнему можно отменить через **Ctrl + Z**. Две отмены одного слова отключают его автозамену до выхода, даже если поменять настройки. В расширении такое исключение действует до перезагрузки страницы или отключения сайта.
-- Перед серией замен в RichEdit untypo проверяет, поместится ли текст с учётом переносов строк. Если места не хватает, все слова остаются как были. Если редактор сам изменит текст или выделение в процессе, untypo остановится. Уже выполненные замены могут остаться в поле.
-- Если ты отредактировал вариант в капсуле и запустил обработку, Esc и сбой запроса теперь сохраняют твою правку. Если во время ожидания изменить исходник или результат, untypo отменит запрос.
+Enable **Settings → Input → Global Ctrl + Alt shortcuts** to use these commands outside the draft. Another application may already own a shortcut.
 
-## Как попробовать
+## Privacy and limits
 
-1. Распакуй весь архив Windows в одну папку и запусти `untypo.exe`. Нужен .NET 8 Desktop Runtime для Windows x64. Установка приложения и права администратора не требуются. Если предыдущая версия открыта, сначала сохрани нужный текст и выйди из неё через значок в трее. Одновременно работает только один экземпляр.
-2. Нажми значок в трее и выбери «Открыть черновик». Набери `превет`, `севодня`, `ghbdtn`, `пРИВЕТ` или `/спс` и нажми пробел. Для отмены последней автозамены сразу нажми **Ctrl + Alt + Z**. После двух таких отмен слово попадёт в исключения до конца сеанса.
-3. Введи «Слушай, в данный момент я не могу», выдели фразу, зажми **Alt** и прокрути колесо вниз. Чтобы вернуть исходник, прокрути обратно или нажми **Esc** до отпускания Alt.
-4. Выдели слово «крутой». Зажми **Ctrl + Alt** и прокрути колесо. Чтобы поменять тон фразы «Привет, скинь файл», используй **Alt + Shift** и колесо вверх.
-5. Нажми «Капсула» и попробуй «напиши что я задержусь на 20 минут». Можно изменить вариант вручную. Кнопка «Вставить» меняет текст в исходном поле. untypo ничего не отправляет собеседнику.
+- The desktop app periodically reads the active eligible field when automatic correction is enabled. Identified password fields are skipped. Ordinary fields can contain sensitive data too. Pause Untypo before entering secrets.
+- Preferences, exceptions, snippets and style instructions live in plain text in `%LOCALAPPDATA%\untypo\settings.json`. Pockets and draft versions are held in memory. Clipboard actions use the Windows clipboard and its history settings. The extension remembers site settings in local browser storage.
+- Spelling and layout correction work offline. Optional model commands send the selected text and instructions to a configured local Ollama server at `127.0.0.1:11434`. Use a server and model you trust.
+- An uncommon name can still resemble a typo. Dictionary-only mode leaves explicit replacements and layout correction on. Layout switching requires an installed layout and the target application can decline the request.
+- The accessibility adapter requires a collapsed caret at the end of a draft of up to 4,096 characters. Standard Windows fields have a separate 65,536-character limit. Fast edits or a focus change can cancel a replacement.
 
-В черновике «Исправить», «Раскладка», «Регистр» и кнопка капсулы работают с выделением. Без выделения они применяются ко всему черновику. «Пробелы и регистр» открывает предпросмотр очистки интервалов, пунктуации и начала предложений. Крестик, Esc и сворачивание скрывают черновик. Команда «Выйти из untypo» в меню трея завершает работу и очищает содержимое черновика, карманов и версий.
+## Build and contribute
 
-## Ввод в других программах
+On Windows x64 with the .NET 8 SDK, run `dotnet msbuild package.proj -t:Package` from the repository root. The output goes to `artifacts/0.6.0-alpha/`. The lexicon is included.
 
-Открой «Настройки» → «Ввод», разреши доступ к другим программам и укажи имена процессов через запятую. Для первого опыта подойдёт `notepad`. Внешний доступ и системные сочетания изначально выключены и настраиваются отдельно.
+[Build and tests](docs/BUILD.md) · [Developer guide](docs/DEVELOPMENT.md) · [Contributing](CONTRIBUTING.md) · [Report a bug](https://github.com/Eleassteam/Untypo/issues/new/choose) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
-| Сочетание | Действие |
-| --- | --- |
-| Ctrl + Alt + Пробел | Открыть капсулу. В разрешённом поле можно заменить выделение или вставить текст у курсора |
-| Ctrl + Alt + B | Взять текст из буфера в капсулу. В этом режиме результат копируется обратно только по команде |
-| Ctrl + Alt + Z | Отменить последнюю автоматическую замену, пока поле и курсор не изменились |
-| Ctrl + Alt + J | Поместить выделение в карман |
-| Ctrl + Alt + P | Приостановить или возобновить автозамену |
-| Ctrl + Enter в капсуле | Обработать фрагмент |
-| Ctrl + Shift + Enter в капсуле | Вставить вариант или скопировать и закрыть окно в режиме копирования |
-| Esc в капсуле | Прервать запрос или закрыть окно |
+## License
 
-Для автозамены подходят стандартные поля Windows Edit и RichEdit объёмом до 65 536 символов. Проверяются активное окно, программа, класс и тип поля, выделение и исходный текст. Поля с паролем, маской, только для чтения и неподдерживаемые элементы пропускаются. В других редакторах из разрешённого списка по Ctrl + Alt + Пробел или Ctrl + Alt + J untypo запрашивает у Windows UI Automation только выделение до 6 000 символов. Обратная вставка для таких полей ручная. Если выделение получить не удалось, скопируй нужный фрагмент и нажми Ctrl + Alt + B. После правки нажми Ctrl + Shift + Enter, затем вставь результат в нужное место с Ctrl + V. Не добавляй программы, в которых могут быть секреты в обычных текстовых полях.
-
-Это не универсальная интеграция. Поддержка конкретной версии Блокнота, Word, Telegram, Discord и редакторов с нестандартными полями зависит от реализации поля. Для сайтов предусмотрено отдельное расширение. У него свой список разрешений и настроек.
-
-## Распознавание ошибок
-
-Помимо точных пар из `rules.json` движок умеет исправлять новые, заранее не прописанные ошибки (настольное приложение и расширение используют один общий модуль данных `browser/lexicon.json.gz`, поэтому поведение C# и JS одинаковое):
-
-- **Опечатки русского и английского языков** на словах из 40 000 частотных словоформ для каждого языка: замена соседней клавиши (`инфармация` → `информация`, `informtion` → `information`), перестановка соседних букв (`broswer` → `browser`), пропуск или лишняя буква, русские гласные пары `о/а`, `е/и/ы` (`машына` → `машина`). Слова из старого списка `typos` исправляются прежними правилами и имеют приоритет.
-- **Неверная раскладка в обе стороны** не только для 464 слов исходного списка, а для десятков тысяч слов: `rjvgm.nth` → `компьютер`, `byajhvfwbz` → `информация`, `учеутышщт` → `extension`. Выключатель «Исправлять раскладку» / `layout: false` отключает именно перевод раскладки, но не орфографию.
-- **Осторожность с настоящими словами.** Возможная цель подстановки — только частое слово в пределах топ-25 000 кандидатов; для замены нужен заметный отрыв очков от другого кандидата (двусмысленные варианты вроде `работаеть` → `работать`/`работает` остаются нетронутыми). Защищены сотни тысяч настоящих словоформ и имён (`галстука`, `беседка`, `водителями`, `фольга`), современные слова (`клавиатура`, `браузер`, `скриншот`), намеренное растягивание (`привееет`, `дааа`) и разговорные сокращения (`норм`, `сорян`, `жиза`). Слово с заглавной буквы в середине фразы орфографический подбор не трогает (защита фамилий и имён); слова начала фразы — исправляет с сохранением регистра.
-- **Прежние границы и исключения сохраняются.** Пароли и чувствительные поля, `maxlength`, фрагменты кода в бэктиках (одинарные, двойные, блоки из трёх и более бэктиков), HTML-теги и их атрибуты, URL, пути, email, `@упоминания`, `#хештеги`, домены и `file.ext`, идентификаторы с `_` и `-` и смешанный регистр пропускаются. Списки пользователя (`ignored`, сниппеты и собственные замены) и отмена последней правки работают и для общих исправлений.
-
-## Редактура и память
-
-- **Колесо** работает в черновике и капсуле. Отпускание Alt в черновике оставляет показанный вариант. В капсуле нужно отдельно выбрать «Вставить». Быстрые варианты строятся по локальным правилам, круг доступных слов и фраз ограничен.
-- **Жест ответа** работает в черновике. Выдели вопрос, зажми первую боковую кнопку мыши и веди вверх для согласия, вправо для отказа, влево для уточнения или вниз для переноса. Отпусти кнопку для просмотра. Те же действия доступны в списке капсулы.
-- **Карманы** вмещают 30 фрагментов. Нажми «В карман» или перетащи текст на «Карманы». Выбери несколько записей с Ctrl, чтобы собрать их по порядку добавления.
-- **Версии** запоминают до 40 состояний черновика после пауз в наборе. Включаются отдельно. История внешних полей не ведётся.
-- **Проверка смысла** ищет повторы, явные расхождения в днях недели, упоминания вложений и разные суммы. Она не видит вложения и не проверяет отправку.
-- **Словарь** принимает исключения, свои замены вроде `гитхаб=GitHub` и команды вида `/почта=mail@example.org`. В черновике и стандартных полях Windows две отмены одной автозамены за сеанс добавляют временное исключение. При одновременной правке нескольких слов отменяется весь фрагмент без добавления исключений. В чатах команды со слешем пропускаются. Постоянные исключения добавляй вручную.
-
-## Локальная модель
-
-Автозамена и быстрые варианты работают без модели. Для свободной редактуры, перевода, продолжения текста и других преобразований можно подключить установленную локальную текстовую модель Ollama. В разделе «Редактура» нажми «Найти модели», выбери модель и сохрани настройки. Можно указать общий стиль и отдельные пожелания для программ, например `notepad=Пиши коротко и без жаргона`.
-
-Когда на кнопке указано «Обработать в Ollama», она и Ctrl + Enter отправляют фрагмент до 6 000 символов и пожелания к стилю локальному серверу `127.0.0.1:11434`. untypo исключает модели, помеченные как удалённые. Используй доверенную установку Ollama. Поведение самого сервера зависит от его настроек. Проверь факты в ответе перед вставкой. Если сервер недоступен, остаются правила и ручная правка.
-
-## Данные
-
-При включённой автозамене настольное приложение периодически читает текущее содержимое разрешённого поля. Оно не записывает нажатия клавиш и не сохраняет переписку на диск. Капсула читает буфер только по команде из трея, кнопке «Из буфера» или сочетанию Ctrl + Alt + B. При копировании используется системный буфер и его настройки истории. Настройки, пользовательские сокращения, словарь и пожелания к стилю сохраняются открытым текстом в `%LOCALAPPDATA%\untypo\settings.json`. Не помещай туда пароли, ключи или приватные сообщения. Диктовка через Win + H, если ей пользоваться, относится к Windows.
-
-## Разработка
-
-Windows x64, .NET 8 SDK и Node.js 22+ для тестов расширения. Библиотеки и тесты обходятся без сторонних пакетов.
-
-```powershell
-dotnet run --project src/Desktop
-dotnet run --project tests/Rules
-dotnet run --project tests/Writing
-dotnet run --project tests/Desktop
-node --test tests/browser/*.test.cjs
-dotnet msbuild package.proj -t:Package
-```
-
-Сборка кладёт программу в `artifacts/0.5.1/untypo`, расширение в `artifacts/0.5.1/browser` и создаёт рядом два zip-архива. Отдельно можно запустить `dotnet run --project tests/Desktop -- --tray-smoke` для короткого запуска значка с тестовыми настройками, `--messengers` для проверки типов полей без чтения текста и `--render <папка>` для рендера панели на тестовых данных. Для необязательного теста модели нужна запущенная Ollama с `qwen2.5:3b-instruct`. Команда `dotnet run --project tests/Writing -- --ollama` использует тестовую фразу.
-
-Для версии 0.2.1 прошли 637 автоматических проверок (Rules 382, Writing 80, Desktop 134 и расширение 41). Движки C# и JS используют 260 общих примеров из `tests/fixtures/caret_cases.json` и `tests/fixtures/recognition_cases.json`. Дополнительно в обоих движках проверили посимвольный набор 29 971 слова из частотного словаря в неверной раскладке. В выборку вошли только слова, которые версия 0.2.0 уже распознавала целиком. Во всех случаях после пробела получилось ожидаемое слово.
-
-В Chrome 159 проверили ввод и отмену на изолированной локальной странице. Тестовая копия расширения получила доступ только к `127.0.0.1`. В обычной сборке доступ к сайту запрашивается при включении. Для проверок капсулы использовали имитацию ответов Ollama, включая задержку ответа и сбой по таймауту.
-
-Общий лексикон `browser/lexicon.json.gz` (~1,1 МБ gzip) хранится в репозитории и встраивается в `Untypo.Rules.dll`. Его можно воспроизводимо пересобрать скриптом `scripts/build-lexicon.py` (нужен Python-пакет `wordfreq==3.1.1`; исходные словари Hunspell скачиваются с проверкой SHA-256). Данные лексикона распространяются под CC BY-SA 4.0 с использованием словарей под BSD-3-Clause и лицензиями SCOWL — полные атрибуция и тексты лицензий находятся в `THIRD_PARTY_NOTICES.md`, который также кладётся в оба zip-архива и папку расширения. Исполняемый код Untypo под лицензии сторонних словарей не переходит. Тесты Windows работают со скрытыми полями, в том числе в отдельном процессе. Реальный фокус, физические жесты и сочетания, область уведомлений и поведение конкретных программ проверяются отдельно. Для проверки в браузере есть [тестовая страница](tests/browser/manual.html).
+Untypo code is [MIT licensed](LICENSE). The adapted frequency lexicon is distributed under CC BY-SA 4.0 with additional dictionary notices. See [NOTICE](NOTICE) and [third-party credits](THIRD_PARTY_NOTICES.md).

@@ -13,10 +13,11 @@
       <Files Include="browser\*.js;browser\popup.html;browser\manifest.json;browser\rules.json;browser\lexicon.json.gz;browser\README.md" />
     </ItemGroup>
     <Copy SourceFiles="@(Files)" DestinationFolder="$(Extension)" />
-    <Copy SourceFiles="README.md" DestinationFolder="$(App)" />
-    <Copy SourceFiles="THIRD_PARTY_NOTICES.md" DestinationFolder="$(App)" />
-    <Copy SourceFiles="THIRD_PARTY_NOTICES.md" DestinationFolder="$(Extension)" />
-    <ZipDirectory SourceDirectory="$(App)" DestinationFile="$(PackageRoot)\untypo-windows-x64.zip" Overwrite="true" />
-    <ZipDirectory SourceDirectory="$(Extension)" DestinationFile="$(PackageRoot)\untypo-browser.zip" Overwrite="true" />
+    <Copy SourceFiles="RELEASE_NOTES.md;RELEASE_NOTES.ru.md" DestinationFolder="$(App)" />
+    <Copy SourceFiles="RELEASE_NOTES.md;RELEASE_NOTES.ru.md" DestinationFolder="$(Extension)" />
+    <Copy SourceFiles="LICENSE;NOTICE;THIRD_PARTY_NOTICES.md" DestinationFolder="$(App)" />
+    <Copy SourceFiles="LICENSE;NOTICE;THIRD_PARTY_NOTICES.md" DestinationFolder="$(Extension)" />
+    <ZipDirectory SourceDirectory="$(App)" DestinationFile="$(PackageRoot)\Untypo-Portable-$(Version)-x64.zip" Overwrite="true" />
+    <ZipDirectory SourceDirectory="$(Extension)" DestinationFile="$(PackageRoot)\Untypo-Browser-$(Version).zip" Overwrite="true" />
   </Target>
 </Project>

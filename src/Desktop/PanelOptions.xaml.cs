@@ -18,7 +18,7 @@ internal partial class PanelOptions : C.UserControl
     public PanelOptions()
     {
         InitializeComponent();
-        foreach (var toggle in new[] { Auto, Layout, Drafts, Hotkeys, External })
+        foreach (var toggle in new[] { Auto, Layout, Drafts, Hotkeys, External, Telegram, Discord })
             toggle.Click += (_, _) =>
             {
                 if (!animate || !toggle.IsMouseOver ||
@@ -36,6 +36,8 @@ internal partial class PanelOptions : C.UserControl
         Auto.IsChecked = values.Automatic;
         Layout.IsChecked = values.AutoLayout;
         External.IsChecked = values.External;
+        Telegram.IsChecked = values.TelegramTyping;
+        Discord.IsChecked = values.DiscordTyping;
         Hotkeys.IsChecked = values.Hotkeys;
         Drafts.IsChecked = values.KeepDrafts;
         Apps.Text = values.Applications;
@@ -52,18 +54,21 @@ internal partial class PanelOptions : C.UserControl
 
     internal void SelectPage(int index)
     {
-        var tab = index switch { 1 => WordsTab, 2 => WritingTab, _ => InputTab };
+        var tab = index switch { 1 => WordsTab, 2 => WritingTab, 3 => ChatsTab, _ => InputTab };
         if (tab.IsChecked != true) { tab.IsChecked = true; return; }
         Active = index;
         Input.Visibility = index == 0 ? W.Visibility.Visible : W.Visibility.Collapsed;
         Words.Visibility = index == 1 ? W.Visibility.Visible : W.Visibility.Collapsed;
         Writing.Visibility = index == 2 ? W.Visibility.Visible : W.Visibility.Collapsed;
+        Chats.Visibility = index == 3 ? W.Visibility.Visible : W.Visibility.Collapsed;
         ModelMenu.Visibility = W.Visibility.Collapsed;
-        Motion.Slide(TabShift, index * 174, animate && Visibility == W.Visibility.Visible, 180);
+        Motion.Slide(TabShift, index * 130.5, animate && Visibility == W.Visibility.Visible, 180);
         Notice.Text = index switch
         {
             1 => "В исключениях разделяйте слова пробелами.",
             2 => "Локальный сервер 127.0.0.1:11434",
+            3 => Auto.IsChecked == true ? "Приостановить правку можно в трее." :
+                "Включите автозамену на вкладке «Ввод».",
             _ => "Избегайте программ, где вводите пароли."
         };
     }
@@ -90,6 +95,7 @@ internal partial class PanelOptions : C.UserControl
         {
             Automatic = Auto.IsChecked == true, AutoLayout = Layout.IsChecked == true,
             External = External.IsChecked == true, Hotkeys = Hotkeys.IsChecked == true,
+            TelegramTyping = Telegram.IsChecked == true, DiscordTyping = Discord.IsChecked == true,
             KeepDrafts = Drafts.IsChecked == true, Applications = Apps.Text, Snippets = Snippets.Text,
             Ignored = Ignored.Text, Style = DefaultStyle.Text, Styles = Styles.Text,
             Model = Model.Text == RulesOnly ? "" : Model.Text

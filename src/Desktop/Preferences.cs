@@ -10,6 +10,17 @@ internal sealed class Preferences
     public bool Automatic { get; set; } = true;
     public bool AutoLayout { get; set; } = true;
     public bool External { get; set; }
+    public bool TelegramTyping { get; set; }
+    public bool DiscordTyping { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool ChatTyping => TelegramTyping || DiscordTyping;
+    public void EnableChats() => TelegramTyping = DiscordTyping = true;
+    public Messenger? ChatFor(string process)
+    {
+        if (TelegramTyping && process.Equals("Telegram", StringComparison.OrdinalIgnoreCase)) return Messenger.Telegram;
+        if (DiscordTyping && process.Equals("Discord", StringComparison.OrdinalIgnoreCase)) return Messenger.Discord;
+        return null;
+    }
     public bool Hotkeys { get; set; }
     public bool KeepDrafts { get; set; }
     public string Applications { get; set; } = "notepad";

@@ -28,6 +28,7 @@ internal static class Program
             ReplacementLimits();
             LayoutTyping();
             ChatEditing();
+            ChatTypingTests.Run(Check);
             PendingRewrite();
             HiddenFields.CrossProcess(Check);
             Console.WriteLine($"Desktop: {passed} passed");

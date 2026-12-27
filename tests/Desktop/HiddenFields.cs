@@ -78,11 +78,22 @@ internal static class HiddenFields
                 check("accessible password rejected", SelectionReader.Read(password, pid) == null);
                 check("accessible mismatched process rejected", SelectionReader.Read(edit, pid + 1) == null);
                 check("accessible selection only", SelectionReader.Read(edit, pid) == "незнаю");
+                check("selected range blocks automatic typing", ChatReader.AtEnd(SelectionReader.Available(edit, pid)!) == null);
+                check("non-messenger edit fails chat identification", ChatReader.Editor(edit, pid, Messenger.Telegram) == null &&
+                    ChatReader.Editor(edit, pid, Messenger.Discord) == null);
             }).WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
             var field = NativeField.Read(h[0]);
             check("other process selection", field?.Selection == "незнаю" && field.Process == host.Id);
             check("other process replacement", NativeField.Replace(field!, 2, 6, "не знаю", 9)
                 && NativeField.Read(h[0]) is { Start: 9, Text: "я не знаю пока" });
+            Task.Run(() =>
+            {
+                var pattern = SelectionReader.Available(AutomationElement.FromHandle(h[0]), (uint)host.Id)!;
+                check("caret in middle blocks chat edits", ChatReader.AtEnd(pattern) == null);
+                var f = NativeField.Read(h[0])!;
+                check("position hidden test caret at end", NativeField.Replace(f, f.Text.Length, 0, " ", f.Text.Length + 1));
+                check("UIA reads a collapsed end caret in another process", ChatReader.AtEnd(pattern) == "я не знаю пока ");
+            }).WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
             var rich = NativeField.Read(h[1]);
             check("other process rich selection", rich?.Selection == "превет");
             check("other process rich replacement", NativeField.Replace(rich!, 8, 6, "привет", 14)

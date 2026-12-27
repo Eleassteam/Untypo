@@ -13,6 +13,15 @@ var engine = new CorrectionEngine();
 TextEdit? Last(string text) => engine.AtCaret(text, text.Length);
 
 var chat = new CorrectionEngine { Snippets = new() { ["/спс"] = "Спасибо!" } };
+TextEdit? AtChat(string text, int added = 1) => chat.AtMessageBoundary(text, text.Length - added);
+Equal(new TextEdit(0,"превет","привет"), AtChat("превет "), "chat typing boundary");
+Equal(new TextEdit(0,"превет","привет"), AtChat("превет м", 2), "chat typing fast boundary");
+Equal(new TextEdit(2,"превет","привет"), AtChat("**превет** "), "chat bold typing");
+Equal(new TextEdit(2,"незнаю","не знаю"), AtChat("я незнаю!"), "chat punctuation");
+Equal(new TextEdit(0,"cgfcb,j","спасибо"), AtChat("cgfcb,j\u00a0"), "chat nonbreaking space");
+foreach (var protectedText in new[] { "/спс ", "@превет ", "#превет ", "https://site.test/(превет) ",
+    "`превет ", "```\nпревет ", "<:превет:12345> ", "превет  ", "превет.рф ", "превет\n", "превет", "🤖 " })
+    Equal(null, AtChat(protectedText), "no automatic chat edit " + protectedText);
 string Message(string text) => chat.CorrectMessage(text);
 Equal("привет  я не смогу в 15:40\r\n  спасибо 🙌  ", Message("превет  я не смогу в 15:40\r\n  cgfcb,j 🙌  "), "chat spacing, case and facts");
 Equal("/спс @превет #превет привет", Message("/спс @превет #превет превет"), "chat slash commands and names");

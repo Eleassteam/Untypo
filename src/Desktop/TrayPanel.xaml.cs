@@ -39,6 +39,7 @@ internal static class Motion
 
 internal partial class TrayPanel : C.UserControl
 {
+    private const string ChatTerms = "чаты telegram discord телеграм дискорд";
     private sealed record Command(TrayAction Action, string Title, string Key, string Terms, string Icon, W.Thickness Gap = default);
     private readonly Command[] all;
     private readonly bool animate;
@@ -57,7 +58,7 @@ internal partial class TrayPanel : C.UserControl
         Options.RenderTransform = settingsShift;
         all =
         [
-            new(TrayAction.Clipboard, "Исправить из буфера", "B", "текст сообщение чат telegram discord clipboard вставить",
+            new(TrayAction.Clipboard, "Исправить из буфера", "B", "текст сообщение clipboard вставить",
                 "M8,4 H5 Q3,4 3,6 V18 Q3,20 5,20 H16 Q18,20 18,18 V6 Q18,4 16,4 H14 M8,2 H13 Q14,2 14,3 V6 H7 V3 Q7,2 8,2 M7,13 L10,16 15,10"),
             new(TrayAction.Draft, "Открыть черновик", "N", "редактор текст написать draft",
                 "M11,4 H5 Q3,4 3,6 V17 Q3,19 5,19 H16 Q18,19 18,17 V12 M9,14 L10,10 17,3 Q19,1 21,5 L13,13 Z M16,4 L19,7"),
@@ -65,13 +66,14 @@ internal partial class TrayPanel : C.UserControl
                 "M3,4 H19 V11 Q19,16 11,20 Q3,16 3,11 Z M7,10 L11,14 15,10", new W.Thickness(0,20,0,0)),
             new(TrayAction.Dictionary, "Словарь", "D", "dictionary замены исключения сокращения",
                 "M5,3 H18 V19 H5 Q3,19 3,17 V5 Q3,3 5,3 M3,17 Q3,15 5,15 H18 M8,11 L10.5,6 13,11 M9,9 H12"),
-            new(TrayAction.Settings, "Настройки", ",", "горячие клавиши ввод модель ollama settings",
+            new(TrayAction.Settings, "Настройки", ",", "горячие клавиши ввод модель ollama settings " + ChatTerms,
                 "M3,6 H7 M13,6 H19 M3,16 H11 M17,16 H19 M13,6 A3,3 0 1 1 7,6 A3,3 0 1 1 13,6 M17,16 A3,3 0 1 1 11,16 A3,3 0 1 1 17,16"),
             new(TrayAction.Pause, paused ? "Возобновить работу" : "Приостановить работу", "P", "пауза pause resume",
                 paused ? "M6,3 L19,11 6,19 Z" : "M6,4 H9 V18 H6 Z M14,4 H17 V18 H14 Z")
         ];
         Status.Text = paused ? "На паузе" : !options.Automatic ? "Ручной режим" :
-            options.External ? "Автозамена включена" : "Только в черновике";
+            options.External ? "Автозамена включена" : options.TelegramTyping && options.DiscordTyping ?
+                "Telegram и Discord" : options.TelegramTyping ? "Telegram" : options.DiscordTyping ? "Discord" : "Только в черновике";
         Signal.Opacity = paused ? .4 : 1;
         Options.LoadValues(options, animate);
         Options.GoBack = Back;
@@ -182,9 +184,12 @@ internal partial class TrayPanel : C.UserControl
         if (action is TrayAction.Dictionary or TrayAction.Settings)
         {
             Options.LoadValues(Options.Initial, animate);
-            Options.SelectPage(action == TrayAction.Dictionary ? 1 : 0);
+            string term = Query.Text.Trim();
+            bool chats = term.Length >= 2 && ChatTerms.Contains(term, StringComparison.OrdinalIgnoreCase);
+            Options.SelectPage(action == TrayAction.Dictionary ? 1 : chats ? 3 : 0);
             SwitchPage(true);
             if (action == TrayAction.Dictionary) Options.Ignored.Focus();
+            else if (chats) Options.ChatsTab.Focus();
             else Options.InputTab.Focus();
             return;
         }

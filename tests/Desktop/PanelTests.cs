@@ -39,6 +39,24 @@ internal static class PanelTests
             Workbench.ShouldPoll(prefs, true, false) && Workbench.ShouldPoll(new Preferences { External = true }, false, false));
         check("pause and manual mode stop the timer", !Workbench.ShouldPoll(prefs, true, true) &&
             !Workbench.ShouldPoll(new Preferences { Automatic = false, External = true }, true, false));
+        check("messenger access stays opt-in", !prefs.ChatTyping && !prefs.External);
+        var telegram = new Preferences { TelegramTyping = true };
+        check("standalone Telegram permission", Workbench.ShouldPoll(telegram, false, false) &&
+            telegram.ChatFor("Telegram") == Messenger.Telegram && telegram.ChatFor("Discord") == null &&
+            telegram.ChatFor("TelegramHelper") == null && !telegram.External && !telegram.Hotkeys);
+        check("separate Discord permission", new Preferences { DiscordTyping = true }.ChatFor("Discord") == Messenger.Discord &&
+            new Preferences { DiscordTyping = true }.ChatFor("Chrome") == null);
+        check("general allowlist does not enable typing", new Preferences { External = true, Applications = "discord" }
+            .ChatFor("Discord") == null);
+        var chats = new Preferences();
+        chats.EnableChats();
+        check("chat launcher leaves other program access off", chats.ChatTyping && !chats.External && !chats.Hotkeys &&
+            chats.Model == "" && chats.Automatic);
+        check("manual mode overrides chat settings", !Workbench.ShouldPoll(new Preferences { TelegramTyping = true,
+            Automatic = false }, false, false) && !Workbench.ShouldPoll(chats, false, true));
+        var enabled = new TrayPanel(chats, false, false);
+        check("tray reflects enabled chat scope", enabled.Status.Text == "Telegram и Discord");
+        check("pause overrides chat scope", new TrayPanel(chats, true, false).Status.Text == "На паузе");
         var panel = new TrayPanel(prefs, false, false);
         check("new panel starts on first command", panel.Selected == TrayAction.Clipboard);
         panel.Move(-1);
@@ -47,6 +65,14 @@ internal static class PanelTests
         check("down wraps to first", panel.Selected == TrayAction.Clipboard);
         panel.Query.Text = "НАСТР";
         check("settings filter", panel.Selected == TrayAction.Settings);
+        foreach (var term in new[] { "Telegram", "discord", "чаты", "телеграм", "дискорд" })
+        {
+            panel.Query.Text = term;
+            panel.Choose(panel.Selected);
+            check($"chat search {term} opens correct permission directly", panel.Selected == TrayAction.Settings &&
+                panel.SettingsShown && panel.Options.Active == 3);
+            panel.Back();
+        }
         panel.Query.Text = "zzzz";
         check("no result means no command", panel.Selected == TrayAction.None);
         panel.Back();
@@ -67,6 +93,7 @@ internal static class PanelTests
         check("paused mode offers resume", paused.Selected == TrayAction.Pause);
         var full = new Preferences
         {
+            TelegramTyping = true, DiscordTyping = true,
             Applications = "notepad, Telegram.exe, Discord, SampleEditorWithAnUnusuallyLongProcessName, Writer",
             External = true, Hotkeys = true, KeepDrafts = true, Automatic = false, AutoLayout = false,
             Ignored = "оригинал " + new string('м', 350), Style = new string('я', 500), Styles = "Telegram=Пиши кратко",
@@ -85,6 +112,14 @@ internal static class PanelTests
         populated.Back();
         populated.Choose(TrayAction.Settings);
         check("back discards unsaved settings", populated.Options.Apps.Text == full.Applications);
+        populated.Options.SelectPage(3);
+        Layout(populated);
+        check("chat page has independent toggles", populated.Options.Telegram.IsChecked == true &&
+            populated.Options.Discord.IsChecked == true && populated.Options.Active == 3);
+        populated.Options.Discord.IsChecked = false;
+        var oneChat = populated.Options.Collect();
+        check("changing one app does not edit other permissions", oneChat is { TelegramTyping:true, DiscordTyping:false,
+            External:true, Automatic:false } && full.DiscordTyping);
         populated.Back();
         populated.Query.Text = new string('ж', 120);
         Layout(populated);
@@ -132,6 +167,14 @@ internal static class PanelTests
         Pump(260);
         check("fast reversals leave one interactive page", animated.SettingsShown && animated.Options.Opacity == 1 &&
             animated.Options.Active == 1 && animated.Home.Visibility == W.Visibility.Collapsed);
+        animated.Options.SelectPage(3);
+        Pump(60);
+        check("chat tab highlight in motion", animated.Options.TabShift.X is > 130.5 and < 391.5);
+        animated.Options.SelectPage(0);
+        animated.Options.SelectPage(3);
+        Pump(260);
+        check("chat tab settles after interruption", animated.Options.TabShift.X == 391.5 &&
+            animated.Options.Chats.Visibility == W.Visibility.Visible && animated.Options.Input.Visibility == W.Visibility.Collapsed);
         var shift = new M.TranslateTransform();
         Motion.Slide(shift, 100, true, 240);
         Pump(65);
@@ -157,7 +200,9 @@ internal static class PanelTests
     internal static void Render(string folder)
     {
         Directory.CreateDirectory(folder);
-        var panel = new TrayPanel(new Preferences(), false, false);
+        var preview = new Preferences();
+        preview.EnableChats();
+        var panel = new TrayPanel(preview, false, false);
         void Save(string name)
         {
             Layout(panel);
@@ -179,6 +224,8 @@ internal static class PanelTests
         Save("dictionary");
         panel.Options.SelectPage(2);
         Save("writing");
+        panel.Options.SelectPage(3);
+        Save("chats");
         using var editor = new Workbench(new Preferences());
         using var capsule = new Capsule(new Untypo.Writing.Writer(""), new Untypo.Rules.CorrectionEngine(),
             "превет  @teh\r\n**ghbdtn** /спс в 15:40", null, Untypo.Writing.ActionKind.Chat);
@@ -203,7 +250,9 @@ internal static class PanelTests
     // user settings, clipboard, model, foreground input or tray registration.
     private static void Record(string folder)
     {
-        var panel = new TrayPanel(new Preferences(), false, true);
+        var preview = new Preferences();
+        preview.EnableChats();
+        var panel = new TrayPanel(preview, false, true);
         var palette = new BitmapPalette(Enumerable.Range(0, 256).Select(i =>
             M.Color.FromRgb((byte)i, (byte)i, (byte)Math.Min(255, i + (i == 0 ? 0 : 2)))).ToArray());
         var frames = new List<(BitmapSource Image, int Delay)>();
@@ -239,7 +288,7 @@ internal static class PanelTests
         Step(() => panel.PointTo(3), 20);
         Step(() => panel.PointTo(4), 32);
         Step(() => panel.Choose(TrayAction.Settings), 80);
-        Step(() => panel.Options.SelectPage(1), 80);
+        Step(() => panel.Options.SelectPage(3), 130);
         Step(panel.Back, 42);
         Step(() => panel.PointTo(0), 58);
         M.CompositionTarget.Rendering -= KeepClock;

@@ -86,13 +86,14 @@
         </Grid>
         <Grid Grid.Row="1" Margin="0,0,0,4" Width="522" HorizontalAlignment="Center">
             <Border Background="#171719" BorderBrush="#28282C" BorderThickness="1" CornerRadius="8"/>
-            <Border CornerRadius="6" Width="168" Margin="3" Background="#303034" HorizontalAlignment="Left">
+            <Border CornerRadius="6" Width="124.5" Margin="3" Background="#303034" HorizontalAlignment="Left">
                 <Border.RenderTransform><TranslateTransform x:Name="TabShift"/></Border.RenderTransform>
             </Border>
-            <UniformGrid Columns="3" Rows="1" VerticalAlignment="Center">
+            <UniformGrid Columns="4" Rows="1" VerticalAlignment="Center">
                 <RadioButton x:Name="InputTab" Content="Ввод" Tag="0" Checked="TabChanged"/>
                 <RadioButton x:Name="WordsTab" Content="Словарь" Tag="1" Checked="TabChanged"/>
                 <RadioButton x:Name="WritingTab" Content="Редактура" Tag="2" Checked="TabChanged"/>
+                <RadioButton x:Name="ChatsTab" Content="Чаты" Tag="3" Checked="TabChanged"/>
             </UniformGrid>
         </Grid>
         <Grid Grid.Row="2" Margin="1,7,1,8">
@@ -107,7 +108,7 @@
                 <TextBox x:Name="Apps" AutomationProperties.Name="Имена разрешённых программ" Height="34" Margin="0,5,0,6"
                          VerticalScrollBarVisibility="Disabled" Padding="10,5"
                          IsEnabled="{Binding IsChecked, ElementName=External}"/>
-                <TextBlock x:Name="AccessHint" Style="{StaticResource Detail}" Text="Имена программ через запятую. Для правки из буфера доступ не нужен."/>
+                <TextBlock x:Name="AccessHint" Style="{StaticResource Detail}" Text="Имена через запятую. Для Telegram и Discord откройте вкладку «Чаты»."/>
             </StackPanel>
             <Grid x:Name="Words" Visibility="Collapsed">
                 <Grid.RowDefinitions>
@@ -142,6 +143,24 @@
                 <TextBlock Text="Стиль для приложения, например notepad=Пиши кратко" Grid.Row="4" VerticalAlignment="Center"/>
                 <TextBox x:Name="Styles" Grid.Row="5" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="Стиль для приложения"/>
             </Grid>
+            <StackPanel x:Name="Chats" Visibility="Collapsed">
+                <TextBlock Margin="0,9,0,3" FontWeight="SemiBold" Text="Автозамена в сообщениях"/>
+                <TextBlock Style="{StaticResource Detail}" Margin="0,0,0,12"
+                    Text="Печатайте как обычно. Пробел или знак препинания запускает проверку слова."/>
+                <CheckBox x:Name="Telegram" Content="Telegram Desktop"/>
+                <Border Height="1" Background="#27272A" Margin="0,3"/>
+                <CheckBox x:Name="Discord" Content="Discord"/>
+                <Border Margin="0,13,0,10" Padding="14,10" CornerRadius="7" Background="#171719">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="превет" Foreground="#AEAEB7"/>
+                        <Path Data="M1,6 H17 M12,1 L17,6 12,11" VerticalAlignment="Center" Margin="13,0"
+                              Stroke="#A4A4AC" StrokeThickness="1.25" StrokeLineJoin="Round"/>
+                        <TextBlock Text="привет" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+                <TextBlock Style="{StaticResource Detail}"
+                    Text="untypo читает черновик в активном поле и правит слова в конце текста. Всё происходит на компьютере, без буфера обмена и отправки сообщений."/>
+            </StackPanel>
             <Border x:Name="ModelMenu" Visibility="Collapsed" VerticalAlignment="Top" Margin="0,42,142,0" Background="#222225"
                     BorderBrush="#3A3A40" BorderThickness="1" CornerRadius="8" Padding="4">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="190">

@@ -52,6 +52,25 @@ internal sealed class DesktopInput(nint local)
 
     public Field? Current(Preferences preferences) => Current(preferences, NativeField.Focus());
 
+    public static ChatTarget? ChatTargetFor(Preferences options, (nint Window, nint Control, uint Pid) focus)
+    {
+        var (window, control, pid) = focus;
+        if (!options.ChatTyping || !options.Automatic || window == 0 || control == 0 || pid == 0 ||
+            pid == Environment.ProcessId) return null;
+        string type = NativeField.ClassName(window);
+        bool qt = options.TelegramTyping && type.StartsWith("Qt", StringComparison.Ordinal)
+            && type.EndsWith("QWindowIcon", StringComparison.Ordinal);
+        bool chrome = options.DiscordTyping && type == "Chrome_WidgetWin_1";
+        if (!qt && !chrome) return null;
+        try
+        {
+            using var app = Process.GetProcessById((int)pid);
+            var expected = qt ? Messenger.Telegram : Messenger.Discord;
+            return options.ChatFor(app.ProcessName) == expected ? new(window, control, pid, expected) : null;
+        }
+        catch (Exception e) when (e is ArgumentException or Win32Exception or InvalidOperationException) { return null; }
+    }
+
     public Field? Current(Preferences preferences, (nint Window, nint Control, uint Pid) focus)
     {
         var (_, control, pid) = focus;

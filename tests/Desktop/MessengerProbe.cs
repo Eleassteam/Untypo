@@ -37,10 +37,14 @@ internal static class MessengerProbe
                         IsWindowVisible(child) && NativeField.Standard(child, out _)) standard++;
                     return true;
                 }, 0);
-                Console.Write($"{name} {NativeField.ClassName(window)}: native={standard}, ");
+                var options = new Preferences();
+                options.EnableChats();
+                // Validate the same window and PID filter used during typing, without requesting focus.
+                bool allowed = DesktopInput.ChatTargetFor(options, (window, window, pid))?.App.ToString() == name;
+                Console.Write($"{name} {NativeField.ClassName(window)}: match={allowed}, native={standard}, ");
                 try
                 {
-                    var result = Task.Run(() => Candidates(window, pid))
+                    var result = Task.Run(() => Candidates(window, pid, Enum.Parse<Messenger>(name)))
                         .WaitAsync(TimeSpan.FromSeconds(3)).GetAwaiter().GetResult();
                     Console.WriteLine(result);
                 }
@@ -52,13 +56,14 @@ internal static class MessengerProbe
         return 0;
     }
 
-    private static string Candidates(nint window, uint pid)
+    private static string Candidates(nint window, uint pid, Messenger app)
     {
         var root = AutomationElement.FromHandle(window);
         if (root.Current.ProcessId != pid) return "UIA unavailable (owner changed)";
         var types = new OrCondition(new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Edit),
             new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Document));
         int edit = 0, document = 0, supportedEdits = 0, supportedDocuments = 0;
+        int composers = 0;
         foreach (AutomationElement element in root.FindAll(TreeScope.Subtree, types))
         {
             bool supportsSelection = SelectionReader.Available(element, pid) != null;
@@ -66,6 +71,8 @@ internal static class MessengerProbe
             {
                 edit++;
                 if (supportsSelection) supportedEdits++;
+                if (supportsSelection && ChatReader.Editor(element, pid, app) != null &&
+                    element.GetRuntimeId() is { Length: > 0 }) composers++;
             }
             else
             {
@@ -73,6 +80,7 @@ internal static class MessengerProbe
                 if (supportsSelection) supportedDocuments++;
             }
         }
-        return $"UIA selection candidates: Edit {supportedEdits}/{edit}, Document {supportedDocuments}/{document}";
+        return $"UIA selection candidates: Edit {supportedEdits}/{edit}, Document {supportedDocuments}/{document} " +
+            $"composer candidates={composers}";
     }
 }

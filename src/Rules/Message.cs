@@ -4,13 +4,35 @@ namespace Untypo.Rules;
 
 public sealed partial class CorrectionEngine
 {
-    // The plain-text clipboard may contain Discord markup, Telegram commands
+    // Messages may contain Discord markup, Telegram commands
     // and links with punctuation inside the URL. They are not personal snippets.
     private static readonly Regex ChatTokens = new(
         @"(?:https?://|www\.|[/@#])\S*|<[:@#][^<>\s]*>|(?<mark>\*{1,3}|\|\||~~|__)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
-    public string CorrectMessage(string text)
+    public string CorrectMessage(string text) => Correct(text, MessageScan(text));
+
+    // Only a newly typed separator may finish a word. The chat adapter can see
+    // the first letters of the next word in the same observation.
+    public TextEdit? AtMessageBoundary(string text, int previousLength)
+    {
+        const string boundaries = " \u00a0.,!?:;…";
+        if (previousLength < 0 || previousLength >= text.Length) return null;
+        string? scan = null;
+        for (int i = text.Length - 1; i >= previousLength; i--)
+        {
+            if (!boundaries.Contains(text[i])) continue;
+            scan ??= MessageScan(text);
+            int end = i;
+            while (end > 0 && scan[end - 1] == ')' && text[end - 1] is '*' or '_' or '~' or '|') end--;
+            var edit = EndingAt(scan, end, 0);
+            if (edit != null && !ProtectedContext(scan, edit.Start) &&
+                text.AsSpan(edit.Start, edit.Before.Length).SequenceEqual(edit.Before)) return edit;
+        }
+        return null;
+    }
+
+    private static string MessageScan(string text)
     {
         var scan = text.ToCharArray();
         const char opaque = '\ufffc';
@@ -30,6 +52,6 @@ public sealed partial class CorrectionEngine
             if (left < 0 || char.IsWhiteSpace(text[left]) || Opening.Contains(text[left])) span.Fill('(');
             else if (right == text.Length || char.IsWhiteSpace(text[right]) || Closing.Contains(text[right])) span.Fill(')');
         }
-        return Correct(text, new string(scan));
+        return new string(scan);
     }
 }

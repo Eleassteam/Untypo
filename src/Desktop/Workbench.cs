@@ -9,6 +9,7 @@ internal sealed partial class Workbench : Form
     private Preferences options;
     private readonly CorrectionEngine engine = new();
     private readonly LiveSession live;
+    private readonly ChatMonitor chat;
     private readonly TextBox draft = Area("Draft", "Черновик");
     private readonly Label status = Note("");
     private readonly Button pause;
@@ -27,6 +28,7 @@ internal sealed partial class Workbench : Form
         options = prefs;
         Graphite(this);
         live = new(engine);
+        chat = new(engine, new WindowsChatInput());
         live.ApplyPreferences(options);
         Text = "untypo  /  Черновик";
         KeyPreview = true;
@@ -91,11 +93,12 @@ internal sealed partial class Workbench : Form
 
     private string Mode() => paused ? "Автозамена на паузе." :
         (options.Automatic ? "Автозамена включена." : "Только ручная правка.") +
-        (options.External ? " Доступ к разрешённым программам включён." : " Только в черновике untypo.") +
+        (options.External ? " Доступ к разрешённым программам включён." :
+            options.ChatTyping ? " В выбранных чатах и черновике untypo." : " Только в черновике untypo.") +
         (options.Hotkeys ? " Ctrl + Alt + Пробел открывает капсулу." : "");
 
     internal static bool ShouldPoll(Preferences prefs, bool visible, bool paused) =>
-        !paused && prefs.Automatic && (visible || prefs.External);
+        !paused && prefs.Automatic && (visible || prefs.External || prefs.ChatTyping);
 
     internal bool Polling => tick.Enabled;
     internal bool TrayVisible => tray.Visible;
@@ -117,6 +120,7 @@ internal sealed partial class Workbench : Form
     {
         if (disposing)
         {
+            chat.Reset();
             if (IsHandleCreated) bridge?.Configure(Handle, false);
             if (filter != null) Application.RemoveMessageFilter(filter);
             tick.Dispose();
@@ -137,9 +141,18 @@ internal sealed partial class Workbench : Form
 
     private void Poll()
     {
-        if (busy || paused || !options.Automatic || wheelSource != null || replyAnchor != null) return;
-        if (!options.External && !draft.Focused) { live.Reset(); return; }
-        var current = bridge?.Current(options);
+        if (busy || paused || !options.Automatic || wheelSource != null || replyAnchor != null)
+        { chat.Reset(); return; }
+        if (!options.External && !options.ChatTyping && !draft.Focused) { live.Reset(); chat.Reset(); return; }
+        var origin = NativeField.Focus();
+        if (DesktopInput.ChatTargetFor(options, origin) is { } target)
+        {
+            live.Reset();
+            _ = chat.Poll(target);
+            return;
+        }
+        chat.Reset();
+        var current = bridge?.Current(options, origin);
         if (current == null) { live.Reset(); return; }
         if (live.Observe(current, true)) status.Text = "Исправлено. Отменить можно сразу по Ctrl + Alt + Z.";
     }
@@ -147,6 +160,7 @@ internal sealed partial class Workbench : Form
     private void TogglePause()
     {
         paused = !paused;
+        chat.Reset();
         RefreshTimer();
         remember.Stop();
         live.Reset();
@@ -158,10 +172,16 @@ internal sealed partial class Workbench : Form
 
     private void Configure() => OpenPanel(true);
 
+    private void BeginBusy()
+    {
+        busy = true;
+        chat.Reset();
+    }
+
     private void OpenPanel(bool settings = false)
     {
         if (busy) return;
-        busy = true;
+        BeginBusy();
         RefreshTimer();
         TrayAction action;
         try
@@ -251,7 +271,7 @@ internal sealed partial class Workbench : Form
     private void OpenCapsule(Field? target, ActionKind start, Field? range = null, string? source = null,
         string? app = null, ClipboardSession? fromClipboard = null)
     {
-        busy = true;
+        BeginBusy();
         range ??= target;
         var writer = new Writer(options.Model) { Style = options.StyleFor(app ?? bridge?.Origin(target) ?? "untypo") };
         try
@@ -278,7 +298,7 @@ internal sealed partial class Workbench : Form
         if (versions && !options.KeepDrafts) { status.Text = "Хранение версий выключено. Включите его в настройках ввода."; return; }
         var target = NativeField.Read(draft.Handle);
         using var dialog = new MemoryWindow(versions ? history : clips, versions);
-        busy = true;
+        BeginBusy();
         try { dialog.ShowDialog(this); }
         finally { busy = false; live.Reset(); }
         pockets.Text = $"Карманы ({clips.Items.Count})";
@@ -301,7 +321,9 @@ internal sealed partial class Workbench : Form
         if (key == Keys.B) { ClipboardCapsule(); return; }
         if (key == Keys.Z)
         {
-            if (bridge.Current(options) is { } field) TryUndo(field);
+            var origin = NativeField.Focus();
+            if (DesktopInput.ChatTargetFor(options, origin) is { } target) chat.RequestUndo(target);
+            else if (bridge.Current(options, origin) is { } field) TryUndo(field);
             return;
         }
         if (key is Keys.Space or Keys.J) _ = HandleSelection(key);
@@ -326,7 +348,7 @@ internal sealed partial class Workbench : Form
         var selection = target?.Selection;
         if (target == null && app != null && !NativeField.Standard(origin.Control, out _))
         {
-            busy = true;
+            BeginBusy();
             try { selection = await SelectionReader.FromFocus(origin); }
             finally { busy = false; }
             if (IsDisposed || paused || origin != NativeField.Focus() || !options.Allows(app)) return;

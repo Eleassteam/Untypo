@@ -13,6 +13,18 @@ internal enum TrayAction { None, Clipboard, Draft, Pockets, Dictionary, Settings
 // value. Removing the animation on completion leaves the base value in place.
 internal static class Motion
 {
+    internal static A.AnimationClock Sequence(A.IAnimatable target, W.DependencyProperty property, params (int Ms, double Value)[] keys)
+    {
+        var animation = new A.DoubleAnimationUsingKeyFrames();
+        var easing = new A.CubicEase { EasingMode = A.EasingMode.EaseOut };
+        foreach (var (ms, value) in keys)
+            animation.KeyFrames.Add(new A.EasingDoubleKeyFrame(value, TimeSpan.FromMilliseconds(ms), easing));
+        var clock = animation.CreateClock();
+        target.ApplyAnimationClock(property, clock);
+        clock.Controller!.SeekAlignedToLastTick(TimeSpan.Zero, A.TimeSeekOrigin.BeginTime);
+        return clock;
+    }
+
     internal static void To(W.UIElement element, double opacity, bool animate, int duration, Action? finished = null) =>
         Change(element, W.UIElement.OpacityProperty, opacity, animate, duration, finished);
     internal static void Slide(M.TranslateTransform shift, double distance, bool animate, int duration, bool vertical = false) =>
@@ -66,7 +78,7 @@ internal partial class TrayPanel : C.UserControl
                 "M3,4 H19 V11 Q19,16 11,20 Q3,16 3,11 Z M7,10 L11,14 15,10", new W.Thickness(0,20,0,0)),
             new(TrayAction.Dictionary, "Словарь", "D", "dictionary замены исключения сокращения",
                 "M5,3 H18 V19 H5 Q3,19 3,17 V5 Q3,3 5,3 M3,17 Q3,15 5,15 H18 M8,11 L10.5,6 13,11 M9,9 H12"),
-            new(TrayAction.Settings, "Настройки", ",", "горячие клавиши ввод модель ollama settings " + ChatTerms,
+            new(TrayAction.Settings, "Настройки", ",", "горячие клавиши ввод раскладка раскладку язык ru en модель ollama settings " + ChatTerms,
                 "M3,6 H7 M13,6 H19 M3,16 H11 M17,16 H19 M13,6 A3,3 0 1 1 7,6 A3,3 0 1 1 13,6 M17,16 A3,3 0 1 1 11,16 A3,3 0 1 1 17,16"),
             new(TrayAction.Pause, paused ? "Возобновить работу" : "Приостановить работу", "P", "пауза pause resume",
                 paused ? "M6,3 L19,11 6,19 Z" : "M6,4 H9 V18 H6 Z M14,4 H17 V18 H14 Z")

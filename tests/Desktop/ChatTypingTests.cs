@@ -79,7 +79,71 @@ internal static class ChatTypingTests
         var longer = Type("пример", "пример ")!;
         check("longer word keeps a replacement anchor", Simulate(longer) == "примеры ");
         check("Windows INPUT size", Marshal.SizeOf<ChatKeys.Input>() == (IntPtr.Size == 8 ? 40 : 28));
+        LayoutTests(check);
         MonitorTests(check);
+    }
+
+    // Consume the request in an invisible test control. It must never reach
+    // DefWindowProc or alter the desktop input language during a test.
+    private sealed class LanguageSink : TextBox
+    {
+        public nint Received;
+        protected override void WndProc(ref Message message)
+        {
+            if (message.Msg == 0x0050) { Received = message.LParam; return; }
+            base.WndProc(ref message);
+        }
+    }
+
+    private static void LayoutTests(Action<string,bool> check)
+    {
+        var engine = new CorrectionEngine();
+        TypingLanguage Detect(string word) => engine.AtCaret(word + " ", word.Length + 1) is { } edit
+            ? KeyboardLayout.Target(engine, edit) : TypingLanguage.None;
+        check("wrong English layout goes to Russian", Detect("ghbdtn") == TypingLanguage.Russian);
+        check("wrong Russian layout goes to English", Detect("руддщ") == TypingLanguage.English);
+        check("punctuation and caps in layout", Detect("cgfcb,j") == TypingLanguage.Russian &&
+            Detect("GHBDTN") == TypingLanguage.Russian);
+        check("ordinary corrections do not change language", Detect("превет") == TypingLanguage.None &&
+            Detect("teh") == TypingLanguage.None && Detect("незнаю") == TypingLanguage.None);
+        engine.Personal["ghbdtn"] = "привет";
+        check("explicit personal mapping does not change language", Detect("ghbdtn") == TypingLanguage.None);
+        engine.Personal.Clear();
+        engine.AutoLayout = false;
+        check("disabled recognition disables switching", Detect("ghbdtn") == TypingLanguage.None);
+        const nint ru = 0x04190419, us = 0x04090409, uk = 0x08090809, de = 0x04070407;
+        check("select installed Russian directly", KeyboardLayout.Pick(us, [de, us, ru], TypingLanguage.Russian) == ru);
+        check("select installed English variant", KeyboardLayout.Pick(ru, [de, uk, ru], TypingLanguage.English) == uk);
+        check("do not replace a third layout", KeyboardLayout.Pick(de, [de, us, ru], TypingLanguage.Russian) == 0);
+        check("missing or already chosen layout", KeyboardLayout.Pick(us, [us], TypingLanguage.Russian) == 0 &&
+            KeyboardLayout.Pick(ru, [ru, us], TypingLanguage.Russian) == 0);
+        var installed = KeyboardLayout.Installed();
+        Console.WriteLine($"Installed layout candidates: RU={KeyboardLayout.Pick(us, installed, TypingLanguage.Russian) != 0} " +
+            $"EN={KeyboardLayout.Pick(ru, installed, TypingLanguage.English) != 0}");
+        using (var sink = new LanguageSink { Visible = false })
+        {
+            check("post language request to hidden test sink", KeyboardLayout.Post(sink.Handle, ru));
+            Application.DoEvents();
+            check("hidden control consumes language request", sink.Received == ru && !sink.Visible);
+            sink.Received = 0;
+            KeyboardLayout.Request((sink.Handle, sink.Handle, (uint)Environment.ProcessId), TypingLanguage.Russian);
+            Application.DoEvents();
+            check("production focus guard rejects hidden field", sink.Received == 0);
+        }
+        foreach (bool rich in new[] { false, true })
+        {
+            using TextBoxBase box = rich ? new RichTextBox() : new TextBox();
+            var live = new LiveSession(engine);
+            live.ApplyPreferences(new Preferences { FollowLayout = true });
+            box.Text = "ghbdtn";
+            box.Select(box.TextLength, 0);
+            live.Observe(NativeField.Read(box.Handle)!);
+            box.SelectedText = " ";
+            check("confirmed layout change in hidden field " + rich, live.Observe(NativeField.Read(box.Handle)!) &&
+                box.Text == "привет " && live.Language == TypingLanguage.Russian);
+            check("no stale request on the next tick " + rich, !live.Observe(NativeField.Read(box.Handle)!) &&
+                live.Language == TypingLanguage.None);
+        }
     }
 
     private sealed class FakeInput : IChatInput
@@ -90,11 +154,15 @@ internal static class ChatTypingTests
         public bool Active = true, Held, Failure;
         public int Reads, Writes;
         public Action? OnVerify;
+        public Action? OnConfirm;
+        public List<TypingLanguage> Languages = [];
+        public void SwitchLayout(ChatTarget target, TypingLanguage language) => Languages.Add(language);
         public bool Focused(ChatTarget target) => Active;
         public bool Ready => !Held;
         public ChatDraft? Read(ChatTarget target)
         {
             if (++Reads == 3) OnVerify?.Invoke();
+            if (Reads == 4) OnConfirm?.Invoke();
             return Draft;
         }
         public bool Commit(ChatTarget target, uint stamp, ChatChange edit)
@@ -116,6 +184,38 @@ internal static class ChatTypingTests
             while (!task.IsCompleted && time.ElapsedMilliseconds < 3000) { Application.DoEvents(); Thread.Sleep(1); }
             if (!task.IsCompleted) throw new TimeoutException();
             task.GetAwaiter().GetResult();
+        }
+        foreach (string state in new[] { "off", "ru", "en", "failed", "rejected", "different", "lost", "late",
+            "manual input", "pause", "typo", "held" })
+        {
+            string word = state == "en" ? "руддщ" : state == "typo" ? "превет" : "ghbdtn";
+            var input = new FakeInput { Draft = new("one", word), Failure = state == "failed" };
+            var monitor = new ChatMonitor(new CorrectionEngine(), input);
+            var target = field with { App = state == "en" ? Messenger.Discord : Messenger.Telegram };
+            Wait(monitor.Poll(target));
+            input.Stamp = 930;
+            input.Draft = new("one", word + " ");
+            input.OnConfirm = () =>
+            {
+                if (state == "lost") input.Active = false;
+                if (state == "rejected") input.Draft = new("one", word + " ");
+                if (state == "different") input.Draft = new("two", "привет ");
+                if (state == "manual input") input.Stamp++;
+                if (state == "late") input.Now += 600;
+                if (state == "held") input.Held = true;
+                if (state == "pause") monitor.Reset();
+            };
+            if (state == "off") Wait(monitor.Poll(target));
+            else Wait(monitor.Poll(target, true));
+            check("chat post-edit language " + state, input.Writes == 1 &&
+                (state == "ru" ? input.Languages is [TypingLanguage.Russian] :
+                    state == "en" ? input.Languages is [TypingLanguage.English] : input.Languages.Count == 0));
+            if (state == "ru")
+            {
+                monitor.RequestUndo(target);
+                Wait(monitor.Poll(target, true));
+                check("undo never switches back on its own", input.Writes == 2 && input.Languages.Count == 1);
+            }
         }
         {
             var input = new FakeInput();

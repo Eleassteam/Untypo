@@ -6,12 +6,17 @@ internal static class Program
     public static void Main(string[] args)
     {
         using var instance = new Mutex(true, @"Local\untypo.desktop", out bool first);
-        if (!first) return;
         ApplicationConfiguration.Initialize();
+        if (!first)
+        {
+            if (StartupBadge.ShowOnce(true)) Application.Run();
+            return;
+        }
         var settings = Preferences.Load(out bool invalid);
         if (!invalid && args is ["--chats"]) settings.EnableChats();
         using var workbench = new Workbench(settings, invalid);
         workbench.StartTray();
+        StartupBadge.ShowOnce(false);
         Application.Run();
     }
 }

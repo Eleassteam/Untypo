@@ -1,6 +1,7 @@
 <UserControl x:Class="Untypo.Desktop.PanelOptions" x:ClassModifier="internal"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:Untypo.Desktop"
     Foreground="#EEEEF0" FontSize="14">
     <UserControl.Resources>
         <Style TargetType="TextBox">
@@ -22,29 +23,29 @@
                 </ControlTemplate>
             </Setter.Value></Setter>
         </Style>
-        <Style TargetType="CheckBox">
+        <Style TargetType="local:ToggleSwitch">
             <Setter Property="Foreground" Value="#E1E1E5"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template"><Setter.Value>
-                <ControlTemplate TargetType="CheckBox">
-                    <Grid Height="37" Background="Transparent">
+                <ControlTemplate TargetType="local:ToggleSwitch">
+                    <Grid MinHeight="33" Background="Transparent">
                         <ContentPresenter VerticalAlignment="Center" Margin="0,0,50,0"/>
-                        <Border Name="Track" HorizontalAlignment="Right" Height="20" Width="34" CornerRadius="10"
-                                Background="#39393D" BorderThickness="1" BorderBrush="#525255">
-                            <Ellipse Name="Knob" Margin="2,0,0,0" HorizontalAlignment="Left" Fill="#E1E1E2" Width="14" Height="14">
-                                <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
-                            </Ellipse>
-                        </Border>
+                        <Grid Name="Track" HorizontalAlignment="Right" Height="20" Width="34">
+                            <Border CornerRadius="10" Background="#39393D" BorderThickness="1" BorderBrush="#525255"/>
+                            <Border Name="TrackOn" CornerRadius="10" Background="#ECECEF" Opacity="0"/>
+                            <Grid Name="Knob" Margin="3,0,0,0" HorizontalAlignment="Left" Height="14" Width="14">
+                                <Ellipse Margin="-1" Fill="#9408080A"/>
+                                <Ellipse Fill="#E1E1E2"/>
+                                <Ellipse Name="KnobOn" Fill="#18181A" Opacity="0"/>
+                            </Grid>
+                            <Border Name="FocusRing" Margin="-3" CornerRadius="13" BorderBrush="White"
+                                    BorderThickness="1" Opacity="0"/>
+                        </Grid>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Track" Property="Background" Value="#ECECEF"/>
-                            <Setter TargetName="Track" Property="BorderBrush" Value="#F6F6F7"/>
-                            <Setter TargetName="Knob" Property="Fill" Value="#18181A"/>
-                            <Setter TargetName="Knob" Property="Margin" Value="16,0,0,0"/>
-                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Track" Property="Opacity" Value=".84"/></Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Track" Property="BorderBrush" Value="White"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FocusRing" Property="Opacity" Value="1"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".53"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value></Setter>
@@ -98,14 +99,19 @@
         </Grid>
         <Grid Grid.Row="2" Margin="1,7,1,8">
             <StackPanel x:Name="Input">
-                <CheckBox x:Name="Auto" Content="Исправлять после пробела или знака препинания"/>
-                <CheckBox x:Name="Layout" Content="Исправлять раскладку"/>
-                <CheckBox x:Name="Drafts" Content="Хранить версии черновика до выхода"/>
-                <Border Height="1" Margin="0,5" Background="#27272A"/>
-                <CheckBox x:Name="Hotkeys" Content="Глобальные сочетания Ctrl + Alt"
+                <local:ToggleSwitch x:Name="Auto" Content="Исправлять после пробела или знака препинания"/>
+                <local:ToggleSwitch x:Name="Layout" Content="Исправлять слова в неверной раскладке"/>
+                <Grid IsEnabled="{Binding IsChecked, ElementName=Auto}">
+                    <local:ToggleSwitch x:Name="Follow" Content="Переключать раскладку после исправления" Margin="16,0,0,0"
+                        IsEnabled="{Binding IsChecked, ElementName=Layout}"
+                        ToolTip="После ghbdtn → привет следующее слово можно печатать по-русски. Работает в обе стороны, если в Windows есть обе раскладки."/>
+                </Grid>
+                <local:ToggleSwitch x:Name="Drafts" Content="Хранить версии черновика до выхода"/>
+                <Border Height="1" Margin="0,3" Background="#27272A"/>
+                <local:ToggleSwitch x:Name="Hotkeys" Content="Глобальные сочетания Ctrl + Alt"
                     ToolTip="Пробел открывает капсулу, B берёт текст из буфера, Z отменяет замену, J сохраняет выделение, P включает паузу."/>
-                <CheckBox x:Name="External" Content="Разрешить доступ к полям других приложений"/>
-                <TextBox x:Name="Apps" AutomationProperties.Name="Имена разрешённых программ" Height="34" Margin="0,5,0,6"
+                <local:ToggleSwitch x:Name="External" Content="Разрешить доступ к полям других приложений"/>
+                <TextBox x:Name="Apps" AutomationProperties.Name="Имена разрешённых программ" Height="34" Margin="0,3,0,4"
                          VerticalScrollBarVisibility="Disabled" Padding="10,5"
                          IsEnabled="{Binding IsChecked, ElementName=External}"/>
                 <TextBlock x:Name="AccessHint" Style="{StaticResource Detail}" Text="Имена через запятую. Для Telegram и Discord откройте вкладку «Чаты»."/>
@@ -147,9 +153,9 @@
                 <TextBlock Margin="0,9,0,3" FontWeight="SemiBold" Text="Автозамена в сообщениях"/>
                 <TextBlock Style="{StaticResource Detail}" Margin="0,0,0,12"
                     Text="Печатайте как обычно. Пробел или знак препинания запускает проверку слова."/>
-                <CheckBox x:Name="Telegram" Content="Telegram Desktop"/>
+                <local:ToggleSwitch x:Name="Telegram" Content="Telegram Desktop" Height="37"/>
                 <Border Height="1" Background="#27272A" Margin="0,3"/>
-                <CheckBox x:Name="Discord" Content="Discord"/>
+                <local:ToggleSwitch x:Name="Discord" Content="Discord" Height="37"/>
                 <Border Margin="0,13,0,10" Padding="14,10" CornerRadius="7" Background="#171719">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="превет" Foreground="#AEAEB7"/>

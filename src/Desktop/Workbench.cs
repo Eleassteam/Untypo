@@ -148,13 +148,15 @@ internal sealed partial class Workbench : Form
         if (DesktopInput.ChatTargetFor(options, origin) is { } target)
         {
             live.Reset();
-            _ = chat.Poll(target);
+            _ = chat.Poll(target, options.FollowLayout);
             return;
         }
         chat.Reset();
         var current = bridge?.Current(options, origin);
         if (current == null) { live.Reset(); return; }
-        if (live.Observe(current, true)) status.Text = "Исправлено. Отменить можно сразу по Ctrl + Alt + Z.";
+        if (!live.Observe(current, true)) return;
+        KeyboardLayout.Request(origin, live.Language);
+        status.Text = "Исправлено. Отменить можно сразу по Ctrl + Alt + Z.";
     }
 
     private void TogglePause()

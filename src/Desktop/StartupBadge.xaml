@@ -1,0 +1,39 @@
+<UserControl x:Class="Untypo.Desktop.StartupBadge" x:ClassModifier="internal"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Width="202" Height="80" Focusable="False" IsHitTestVisible="False" IsTabStop="False"
+    FontFamily="Segoe UI Variable Text, Segoe UI" TextOptions.TextRenderingMode="Grayscale"
+    TextOptions.TextFormattingMode="Ideal" UseLayoutRounding="True">
+    <Border x:Name="Surface" Margin="0,0,0,10" BorderThickness="1" CornerRadius="16" Padding="15,0">
+        <Border.RenderTransform><TranslateTransform x:Name="Rise"/></Border.RenderTransform>
+        <Border.BorderBrush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0.8,1">
+                <GradientStop Color="#545459" Offset="0"/><GradientStop Color="#333338" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.BorderBrush>
+        <Border.Background>
+            <RadialGradientBrush Center="0,0" GradientOrigin="0,0" RadiusX="1" RadiusY="1.65">
+                <GradientStop Color="#242429" Offset="0"/><GradientStop Color="#0D0D0F" Offset="1"/>
+            </RadialGradientBrush>
+        </Border.Background>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Border CornerRadius="11" Width="40" Height="40" BorderThickness="1" BorderBrush="#49494D" Background="#151517">
+                <Viewbox Width="34" Height="34">
+                    <Canvas Width="24" Height="24">
+                        <Path x:Name="Mark" Data="M4.25,5 V12 A5.5,5.5 0 0 0 15.25,12 V5"
+                            Stroke="#FAFAFB" StrokeThickness="2.4" StrokeDashArray="16,19"
+                            StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeDashCap="Round"/>
+                        <Path x:Name="Tick" Data="M11.7,10.4 L15.3,14 21,7.1"
+                            Stroke="#FAFAFB" StrokeThickness="2.4" StrokeDashArray="6.5,8"
+                            StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                            StrokeDashCap="Round" StrokeLineJoin="Round"/>
+                    </Canvas>
+                </Viewbox>
+            </Border>
+            <StackPanel Margin="13,0,0,1" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" FontSize="16" Foreground="#F6F6F7" Text="untypo"/>
+                <TextBlock x:Name="Status" Margin="0,1,0,0" FontSize="12.5" Foreground="#BCBCC3" Text="Работает в трее"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -6,6 +6,7 @@ namespace Untypo.Desktop;
 internal sealed record ChatDraft(string Identity, string Text);
 internal sealed record ChatChange(ChatDraft Source, TextEdit Edit)
 {
+    internal TypingLanguage Language { get; init; }
     private const int MaxTail = 10;
     internal int Tail => Source.Text.Length - Edit.Start - Edit.Before.Length;
     internal ChatDraft Result => Source with
@@ -56,7 +57,7 @@ internal sealed class ChatSession(CorrectionEngine engine)
 
     internal void Reset() { previous = null; pendingFrom = null; undo = null; }
 
-    internal ChatChange? Observe(ChatDraft current)
+    internal ChatChange? Observe(ChatDraft current, bool followLayout = false)
     {
         var old = previous;
         previous = current;
@@ -73,7 +74,8 @@ internal sealed class ChatSession(CorrectionEngine engine)
         var proposal = new ChatChange(current, edit);
         if (!proposal.Safe()) return null;
         pendingFrom = start;
-        return proposal.Trim();
+        var trimmed = proposal.Trim();
+        return followLayout ? trimmed with { Language = KeyboardLayout.Target(engine, edit) } : trimmed;
     }
 
     // Only offer undo against the exact expected post-edit state. No delayed retry.

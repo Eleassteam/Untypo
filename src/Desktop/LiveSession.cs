@@ -9,12 +9,15 @@ internal sealed class LiveSession(CorrectionEngine engine)
         IReadOnlyList<(int Start, int Length, string Value)>? RichInverse)? undo;
     private readonly Dictionary<string, int> declined = new(StringComparer.OrdinalIgnoreCase);
     public string? Learned { get; private set; }
-    public void Reset() { previous = null; undo = null; }
+    private bool followLayout;
+    internal TypingLanguage Language { get; private set; }
+    public void Reset() { previous = null; undo = null; Language = TypingLanguage.None; }
     public void IgnoreNext(Field? field) { Reset(); previous = field; }
 
     public void ApplyPreferences(Preferences options)
     {
         options.Apply(engine);
+        followLayout = options.FollowLayout;
         foreach (var (word, count) in declined)
             if (count >= 2) engine.Ignored.Add(word);
         Reset();
@@ -24,6 +27,7 @@ internal sealed class LiveSession(CorrectionEngine engine)
     // cursor moves must never trigger a correction to previously unseen text.
     public bool Observe(Field current, bool requireFocus = false)
     {
+        Language = TypingLanguage.None;
         var old = previous;
         if (old == current) return false;
         previous = current;
@@ -38,6 +42,7 @@ internal sealed class LiveSession(CorrectionEngine engine)
         // Scan only new boundaries. Right-to-left lets longer phrases win and keeps
         // offsets valid if any previous substitution grew or shrank the text.
         int start = current.End, end = -1, count = 0;
+        var language = TypingLanguage.None;
         string result = current.Text;
         var pieces = new List<(int OriginalStart, string Before, string AfterNorm)>();
         for (int i = current.End; i > old.End; --i)
@@ -46,7 +51,11 @@ internal sealed class LiveSession(CorrectionEngine engine)
             var edit = engine.AtCaret(current.Text, i);
             if (edit == null || edit.Start + edit.Before.Length > start) continue;
             start = edit.Start;
-            if (count++ == 0) end = start + edit.Before.Length;
+            if (count++ == 0)
+            {
+                end = start + edit.Before.Length;
+                if (followLayout) language = KeyboardLayout.Target(engine, edit);
+            }
             string afterNorm = current.Normalize(edit.After);
             result = result.Remove(start, edit.Before.Length).Insert(start, afterNorm);
             pieces.Add((edit.Start, edit.Before, afterNorm));
@@ -76,12 +85,14 @@ internal sealed class LiveSession(CorrectionEngine engine)
                 return false;
             previous = afterRich;
             undo = (previous, start, original, replacement.Length, current.Start, word, inverseAsc);
+            Language = language;
             return true;
         }
 
         if (!NativeField.Replace(current, start, original.Length, replacement, caret, requireFocus)) return false;
         previous = current with { Text = result, Start = caret, End = caret };
         undo = (previous, start, original, replacement.Length, current.Start, word, null);
+        Language = language;
         return true;
     }
 

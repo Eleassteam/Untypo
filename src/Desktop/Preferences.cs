@@ -9,6 +9,7 @@ internal sealed class Preferences
 {
     public bool Automatic { get; set; } = true;
     public bool AutoLayout { get; set; } = true;
+    public bool FollowLayout { get; set; }
     public bool External { get; set; }
     public bool TelegramTyping { get; set; }
     public bool DiscordTyping { get; set; }

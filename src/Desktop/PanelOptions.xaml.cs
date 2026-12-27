@@ -5,6 +5,42 @@ using Untypo.Writing;
 
 namespace Untypo.Desktop;
 
+internal sealed class ToggleSwitch : C.CheckBox
+{
+    internal M.TranslateTransform Travel { get; } = new();
+    private bool animate;
+    private W.UIElement? track, dot;
+
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        track = (W.UIElement)GetTemplateChild("TrackOn");
+        dot = (W.UIElement)GetTemplateChild("KnobOn");
+        ((W.UIElement)GetTemplateChild("Knob")).RenderTransform = Travel;
+        SetPosition(false);
+    }
+
+    internal void Load(bool value, bool motion)
+    {
+        animate = false;
+        IsChecked = value;
+        SetPosition(false);
+        animate = motion;
+    }
+
+    protected override void OnChecked(W.RoutedEventArgs e) { base.OnChecked(e); SetPosition(animate); }
+    protected override void OnUnchecked(W.RoutedEventArgs e) { base.OnUnchecked(e); SetPosition(animate); }
+
+    private void SetPosition(bool smooth)
+    {
+        if (track == null || dot == null) return;
+        bool on = IsChecked == true;
+        Motion.Slide(Travel, on ? 14 : 0, smooth, 205);
+        Motion.To(track, on ? 1 : 0, smooth, 185);
+        Motion.To(dot, on ? 1 : 0, smooth, 155);
+    }
+}
+
 internal partial class PanelOptions : C.UserControl
 {
     private bool animate;
@@ -15,31 +51,19 @@ internal partial class PanelOptions : C.UserControl
     internal Action<Preferences>? Commit;
     internal int Active { get; private set; }
 
-    public PanelOptions()
-    {
-        InitializeComponent();
-        foreach (var toggle in new[] { Auto, Layout, Drafts, Hotkeys, External, Telegram, Discord })
-            toggle.Click += (_, _) =>
-            {
-                if (!animate || !toggle.IsMouseOver ||
-                    toggle.Template.FindName("Knob", toggle) is not W.FrameworkElement knob) return;
-                var old = (M.TranslateTransform)knob.RenderTransform;
-                var shift = new M.TranslateTransform(old.X + (toggle.IsChecked == true ? -14 : 14), 0);
-                knob.RenderTransform = shift;
-                Motion.Slide(shift, 0, true, 150);
-            };
-    }
+    public PanelOptions() => InitializeComponent();
 
     internal void LoadValues(Preferences values, bool motion)
     {
         initial = values;
-        Auto.IsChecked = values.Automatic;
-        Layout.IsChecked = values.AutoLayout;
-        External.IsChecked = values.External;
-        Telegram.IsChecked = values.TelegramTyping;
-        Discord.IsChecked = values.DiscordTyping;
-        Hotkeys.IsChecked = values.Hotkeys;
-        Drafts.IsChecked = values.KeepDrafts;
+        Auto.Load(values.Automatic, motion);
+        Layout.Load(values.AutoLayout, motion);
+        Follow.Load(values.FollowLayout, motion);
+        External.Load(values.External, motion);
+        Telegram.Load(values.TelegramTyping, motion);
+        Discord.Load(values.DiscordTyping, motion);
+        Hotkeys.Load(values.Hotkeys, motion);
+        Drafts.Load(values.KeepDrafts, motion);
         Apps.Text = values.Applications;
         Ignored.Text = values.Ignored;
         Snippets.Text = values.Snippets;
@@ -94,6 +118,7 @@ internal partial class PanelOptions : C.UserControl
         return new Preferences
         {
             Automatic = Auto.IsChecked == true, AutoLayout = Layout.IsChecked == true,
+            FollowLayout = Follow.IsChecked == true,
             External = External.IsChecked == true, Hotkeys = Hotkeys.IsChecked == true,
             TelegramTyping = Telegram.IsChecked == true, DiscordTyping = Discord.IsChecked == true,
             KeepDrafts = Drafts.IsChecked == true, Applications = Apps.Text, Snippets = Snippets.Text,

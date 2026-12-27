@@ -22,6 +22,14 @@ function shippedRules() {
 
 const edit = createEditor(rules);
 
+test("dictionary mode blocks guesses but keeps explicit rules and layout fixes", () => {
+  const correct = createEditor(shippedRules(), { dictionaryOnly: true });
+  assert.equal(correct("инфармация "), null);
+  assert.equal(correct("превет ")?.after, "привет");
+  assert.equal(correct("ghbdtn ")?.after, "привет");
+  assert.equal(correct("rjvgm.nth ")?.after, "компьютер");
+});
+
 test("a punctuation key inside a layout word is not committed prematurely", () => {
   const correct = createEditor(shippedRules());
   for (const [keys, word] of [["cgfcb,j", "спасибо"], ["Xnj,s", "Чтобы"], ["hf,jnf.", "работаю"],

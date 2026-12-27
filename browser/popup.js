@@ -9,6 +9,7 @@ function render(settings) {
   get("controls").hidden = !enabled;
   toggle.textContent = enabled ? "Отключить и забыть сайт" : "Включить на этом сайте";
   get("layout").checked = settings?.layout !== false;
+  get("dictionaryOnly").checked = settings?.dictionaryOnly === true;
   get("ignored").value = settings?.ignored || "";
   get("snippets").value = settings?.snippets || "";
   toggle.disabled = false;
@@ -67,7 +68,8 @@ toggle.onclick = async () => {
 
 get("options").onsubmit = async event => {
   event.preventDefault();
-  const settings = { layout: get("layout").checked, ignored: get("ignored").value, snippets: get("snippets").value };
+  const settings = { layout: get("layout").checked, dictionaryOnly: get("dictionaryOnly").checked,
+    ignored: get("ignored").value, snippets: get("snippets").value };
   try {
     untypoEngine.parseSnippets(settings.snippets);
   } catch (error) {

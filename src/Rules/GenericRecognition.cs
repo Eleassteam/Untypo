@@ -188,7 +188,14 @@ public sealed partial class CorrectionEngine
             int bestScore = arr[0].Score;
             int secondScore = arr.Count > 1 ? arr[1].Score : int.MaxValue / 2;
             if (bestScore > _p.MaxScore || secondScore - bestScore < _p.Margin) return null;
-            return arr[0].Word;
+            // Never turn an entire name into a different word by attaching a
+            // prefix or suffix. Reject the winner without promoting a runner-up.
+            string best = arr[0].Word;
+            if (best.Length != n && (n <= 4 ||
+                best.StartsWith(w, StringComparison.Ordinal) || best.EndsWith(w, StringComparison.Ordinal) ||
+                w.EndsWith(best, StringComparison.Ordinal) ||
+                (w.StartsWith(best, StringComparison.Ordinal) && w[^1] != w[^2]))) return null;
+            return best;
         }
 
         public TextEdit? TryEnding(CorrectionEngine owner, string text, int start, int end, HashSet<string> ignored, Func<int, string, string, TextEdit?> withCase)
@@ -221,7 +228,7 @@ public sealed partial class CorrectionEngine
                 }
             }
 
-            if (char.IsUpper(before[0]) && !AtSentenceStart(text, start)) return null;
+            if (owner.DictionaryOnly || (char.IsUpper(before[0]) && !AtSentenceStart(text, start))) return null;
             string? best = Suggest(isRu ? _ru : _en, isRu ? lowerCanon : lower);
             if (best is null || ignored.Contains(best)) return null;
             return withCase(start, before, best);

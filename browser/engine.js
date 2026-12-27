@@ -218,7 +218,11 @@
       arr.sort((a, b) => a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0));
       const bestScore = arr[0][0], secondScore = arr.length > 1 ? arr[1][0] : 1073741823;
       if (bestScore > p.maxScore || secondScore - bestScore < p.margin) return null;
-      return arr[0][2];
+      // An intact name with an extra prefix/suffix is a weak spelling signal.
+      const best = arr[0][2];
+      if (best.length !== n && (n <= 4 || best.startsWith(w) || best.endsWith(w) ||
+          w.endsWith(best) || (w.startsWith(best) && w[n - 1] !== w[n - 2]))) return null;
+      return best;
     }
 
     function tryLayoutFull(fullLower) {
@@ -229,7 +233,7 @@
       return sw;
     }
 
-    function tryEnding(text, start, end, layoutEnabled, ignored) {
+    function tryEnding(text, start, end, layoutEnabled, ignored, dictionaryOnly) {
       const before = text.slice(start, end);
       const lower = before.toLowerCase();
       const lowerCanon = lower.replaceAll("ё", "е");
@@ -255,7 +259,7 @@
       let j = start;
       while (j > 0 && (text[j - 1] === " " || text[j - 1] === "\t")) j--;
       const atSentenceStart = j === 0 || text[j - 1] === "\n" || text[j - 1] === "\r" || text[j - 1] === "." || text[j - 1] === "!" || text[j - 1] === "?";
-      if (lu.test(before[0]) && !atSentenceStart) return null;
+      if (dictionaryOnly || (lu.test(before[0]) && !atSentenceStart)) return null;
       const best = suggest(isRu ? ru : en, isRu ? lowerCanon : lower);
       if (!best || ignored.has(best)) return null;
       return withCase(start, before, best);
@@ -344,7 +348,7 @@
 
       const replacement = typos.get(lower) ?? (layoutEnabled ? wrongLayout.get(lower) : undefined);
       if (replacement) return withCase(start, before, replacement);
-      return generic ? generic.tryEnding(text, start, end, layoutEnabled, ignored) : null;
+      return generic ? generic.tryEnding(text, start, end, layoutEnabled, ignored, settings.dictionaryOnly) : null;
     }
 
     // Comma, period, semicolon and ] can still be letters in a Russian word.

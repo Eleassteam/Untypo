@@ -36,6 +36,7 @@ public sealed partial class CorrectionEngine
     public Dictionary<string, string> Snippets { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, string> Personal { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public bool AutoLayout { get; set; } = true;
+    public bool DictionaryOnly { get; set; }
 
     public static HashSet<string> ParseIgnored(string text)
     {

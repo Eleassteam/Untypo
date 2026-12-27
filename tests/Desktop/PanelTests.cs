@@ -1,0 +1,269 @@
+using Untypo.Desktop;
+using W = System.Windows;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using M = System.Windows.Media;
+
+internal static class PanelTests
+{
+    // Opt-in: publish the tray icon briefly. Never load user preferences,
+    // read external controls, register hotkeys or show a window.
+    internal static int TraySmoke()
+    {
+        using var host = new Workbench(new Preferences());
+        bool shown = false, activated = false, quiet = false;
+        host.VisibleChanged += (_, _) => shown |= host.Visible;
+        host.Activated += (_, _) => activated = true;
+        using var timer = new System.Windows.Forms.Timer { Interval = 900 };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            quiet = host.TrayVisible && !host.Polling && !shown && !activated;
+            Console.WriteLine($"Tray requested={host.TrayVisible}, polling={host.Polling}, shown={shown}, activated={activated}");
+            Application.ExitThread();
+        };
+        host.StartTray();
+        timer.Start();
+        Application.Run();
+        return quiet ? 0 : 1;
+    }
+
+    internal static void Run(Action<string, bool> check)
+    {
+        var prefs = new Preferences();
+        using var host = new Workbench(prefs);
+        host.StartTray(false);
+        check("start hidden with no timer or visible editor", host.IsHandleCreated && !host.Visible && !host.Polling);
+        check("hidden draft survives close", HiddenFields.Command(host, Keys.Escape) && !host.Visible && !host.IsDisposed);
+        check("polling gated by access and visibility", !Workbench.ShouldPoll(prefs, false, false) &&
+            Workbench.ShouldPoll(prefs, true, false) && Workbench.ShouldPoll(new Preferences { External = true }, false, false));
+        check("pause and manual mode stop the timer", !Workbench.ShouldPoll(prefs, true, true) &&
+            !Workbench.ShouldPoll(new Preferences { Automatic = false, External = true }, true, false));
+        var panel = new TrayPanel(prefs, false, false);
+        check("new panel starts on first command", panel.Selected == TrayAction.Clipboard);
+        panel.Move(-1);
+        check("up wraps to pause", panel.Selected == TrayAction.Pause);
+        panel.Move(1);
+        check("down wraps to first", panel.Selected == TrayAction.Clipboard);
+        panel.Query.Text = "НАСТР";
+        check("settings filter", panel.Selected == TrayAction.Settings);
+        panel.Query.Text = "zzzz";
+        check("no result means no command", panel.Selected == TrayAction.None);
+        panel.Back();
+        check("escape clears search first", panel.Query.Text == "" && panel.Selected == TrayAction.Clipboard);
+        panel.Query.Text = "dictionary";
+        check("english search", panel.Selected == TrayAction.Dictionary);
+        panel.Choose(panel.Selected);
+        check("dictionary opens editable settings", panel.SettingsShown && panel.Options.Active == 1);
+        panel.Options.Snippets.Text = "/bad";
+        check("malformed replacement stays in editor", panel.Options.Collect() == null && panel.Options.Active == 1);
+        panel.Options.Snippets.Text = "/ok=да";
+        var saved = panel.Options.Collect();
+        check("collect without mutating live settings", saved?.Snippets == "/ok=да" && prefs.Snippets != saved.Snippets && !saved.External && !saved.Hotkeys);
+        panel.Back();
+        check("settings return to search", !panel.SettingsShown && panel.Selected == TrayAction.Dictionary);
+        var paused = new TrayPanel(prefs, true, false);
+        paused.Query.Text = "возобнов";
+        check("paused mode offers resume", paused.Selected == TrayAction.Pause);
+        var full = new Preferences
+        {
+            Applications = "notepad, Telegram.exe, Discord, SampleEditorWithAnUnusuallyLongProcessName, Writer",
+            External = true, Hotkeys = true, KeepDrafts = true, Automatic = false, AutoLayout = false,
+            Ignored = "оригинал " + new string('м', 350), Style = new string('я', 500), Styles = "Telegram=Пиши кратко",
+            Model = "example:local", Snippets = "гитхаб=GitHub\r\n/brb=be right back"
+        };
+        var populated = new TrayPanel(full, false, false);
+        populated.Choose(TrayAction.Settings);
+        Layout(populated);
+        var restored = populated.Options.Collect();
+        check("round trip all settings without disk or network",
+            System.Text.Json.JsonSerializer.Serialize(restored) == System.Text.Json.JsonSerializer.Serialize(full));
+        var tip = populated.Options.AccessHint;
+        check("access hint is inside the settings body",
+            tip.TranslatePoint(new W.Point(0, tip.ActualHeight), populated.Options).Y <= populated.Options.ActualHeight - 63);
+        populated.Options.Apps.Text = "different";
+        populated.Back();
+        populated.Choose(TrayAction.Settings);
+        check("back discards unsaved settings", populated.Options.Apps.Text == full.Applications);
+        populated.Back();
+        populated.Query.Text = new string('ж', 120);
+        Layout(populated);
+        check("long search keeps frame and offers empty state", populated.ActualWidth == populated.Width &&
+            populated.Empty.Visibility == W.Visibility.Visible && populated.Selected == TrayAction.None);
+        panel.PointTo(5);
+        check("reduced motion moves instantly", !panel.Track.HasAnimatedProperties);
+        TestMotion(check);
+    }
+
+    private static void Pump(int ms)
+    {
+        static void Draw(object? sender, EventArgs args) { }
+        var frame = new DispatcherFrame();
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
+        timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+        timer.Start();
+        M.CompositionTarget.Rendering += Draw;
+        try { Dispatcher.PushFrame(frame); }
+        finally { M.CompositionTarget.Rendering -= Draw; }
+    }
+
+    private static void TestMotion(Action<string, bool> check)
+    {
+        var animated = new TrayPanel(new Preferences(), false, true);
+        animated.Enter();
+        animated.PointTo(4);
+        Pump(320);
+        check("panel remains visible after entrance", animated.Surface.Opacity == 1 && animated.Rise.Y == 0);
+        check("hover settles over settings", animated.Track.Y == 188);
+        animated.Choose(TrayAction.Settings);
+        Pump(55);
+        check("incoming and outgoing panels overlap without blank frame", animated.Home.Opacity > 0 &&
+            animated.Options.Opacity > 0 && !animated.Home.IsHitTestVisible && animated.Options.IsHitTestVisible);
+        animated.Back();
+        Pump(45);
+        animated.Choose(TrayAction.Dictionary);
+        Pump(260);
+        check("fast reversals leave one interactive page", animated.SettingsShown && animated.Options.Opacity == 1 &&
+            animated.Options.Active == 1 && animated.Home.Visibility == W.Visibility.Collapsed);
+        var shift = new M.TranslateTransform();
+        Motion.Slide(shift, 100, true, 240);
+        Pump(65);
+        double midway = shift.X;
+        check($"motion advances on WPF clock ({midway:F2})", midway is > 0 and < 100);
+        Motion.Slide(shift, 0, true, 150);
+        check("reversing starts from displayed position", Math.Abs(shift.X - midway) < 1);
+        Pump(220);
+        check("interrupted animation settles", shift.X == 0);
+        Motion.Slide(shift, 132, true, 160);
+        Motion.Slide(shift, 20, false, 0);
+        Pump(180);
+        check("no stale animation after immediate keyboard change", shift.X == 20);
+    }
+
+    private static void Layout(TrayPanel panel)
+    {
+        panel.Measure(new W.Size(panel.Width, panel.Height));
+        panel.Arrange(new W.Rect(0, 0, panel.Width, panel.Height));
+        panel.UpdateLayout();
+    }
+
+    internal static void Render(string folder)
+    {
+        Directory.CreateDirectory(folder);
+        var panel = new TrayPanel(new Preferences(), false, false);
+        void Save(string name)
+        {
+            Layout(panel);
+            var frame = new RenderTargetBitmap((int)panel.Width * 2, (int)panel.Height * 2, 192, 192,
+                System.Windows.Media.PixelFormats.Pbgra32);
+            frame.Render(panel);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(frame));
+            using var file = File.Create(Path.Combine(folder, name + ".png"));
+            encoder.Save(file);
+        }
+        Save("menu");
+        panel.Query.Text = "настр";
+        Save("search");
+        panel.Query.Clear();
+        panel.Choose(TrayAction.Settings);
+        Save("input");
+        panel.Options.SelectPage(1);
+        Save("dictionary");
+        panel.Options.SelectPage(2);
+        Save("writing");
+        using var editor = new Workbench(new Preferences());
+        using var capsule = new Capsule(new Untypo.Writing.Writer(""), new Untypo.Rules.CorrectionEngine(),
+            "превет  @teh\r\n**ghbdtn** /спс в 15:40", null, Untypo.Writing.ActionKind.Chat);
+        static void Prepare(Control control)
+        {
+            _ = control.Handle;
+            foreach (Control child in control.Controls) Prepare(child);
+            control.PerformLayout();
+        }
+        foreach (Form form in new Form[] { editor, capsule })
+        {
+            form.Font = new Font("Segoe UI", 10);
+            Prepare(form);
+            using var surface = new Bitmap(form.Width, form.Height);
+            form.DrawToBitmap(surface, new Rectangle(Point.Empty, surface.Size));
+            surface.Save(Path.Combine(folder, form == editor ? "draft.png" : "chat.png"));
+        }
+        Record(folder);
+    }
+
+    // Render real controls against the WPF animation clock, with no display,
+    // user settings, clipboard, model, foreground input or tray registration.
+    private static void Record(string folder)
+    {
+        var panel = new TrayPanel(new Preferences(), false, true);
+        var palette = new BitmapPalette(Enumerable.Range(0, 256).Select(i =>
+            M.Color.FromRgb((byte)i, (byte)i, (byte)Math.Min(255, i + (i == 0 ? 0 : 2)))).ToArray());
+        var frames = new List<(BitmapSource Image, int Delay)>();
+        void Capture(int delay)
+        {
+            Layout(panel);
+            var image = new RenderTargetBitmap((int)panel.Width, (int)panel.Height, 96, 96, M.PixelFormats.Pbgra32);
+            image.Render(panel);
+            image.Freeze();
+            frames.Add((image, delay));
+        }
+        void Step(Action change, int pause)
+        {
+            change();
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            while (watch.ElapsedMilliseconds < 210)
+            {
+                long start = watch.ElapsedMilliseconds;
+                Capture(2);
+                Pump(Math.Max(1, 16 - (int)(watch.ElapsedMilliseconds - start)));
+                int delay = Math.Max(2, (int)Math.Round((watch.ElapsedMilliseconds - start) / 10.0));
+                frames[^1] = (frames[^1].Image, delay);
+            }
+            Capture(pause);
+        }
+        Capture(1);
+        frames.Clear();
+        static void KeepClock(object? sender, EventArgs e) { }
+        M.CompositionTarget.Rendering += KeepClock;
+        Pump(60);
+        Step(panel.Enter, 65);
+        Step(() => panel.PointTo(1), 20);
+        Step(() => panel.PointTo(3), 20);
+        Step(() => panel.PointTo(4), 32);
+        Step(() => panel.Choose(TrayAction.Settings), 80);
+        Step(() => panel.Options.SelectPage(1), 80);
+        Step(panel.Back, 42);
+        Step(() => panel.PointTo(0), 58);
+        M.CompositionTarget.Rendering -= KeepClock;
+        // WIC does not preserve per-frame timing when encoding a multi-frame GIF.
+        // Keep its indexed image blocks, adding explicit timing and looping.
+        using var output = File.Create(Path.Combine(folder, "panel.gif"));
+        foreach (var (image, delay) in frames)
+        {
+            var gif = new GifBitmapEncoder();
+            int width = image.PixelWidth, height = image.PixelHeight;
+            var data = new byte[width * height * 4];
+            image.CopyPixels(data, width * 4, 0);
+            for (int i = 0; i < width * height; i++) data[i] = data[i * 4 + 1];
+            var pixels = BitmapSource.Create(width, height, 96, 96, M.PixelFormats.Indexed8, palette, data, width);
+            gif.Frames.Add(BitmapFrame.Create(pixels));
+            using var stream = new MemoryStream();
+            gif.Save(stream);
+            var bytes = stream.ToArray();
+            if (bytes[13] != 0x2C || (bytes[10] & 0x80) != 0 || bytes[^1] != 0x3B)
+                throw new InvalidDataException("Expected a GIF image with its own palette");
+            if (output.Position == 0)
+            {
+                output.Write(bytes, 0, 13);
+                output.Write([0x21, 0xFF, 11]);
+                output.Write("NETSCAPE2.0"u8);
+                output.Write([3, 1, 0, 0, 0]);
+            }
+            output.Write([0x21, 0xF9, 4, 4, (byte)delay, (byte)(delay >> 8), 0, 0]);
+            output.Write(bytes, 13, bytes.Length - 14);
+        }
+        output.WriteByte(0x3B);
+        Console.WriteLine($"Rendered {frames.Count} WPF frames");
+    }
+}

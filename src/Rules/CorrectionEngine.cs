@@ -64,13 +64,17 @@ public sealed partial class CorrectionEngine
         return ProtectedContext(text, edit.Start) ? null : edit;
     }
 
-    public string Correct(string text)
+    public string Correct(string text) => Correct(text, text);
+
+    // The chat scanner masks opaque tokens without changing any UTF-16 offsets.
+    // Always copy untouched spans from the original, including markup and whitespace.
+    private string Correct(string text, string scan)
     {
         var result = new StringBuilder();
         int copied = 0;
         for (int end = 0; end <= text.Length; end++)
         {
-            if (EndingAt(text, end, copied) is not { } edit || ProtectedContext(text, edit.Start)) continue;
+            if (EndingAt(scan, end, copied) is not { } edit || ProtectedContext(scan, edit.Start)) continue;
             result.Append(text, copied, edit.Start - copied).Append(edit.After);
             copied = end;
         }

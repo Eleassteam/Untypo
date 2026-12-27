@@ -12,6 +12,25 @@ void Equal<T>(T expected, T actual, string scenario)
 var engine = new CorrectionEngine();
 TextEdit? Last(string text) => engine.AtCaret(text, text.Length);
 
+var chat = new CorrectionEngine { Snippets = new() { ["/спс"] = "Спасибо!" } };
+string Message(string text) => chat.CorrectMessage(text);
+Equal("привет  я не смогу в 15:40\r\n  спасибо 🙌  ", Message("превет  я не смогу в 15:40\r\n  cgfcb,j 🙌  "), "chat spacing, case and facts");
+Equal("/спс @превет #превет привет", Message("/спс @превет #превет превет"), "chat slash commands and names");
+Equal("Спасибо!", chat.Correct("/спс"), "snippets still expand outside chat");
+Equal("**привет** ||не знаю|| __сегодня__ ~~the~~ *привет*",
+      Message("**превет** ||незнаю|| __севодня__ ~~teh~~ *ghbdtn*"), "chat markup is kept around words");
+Equal("привет <@123> <:teh:456> <#123> :teh: <t:1345678900:R>",
+      Message("превет <@123> <:teh:456> <#123> :teh: <t:1345678900:R>"), "Discord mentions and emoji");
+Equal("https://example.org/(превет) [link](https://example.org/teh) the",
+      Message("https://example.org/(превет) [link](https://example.org/teh) teh"), "chat URL and Markdown destination");
+Equal("`**превет**` \n```\nпревет\n```\nпривет", Message("`**превет**` \n```\nпревет\n```\nпревет"), "chat code spans");
+Equal("**привет** `unfinished превет", Message("**превет** `unfinished превет"), "chat unfinished code");
+Equal("foo__teh__bar ||привет!||", Message("foo__teh__bar ||превет!||"), "chat identifier and spoiler");
+chat.AutoLayout = false;
+chat.Ignored.Add("севодня");
+chat.Personal["гитхаб"] = "GitHub";
+Equal("ghbdtn **севодня** GitHub", Message("ghbdtn **севодня** гитхаб"), "chat respects personal preferences");
+
 Equal(new TextEdit(3, "Превет", "Привет"), Last("🦊 Превет!"), "UTF-16 offsets");
 Equal(new TextEdit(0, "teh", "the"), engine.AtCaret("teh fox", 4), "middle of document");
 Equal(new TextEdit(0, "незнаю", "не знаю"), Last("незнаю "), "split joined words");

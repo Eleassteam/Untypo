@@ -71,6 +71,10 @@ internal static class HiddenFields
                 uint pid = (uint)host.Id;
                 var edit = AutomationElement.FromHandle(h[0]);
                 var password = AutomationElement.FromHandle(h[2]);
+                check("selection capability without reading a range", SelectionReader.Available(edit, pid) != null);
+                check("password has no selection capability", SelectionReader.Available(password, pid) == null);
+                check("foreign process has no selection capability", SelectionReader.Available(edit, pid + 1) == null);
+                check("unknown field has no selection capability", SelectionReader.Available(null, pid) == null);
                 check("accessible password rejected", SelectionReader.Read(password, pid) == null);
                 check("accessible mismatched process rejected", SelectionReader.Read(edit, pid + 1) == null);
                 check("accessible selection only", SelectionReader.Read(edit, pid) == "незнаю");

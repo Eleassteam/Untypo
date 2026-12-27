@@ -8,9 +8,11 @@ internal sealed class Capsule : Form
 {
     private readonly TextBox source = Area("Source", "Исходный текст");
     private readonly TextBox result = Area("Result", "Результат");
-    private readonly ComboBox actions = new() { Width = 230, AccessibleName = "Действие", DropDownStyle = ComboBoxStyle.DropDownList };
+    private readonly Button actions;
+    private ActionKind current;
     private readonly Label hint = Note("");
-    private readonly Button apply;
+    private readonly Button apply, copy, run;
+    private readonly ClipboardSession clipboard;
     private readonly CorrectionEngine engine;
     private readonly Writer writer;
     private readonly Func<string, bool>? insert;
@@ -20,34 +22,50 @@ internal sealed class Capsule : Form
     private bool updating, edited;
 
     public Capsule(Writer writer, CorrectionEngine engine, string initial, Func<string, bool>? insert,
-        ActionKind start = ActionKind.Thought)
+        ActionKind start = ActionKind.Thought, ClipboardSession? fromClipboard = null)
     {
         this.engine = engine;
         this.insert = insert;
         this.writer = writer;
+        Graphite(this);
+        clipboard = fromClipboard ?? new ClipboardSession();
         Text = "untypo  /  Капсула";
         MinimumSize = new Size(540, 445);
         ClientSize = new Size(640, 470);
         StartPosition = FormStartPosition.CenterScreen;
-        source.Text = initial.ReplaceLineEndings();
+        source.Text = (fromClipboard?.Read() ?? initial).ReplaceLineEndings();
+        hint.Name = "Hint";
         source.PlaceholderText = "Набросайте мысль или вставьте фрагмент. Для диктовки Windows нажмите Win + H.";
         result.PlaceholderText = "Здесь появится вариант. Его можно отредактировать.";
-        actions.Items.AddRange(Enum.GetValues<ActionKind>().Select(Title).Cast<object>().ToArray());
-        actions.SelectedIndex = (int)start;
-        actions.SelectedIndexChanged += (_, _) =>
+        current = start;
+        actions = Btn(Title(start), ShowActions);
+        actions.Name = "ActionMenu";
+        actions.AccessibleRole = AccessibleRole.ButtonDropDown;
+        actions.TextAlign = ContentAlignment.MiddleLeft;
+        actions.MinimumSize = new Size(220, 0);
+        actions.Padding = new Padding(6, 2, 25, 2);
+        actions.Paint += (_, e) =>
         {
-            if (updating) return;
-            wheel = new();
-            Preview((ActionKind)actions.SelectedIndex, 1);
+            int x = actions.Width - 18, y = actions.Height / 2;
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using var pen = new Pen(actions.ForeColor, 1.5f);
+            e.Graphics.DrawLines(pen, new Point[] { new(x - 4, y - 2), new(x, y + 2), new(x + 4, y - 2) });
         };
-        var run = Btn(writer.HasModel ? "Обработать в Ollama" : "Обработать", async () => await ProcessText());
+        var menu = TrayMenu();
+        actions.ContextMenuStrip = menu;
+        foreach (var kind in Enum.GetValues<ActionKind>())
+            menu.Items.Add(Title(kind), null, (_, _) => { wheel = new(); Preview(kind, 1); });
+        Disposed += (_, _) => menu.Dispose();
+        run = Btn(RunTitle(start), async () => await ProcessText());
         var close = Btn("Закрыть", Close);
         CancelButton = close;
-        apply = Btn("Вставить", Insert);
-        apply.Visible = insert != null;
-        var copy = Btn("Скопировать", () => hint.Text = Copy(result.Text)
-            ? "Скопировано." : "Результат пуст или буфер обмена занят.");
-        Controls.Add(Stack((Note(insert == null ? "Режим копирования. Ctrl + Shift + Enter скопирует результат и закроет капсулу." : "Исходный текст"), 0), (source, 44), (Row(actions, run, Btn("Исходник", Original)), 0),
+        apply = Btn(insert == null ? "Скопировать и закрыть" : "Вставить", Insert);
+        apply.BackColor = Color.FromArgb(235, 235, 238);
+        apply.ForeColor = Color.FromArgb(18, 18, 20);
+        apply.FlatAppearance.MouseOverBackColor = Color.White;
+        apply.FlatAppearance.MouseDownBackColor = Color.Silver;
+        copy = Btn("Скопировать", () => CopyResult(true));
+        Controls.Add(Stack((Note(insert == null ? "Ctrl + Shift + Enter скопирует результат и закроет капсулу." : "Исходный текст"), 0), (source, 44), (Row(actions, run, Btn("Исходник", Original)), 0),
             (Note("Alt + колесо меняет длину. С Shift меняется тон, с Ctrl — синоним."), 0),
             (result, 56), (hint, 0), (Row(apply, copy, close), 0)));
         source.TextChanged += (_, _) =>
@@ -68,12 +86,26 @@ internal sealed class Capsule : Form
         };
         FormClosing += (_, _) => CancelRequest();
         if (source.TextLength != 0) Preview(start, 1);
-        else { apply.Enabled = false; hint.Text = insert == null ? "Нет доступного поля. Результат можно скопировать." : "Ctrl + Enter обработает текст."; }
+        else
+        {
+            UpdateInsert();
+            hint.Text = clipboard.Notice ?? (insert == null
+                ? "Не вижу выделения. Вставьте текст с Ctrl + V и нажмите Ctrl + Enter."
+                : "Ctrl + Enter обработает текст.");
+        }
         Shown += (_, _) => source.Focus();
     }
 
-    private void UpdateInsert() => apply.Enabled = pending == null &&
-        actions.SelectedIndex != (int)ActionKind.Check && result.TextLength > 0;
+    private string RunTitle(ActionKind kind) => kind == ActionKind.Chat ? "Исправить локально" :
+        writer.HasModel ? "Обработать в Ollama" : "Обработать";
+
+    private void ShowActions() => actions.ContextMenuStrip!.Show(actions, new Point(0, actions.Height));
+
+    private void UpdateInsert()
+    {
+        copy.Enabled = pending == null && result.TextLength > 0;
+        apply.Enabled = copy.Enabled && (insert == null || current != ActionKind.Check);
+    }
 
     private void CancelRequest()
     {
@@ -105,11 +137,17 @@ internal sealed class Capsule : Form
     {
         CancelRequest();
         level = Math.Max(1, strength);
-        updating = true;
-        actions.SelectedIndex = (int)kind;
-        updating = false;
+        current = kind;
+        actions.Text = Title(kind);
+        run.Text = RunTitle(kind);
         string text = source.Text;
         if (strength == 0) { ShowResult(text, "Исходный вариант."); return; }
+        if (kind == ActionKind.Chat)
+        {
+            string message = engine.CorrectMessage(text);
+            ShowResult(message, message == text ? "Опечаток не нашёл." : "Проверьте исправления перед вставкой.");
+            return;
+        }
         if (kind == ActionKind.Check)
         {
             string report = TextChecks.Inspect(text, DateTime.Today);
@@ -125,14 +163,14 @@ internal sealed class Capsule : Form
 
     internal async Task ProcessText()
     {
-        var kind = (ActionKind)actions.SelectedIndex;
+        var kind = current;
         if (string.IsNullOrWhiteSpace(source.Text)) { hint.Text = "Введите текст."; return; }
-        if (!writer.HasModel) { Preview(kind, level); return; }
+        if (kind == ActionKind.Chat || !writer.HasModel) { Preview(kind, level); return; }
         CancelRequest();
         using var request = new CancellationTokenSource();
         pending = request;
         hint.Text = "Жду ответ локальной модели. Esc отменит запрос.";
-        apply.Enabled = false;
+        UpdateInsert();
         try
         {
             var response = await writer.RewriteAsync(kind, source.Text, level, request.Token);
@@ -153,22 +191,29 @@ internal sealed class Capsule : Form
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }
     }
 
+    internal bool CopyResult(bool replace)
+    {
+        if (!copy.Enabled) return false;
+        string? error = clipboard.Copy(result.Text, replace);
+        hint.Text = error ?? "Скопировано. Вставьте текст с Ctrl + V.";
+        return error == null;
+    }
+
     private void Insert()
     {
-        if (pending != null || result.TextLength == 0) return;
+        if (!apply.Enabled) return;
         if (insert == null)
         {
-            if (Copy(result.Text)) Close();
-            else hint.Text = "Буфер обмена занят. Попробуйте скопировать ещё раз.";
+            if (CopyResult(false)) Close();
             return;
         }
-        if (!apply.Enabled) return;
         if (insert(result.Text)) Close();
         else hint.Text = "Поле изменилось или недоступно. Скопируйте результат вручную.";
     }
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keys)
     {
+        if (keys is Keys.F4 or (Keys.Alt | Keys.Down)) { ShowActions(); return true; }
         if (keys == (Keys.Control | Keys.Enter)) { _ = ProcessText(); return true; }
         if (keys == (Keys.Control | Keys.Shift | Keys.Enter)) { Insert(); return true; }
         if (keys == Keys.Escape && pending != null)

@@ -8,7 +8,7 @@ public enum ActionKind
 {
     Shorten, Expand, Formal, Casual, Synonym, Thought,
     ReplyYes, ReplyNo, ReplyClarify, ReplyLater, Proofread, Translate,
-    Continue, Summarize, Explain, Soften, Confident, Check, Combine
+    Continue, Summarize, Explain, Soften, Confident, Check, Combine, Chat
 }
 
 public record WritingResult(string Text, bool UsedModel, string? Notice);
@@ -65,6 +65,7 @@ public sealed partial class Writer(string model = "qwen2.5:3b-instruct")
         }
 
         if (!Enum.IsDefined(kind)) return new(text, false, "Неизвестное действие.");
+        if (kind == ActionKind.Chat) return new(text, false, "Для чата используются только локальные правила.");
         if (!HasModel) return Fallback("Модель отключена.");
         if (!LocalModels.IsCandidate(model)) return Fallback("Нужна локальная текстовая модель.");
         if (!(await ModelsAsync(cancellationToken).ConfigureAwait(false)).Contains(model))

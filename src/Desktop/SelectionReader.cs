@@ -9,7 +9,8 @@ internal static class SelectionReader
 {
     private static readonly SemaphoreSlim pending = new(1, 1);
 
-    internal static string? Read(AutomationElement? element, uint pid)
+    // Capability checks must not request text, ranges or even a control's name.
+    internal static TextPattern? Available(AutomationElement? element, uint pid)
     {
         if (pid == 0 || element == null || element.Current.ProcessId != pid ||
             element.GetCurrentPropertyValue(AutomationElement.IsPasswordProperty, true) is not false ||
@@ -18,6 +19,12 @@ internal static class SelectionReader
         if (type != ControlType.Edit && type != ControlType.Document) return null;
         if (!element.TryGetCurrentPattern(TextPattern.Pattern, out var pattern) ||
             pattern is not TextPattern text || text.SupportedTextSelection == SupportedTextSelection.None) return null;
+        return text;
+    }
+
+    internal static string? Read(AutomationElement? element, uint pid)
+    {
+        if (Available(element, pid) is not { } text) return null;
         var ranges = text.GetSelection();
         if (ranges?.Length != 1) return null;
         var selection = ranges[0].GetText(6001);

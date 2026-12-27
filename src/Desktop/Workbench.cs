@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Untypo.Rules;
 using Untypo.Writing;
 using static Untypo.Desktop.Ui;
@@ -18,7 +17,7 @@ internal sealed partial class Workbench : Form
     private readonly Scratchbook history = new(40);
     private readonly System.Windows.Forms.Timer tick = new() { Interval = 95 };
     private readonly System.Windows.Forms.Timer remember = new() { Interval = 700 };
-    private readonly NotifyIcon tray = new() { Icon = SystemIcons.Application, Text = "untypo" };
+    private readonly NotifyIcon tray = new() { Icon = Brand, Text = "untypo" };
     private LocalWheel? filter;
     private DesktopInput? bridge;
     private bool paused, busy;
@@ -26,6 +25,7 @@ internal sealed partial class Workbench : Form
     public Workbench(Preferences prefs, bool invalidFile = false)
     {
         options = prefs;
+        Graphite(this);
         live = new(engine);
         live.ApplyPreferences(options);
         Text = "untypo  /  Черновик";
@@ -49,7 +49,9 @@ internal sealed partial class Workbench : Form
         };
         remember.Tick += (_, _) => { remember.Stop(); history.Remember(draft.Text); };
         tick.Tick += (_, _) => Poll();
-        var actions = Row(Btn("Капсула", () => EditDraft(ActionKind.Thought)),
+        var fromClipboard = Btn("Из буфера", ClipboardCapsule);
+        fromClipboard.Name = "FromClipboard";
+        var actions = Row(Btn("Капсула", () => EditDraft(ActionKind.Thought)), fromClipboard,
             Btn("Исправить", () => Transform(engine.Correct)),
             Btn("Пробелы и регистр", () => EditDraft(ActionKind.Proofread)),
             Btn("Раскладка", () => Transform(CorrectionEngine.SwitchLayout)),
@@ -68,11 +70,19 @@ internal sealed partial class Workbench : Form
         draft.MouseUp += EndReply;
         KeyUp += (_, e) => { if (e.KeyCode == Keys.Menu && wheelSource != null) FinishWheel(true); };
         Deactivate += (_, _) => { FinishWheel(false); replyAnchor = null; };
-        tray.DoubleClick += (_, _) => RestoreWindow();
-        tray.ContextMenuStrip = new ContextMenuStrip();
-        tray.ContextMenuStrip.Items.Add("Открыть untypo", null, (_, _) => RestoreWindow());
-        tray.ContextMenuStrip.Items.Add("Пауза / продолжить", null, (_, _) => TogglePause());
-        tray.ContextMenuStrip.Items.Add("Выйти", null, (_, _) => Close());
+        tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) OpenPanel(); };
+        tray.ContextMenuStrip = TrayMenu();
+        tray.ContextMenuStrip.Items.Add("Команды", null, (_, _) => OpenPanel());
+        tray.ContextMenuStrip.Items.Add("Настройки", null, (_, _) => Configure());
+        tray.ContextMenuStrip.Items.Add("Пауза / продолжить", null, (_, _) => { if (!busy) TogglePause(); });
+        tray.ContextMenuStrip.Items.Add("Выйти из untypo", null, (_, _) => Application.ExitThread());
+        VisibleChanged += (_, _) => RefreshTimer();
+        FormClosing += (_, e) =>
+        {
+            if (e.CloseReason != CloseReason.UserClosing) return;
+            e.Cancel = true;
+            Hide();
+        };
         Resize += (_, _) =>
         {
             if (WindowState == FormWindowState.Minimized && tray.Visible) Hide();
@@ -84,17 +94,23 @@ internal sealed partial class Workbench : Form
         (options.External ? " Доступ к разрешённым программам включён." : " Только в черновике untypo.") +
         (options.Hotkeys ? " Ctrl + Alt + Пробел открывает капсулу." : "");
 
-    protected override void OnShown(EventArgs e)
+    internal static bool ShouldPoll(Preferences prefs, bool visible, bool paused) =>
+        !paused && prefs.Automatic && (visible || prefs.External);
+
+    internal bool Polling => tick.Enabled;
+    internal bool TrayVisible => tray.Visible;
+    private void RefreshTimer() => tick.Enabled = bridge != null && !busy && ShouldPoll(options, Visible, paused);
+
+    internal void StartTray(bool publish = true)
     {
-        base.OnShown(e);
+        if (bridge != null) return;
         bridge = new DesktopInput(draft.Handle);
         var warning = bridge.Configure(Handle, options.Hotkeys);
         if (warning != "") status.Text = warning;
-        tray.Visible = true;
+        tray.Visible = publish;
         Application.AddMessageFilter(filter = new LocalWheel(this, StartWheel));
-        draft.Focus();
         live.IgnoreNext(NativeField.Read(draft.Handle));
-        tick.Start();
+        RefreshTimer();
     }
 
     protected override void Dispose(bool disposing)
@@ -131,6 +147,7 @@ internal sealed partial class Workbench : Form
     private void TogglePause()
     {
         paused = !paused;
+        RefreshTimer();
         remember.Stop();
         live.Reset();
         pause.Text = paused ? "Продолжить" : "Пауза";
@@ -139,20 +156,35 @@ internal sealed partial class Workbench : Form
         status.Text = string.IsNullOrEmpty(warning) ? Mode() : warning;
     }
 
-    private void Configure()
+    private void Configure() => OpenPanel(true);
+
+    private void OpenPanel(bool settings = false)
     {
-        using var settings = new SettingsWindow(options);
+        if (busy) return;
         busy = true;
+        RefreshTimer();
+        TrayAction action;
         try
         {
-            if (settings.ShowDialog(this) != DialogResult.OK || settings.Result is not { } changed) return;
-            options = changed;
-            live.ApplyPreferences(options);
-            if (!options.KeepDrafts) { remember.Stop(); history.Clear(); }
-            var warning = bridge?.Configure(Handle, options.Hotkeys, paused);
-            status.Text = string.IsNullOrEmpty(warning) ? Mode() : warning;
+            var panel = new TrayPanel(options, paused, System.Windows.SystemParameters.ClientAreaAnimation);
+            action = panel.Open(settings);
+            if (panel.Saved is { } changed)
+            {
+                options = changed;
+                live.ApplyPreferences(options);
+                if (!options.KeepDrafts) { remember.Stop(); history.Clear(); }
+                var warning = bridge?.Configure(Handle, options.Hotkeys, paused);
+                status.Text = string.IsNullOrEmpty(warning) ? Mode() : warning;
+            }
         }
-        finally { busy = false; live.Reset(); }
+        finally { busy = false; live.Reset(); RefreshTimer(); }
+        switch (action)
+        {
+            case TrayAction.Draft: RestoreWindow(); break;
+            case TrayAction.Clipboard: ClipboardCapsule(); break;
+            case TrayAction.Pockets: RestoreWindow(); OpenMemory(false); break;
+            case TrayAction.Pause: TogglePause(); break;
+        }
     }
 
     private void Undo()
@@ -217,15 +249,15 @@ internal sealed partial class Workbench : Form
     }
 
     private void OpenCapsule(Field? target, ActionKind start, Field? range = null, string? source = null,
-        string? app = null)
+        string? app = null, ClipboardSession? fromClipboard = null)
     {
         busy = true;
         range ??= target;
         var writer = new Writer(options.Model) { Style = options.StyleFor(app ?? bridge?.Origin(target) ?? "untypo") };
-        using var dialog = new Capsule(writer, engine, source ?? range?.Selection ?? "",
-            target == null ? null : value => Insert(target, range!, value), start);
         try
         {
+            using var dialog = new Capsule(writer, engine, source ?? range?.Selection ?? "",
+                target == null ? null : value => Insert(target, range!, value), start, fromClipboard);
             if (target?.Handle == draft.Handle) { dialog.ShowDialog(this); draft.Focus(); }
             else dialog.ShowDialog();
         }
@@ -275,13 +307,14 @@ internal sealed partial class Workbench : Form
         if (key is Keys.Space or Keys.J) _ = HandleSelection(key);
     }
 
-    private void ClipboardCapsule()
+    private void ClipboardCapsule() => OpenCapsule(null, ActionKind.Chat, fromClipboard: new ClipboardSession());
+
+    internal static ActionKind SelectionAction(string? app, bool hasTarget, string? selection)
     {
-        // An explicit command is the only time untypo reads the clipboard.
-        string? text = null;
-        try { text = Clipboard.GetText(TextDataFormat.UnicodeText); }
-        catch (ExternalException) { }
-        OpenCapsule(null, ActionKind.Proofread, source: text is { Length: <= 65536 } ? text : "");
+        if (string.Equals(app, "Telegram", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(app, "Discord", StringComparison.OrdinalIgnoreCase) ||
+            (!hasTarget && string.IsNullOrEmpty(selection))) return ActionKind.Chat;
+        return string.IsNullOrEmpty(selection) ? ActionKind.Thought : ActionKind.Proofread;
     }
 
     private async Task HandleSelection(Keys key)
@@ -299,7 +332,7 @@ internal sealed partial class Workbench : Form
             if (IsDisposed || paused || origin != NativeField.Focus() || !options.Allows(app)) return;
         }
         if (key == Keys.J) AddPocket(selection ?? "");
-        else OpenCapsule(target, string.IsNullOrEmpty(selection) ? ActionKind.Thought : ActionKind.Proofread,
+        else OpenCapsule(target, SelectionAction(app, target != null, selection),
             source: selection, app: app);
     }
 
@@ -310,6 +343,7 @@ internal sealed partial class Workbench : Form
             FinishWheel(false); replyAnchor = null; draft.Capture = false; status.Text = Mode(); return true;
         }
         if (wheelSource != null && keys == Keys.Enter) { FinishWheel(true); return true; }
+        if (keys == Keys.Escape) { Hide(); return true; }
         if (keys == (Keys.Control | Keys.Alt | Keys.Space)) { EditDraft(ActionKind.Thought); return true; }
         if (keys == (Keys.Control | Keys.Alt | Keys.B)) { ClipboardCapsule(); return true; }
         if (keys == (Keys.Control | Keys.Alt | Keys.Z))

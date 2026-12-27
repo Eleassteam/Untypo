@@ -10,6 +10,7 @@ internal sealed class MemoryWindow : Form
 
     public MemoryWindow(Scratchbook book, bool history)
     {
+        Graphite(this);
         Text = history ? "untypo  /  Версии черновика" : "untypo  /  Карманы";
         MinimumSize = new Size(500, 410);
         ClientSize = new Size(650, 450);
@@ -20,6 +21,9 @@ internal sealed class MemoryWindow : Form
             SelectionMode = history ? SelectionMode.One : SelectionMode.MultiExtended
         };
         var preview = Area("Preview", "Выбранный текст");
+        items.BackColor = preview.BackColor;
+        items.ForeColor = preview.ForeColor;
+        items.BorderStyle = BorderStyle.FixedSingle;
         preview.ReadOnly = true;
         var hint = Note(history ? "Сверху последняя версия. Восстановление можно отменить." :
             "Выберите несколько фрагментов с Ctrl. Они соединятся в порядке добавления.");

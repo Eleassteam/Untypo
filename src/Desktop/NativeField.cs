@@ -51,12 +51,15 @@ internal static class NativeField
         return (window, info.Focus, pid);
     }
 
+    internal static string ClassName(nint h)
+    {
+        var name = new StringBuilder(128);
+        return h != 0 && GetClassName(h, name, name.Capacity) > 0 ? name.ToString() : "";
+    }
+
     internal static bool Standard(nint h, out bool rich)
     {
-        rich = false;
-        var name = new StringBuilder(128);
-        if (h == 0 || GetClassName(h, name, name.Capacity) == 0) return false;
-        var type = name.ToString().ToUpperInvariant();
+        var type = ClassName(h).ToUpperInvariant();
         rich = type is "RICHEDIT20W" or "RICHEDIT50W" or "RICHEDITD2DPT" or "RICHEDITD2D" ||
                type.StartsWith("WINDOWSFORMS10.RICHEDIT50W.", StringComparison.Ordinal);
         return rich || type == "EDIT" || type.StartsWith("WINDOWSFORMS10.EDIT.", StringComparison.Ordinal);

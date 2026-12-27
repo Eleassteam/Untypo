@@ -19,15 +19,103 @@ internal static class Program
         try
         {
             if (args.Contains("--fields")) return HiddenFields.Host();
+            if (args is ["--messengers"]) return MessengerProbe.Run();
+            if (args is ["--tray-smoke"]) return PanelTests.TraySmoke();
+            System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+            if (args is ["--render", var folder]) { PanelTests.Render(folder); return 0; }
+            PanelTests.Run(Check);
             Run();
             ReplacementLimits();
             LayoutTyping();
+            ChatEditing();
             PendingRewrite();
             HiddenFields.CrossProcess(Check);
             Console.WriteLine($"Desktop: {passed} passed");
             return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+    }
+
+    private static void ChatEditing()
+    {
+        foreach (var messenger in new[] { "Telegram", "discord", "TELEGRAM" })
+            Check($"selection from {messenger} starts in chat mode",
+                Workbench.SelectionAction(messenger, false, "превет") == ActionKind.Chat);
+        Check("empty copy fallback stays offline", Workbench.SelectionAction(null, false, null) == ActionKind.Chat);
+        Check("normal selection keeps proofreading", Workbench.SelectionAction("notepad", true, "превет") == ActionKind.Proofread);
+        Check("normal caret keeps draft mode", Workbench.SelectionAction("notepad", true, "") == ActionKind.Thought);
+        var server = new PendingChat();
+        using var http = new HttpClient(server) { BaseAddress = new Uri("http://127.0.0.1:11434/api/") };
+        var writer = new Writer("local", http);
+        var engine = new CorrectionEngine();
+        new Preferences().Apply(engine);
+        uint version = 1;
+        int reads = 0, writes = 0;
+        bool busy = false;
+        string value = "превет  @teh\r\n**ghbdtn** /спс в 15:40";
+        const string corrected = "привет  @teh\r\n**привет** /спс в 15:40";
+        ClipboardSession Session() => new(() => { reads++; return value; }, next =>
+        {
+            if (busy) return false;
+            writes++;
+            version++;
+            value = next;
+            return true;
+        }, () => version);
+        const Keys accept = Keys.Control | Keys.Shift | Keys.Enter;
+        using var capsule = new Capsule(writer, engine, "", null, ActionKind.Chat, Session());
+        var source = (TextBox)capsule.Controls.Find("Source", true).Single();
+        var result = (TextBox)capsule.Controls.Find("Result", true).Single();
+        var hint = capsule.Controls.Find("Hint", true).Single();
+        Check("chat preview reads once and writes nothing", reads == 1 && writes == 0 && source.Text == value && result.Text == corrected);
+        Check("chat layout at minimum and wider widths", HiddenFields.Layout(capsule, result));
+        var mode = capsule.Controls.Find("ActionMenu", true).Single();
+        Check("visible chat mode and reachable actions", mode.Text == "Для чата" &&
+            mode.ContextMenuStrip?.Items.Count == Enum.GetValues<ActionKind>().Length);
+        mode.ContextMenuStrip!.Items[(int)ActionKind.Proofread].PerformClick();
+        Check("proofreading stays available", mode.Text == Ui.Title(ActionKind.Proofread) && result.Text != corrected);
+        mode.ContextMenuStrip.Items[(int)ActionKind.Chat].PerformClick();
+        Check("return to message preview", mode.Text == "Для чата" && result.Text == corrected);
+        Check("chat processing stays offline even with a model configured",
+            capsule.ProcessText().IsCompletedSuccessfully && result.Text == corrected && server.Requests == 0);
+        Check("chat action cannot be routed to the model by the writer",
+            writer.RewriteAsync(ActionKind.Chat, value).IsCompletedSuccessfully && server.Requests == 0);
+        source.Text = "севодня  не смогу в 15:40";
+        Check("stale preview cleared", result.Text == "" && HiddenFields.Command(capsule, accept) && writes == 0);
+        Check("chat rerun via shortcut", HiddenFields.Command(capsule, Keys.Control | Keys.Enter) &&
+            result.Text == "сегодня  не смогу в 15:40" && server.Requests == 0);
+        busy = true;
+        Check("clipboard write error keeps preview open", HiddenFields.Command(capsule, accept) && !capsule.IsDisposed &&
+            writes == 0 && hint.Text.Contains("занят"));
+        busy = false;
+        value = "new item";
+        version++;
+        Check("changed clipboard not overwritten by shortcut", HiddenFields.Command(capsule, accept) &&
+            !capsule.IsDisposed && value == "new item" && writes == 0 && reads == 1 && hint.Text.Contains("изменил"));
+        Check("explicit copy can replace changed clipboard", capsule.CopyResult(true) &&
+            value == "сегодня  не смогу в 15:40" && writes == 1);
+        result.Text = "моя правка";
+        Check("accepted copy uses latest manual edit", HiddenFields.Command(capsule, accept) &&
+            value == "моя правка" && writes == 2 && reads == 1);
+        using var empty = new Capsule(writer, engine, "", null, ActionKind.Chat);
+        Check("missing selection suggests manual paste", empty.Controls.Find("Hint", true).Single().Text.Contains("Ctrl + V"));
+        foreach (var (input, explanation) in new[] { ("", "нет текста"), (new string('x', 65537), "65 536") })
+        {
+            value = input;
+            using var invalid = new Capsule(writer, engine, "", null, ActionKind.Chat, Session());
+            Check("clipboard " + explanation, invalid.Controls.Find("Hint", true).Single().Text.Contains(explanation)
+                && invalid.Controls.Find("Source", true).Single().Text == "" && writes == 2);
+        }
+        value = new string('x', 65536);
+        Check("clipboard exact size limit", Session().Read() == value);
+        var locked = new ClipboardSession(() => throw new System.Runtime.InteropServices.ExternalException(), _ => false, () => 1);
+        Check("clipboard busy at read", locked.Read() == "" && locked.Notice!.Contains("занят"));
+        var racing = new ClipboardSession(() => { version++; return "old"; }, _ => throw new Exception(), () => version);
+        Check("clipboard changed while reading", racing.Read() == "" && racing.Notice!.Contains("изменил"));
+        version = 0;
+        var unknown = Session();
+        unknown.Read();
+        Check("no blind overwrite when revision is unknown", unknown.Copy("test") != null && writes == 2);
     }
 
     private static void PendingRewrite()
@@ -263,6 +351,7 @@ internal static class Program
         Check("app style", settings.StyleFor("Notepad") == "ответь вежливо");
         Check("fallback style", settings.StyleFor("unknown") == "коротко");
         using var work = new Workbench(new Preferences());
+        Check("clipboard action available with hotkeys disabled", work.Controls.Find("FromClipboard", true).Single() is Button { Enabled: true });
         var editor = (TextBox)work.Controls.Find("Draft", true).Single();
         Check("main hidden native layout", HiddenFields.Layout(work, editor));
         editor.Text = "Лишнее крутой слово";
@@ -289,8 +378,6 @@ internal static class Program
         Check("capsule hidden native layout", HiddenFields.Layout(capsule, capsule.Controls.Find("Result", true).Single()));
         capsule.Preview(ActionKind.Shorten, 1);
         Check("local result in capsule", ((TextBox)capsule.Controls.Find("Result", true).Single()).Text == "Я не приду.");
-        using var prefs = new SettingsWindow(new Preferences());
-        Check("settings are separate from editing", prefs.Controls.Find("Snippets", true).Length == 1);
         using var mem = new MemoryWindow(memory, false);
         Check("empty pockets render", HiddenFields.Layout(mem, mem.Controls.Find("Preview", true).Single()));
         using var input2 = new TextBox();

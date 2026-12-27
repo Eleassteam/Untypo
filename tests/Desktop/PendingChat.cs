@@ -6,10 +6,12 @@ internal sealed class PendingChat : HttpMessageHandler
     private readonly TaskCompletionSource<HttpResponseMessage> reply = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private CancellationToken chatToken;
     public bool Cancelled => chatToken.IsCancellationRequested;
+    public int Requests { get; private set; }
     public void Timeout() => reply.SetException(new TaskCanceledException("Chat timed out"));
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
     {
+        Requests++;
         if (request.RequestUri?.AbsolutePath == "/api/tags")
             return Task.FromResult(new HttpResponseMessage
             {

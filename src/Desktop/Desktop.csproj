@@ -4,13 +4,15 @@
     <AssemblyName>untypo</AssemblyName>
     <RootNamespace>Untypo.Desktop</RootNamespace>
     <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationDefaultFont>Segoe UI, 10pt</ApplicationDefaultFont>
+    <ApplicationIcon>untypo.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Rules/Rules.csproj" />
+    <EmbeddedResource Include="untypo.ico" LogicalName="untypo.ico" />
     <ProjectReference Include="../Writing/Writing.csproj" />
-    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
     <InternalsVisibleTo Include="Desktop.Tests" />
   </ItemGroup>
 </Project>

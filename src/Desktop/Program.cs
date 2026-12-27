@@ -9,6 +9,8 @@ internal static class Program
         if (!first) return;
         ApplicationConfiguration.Initialize();
         var settings = Preferences.Load(out bool invalid);
-        Application.Run(new Workbench(settings, invalid));
+        using var workbench = new Workbench(settings, invalid);
+        workbench.StartTray();
+        Application.Run();
     }
 }

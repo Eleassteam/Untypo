@@ -6,6 +6,27 @@ internal static class ChatTypingTests
 {
     public static void Run(Action<string,bool> check)
     {
+        // CLR supplies the three IUnknown entries. Count the actual slots, including them.
+        static int Slot(string type,string method)
+        {
+            var api = typeof(BrowserText).GetNestedType(type,System.Reflection.BindingFlags.NonPublic)!;
+            return 3 + Array.FindIndex(api.GetMethods().OrderBy(m=>m.MetadataToken).ToArray(),m=>m.Name==method);
+        }
+        check("IAccessible2 states slot",Slot("Accessible2","States")==35);
+        check("IAccessibleText offsets and ranges",Slot("AccText","CaretOffset")==5 &&
+            Slot("AccText","Extents")==6 && Slot("AccText","SelectionCount")==7 &&
+            Slot("AccText","GetText")==10 && Slot("AccText","Length")==17);
+        var endBox = new System.Windows.Rect(782,932,1,19);
+        check("Firefox grants only editable multiline fields", BrowserText.Writable(0x1608,0x100004) &&
+            !BrowserText.Writable(0x2008,0x110004) && !BrowserText.Writable(0x1608,0x20110004) &&
+            !BrowserText.Writable(0x1608,0x110044) && !BrowserText.Writable(0x1608,0x110000) &&
+            !BrowserText.Writable(0x1600,0x110004));
+        check("Chromium aliases at the same visible caret in Codex and Discord",
+            ChatReader.SameVisualEnd([endBox],[endBox]) &&
+            !ChatReader.SameVisualEnd([endBox],[new System.Windows.Rect(775,932,1,19)]) &&
+            !ChatReader.SameVisualEnd([endBox],[new System.Windows.Rect(782,951,1,19)]) &&
+            !ChatReader.SameVisualEnd([],[]) && !ChatReader.SameVisualEnd([endBox,endBox],[endBox]) &&
+            !ChatReader.SameVisualEnd([System.Windows.Rect.Empty],[System.Windows.Rect.Empty]));
         check("Telegram composer metadata", ChatReader.IsComposer(Messenger.Telegram,"Qt","class Ui::InputField::Inner",
             ["class Ui::InputField","class Ui::RpWidget","class HistoryView::ChatWidget"]));
         check("Telegram search metadata rejected", !ChatReader.IsComposer(Messenger.Telegram,"Qt","class Ui::InputField::Inner",
@@ -19,6 +40,25 @@ internal static class ChatTypingTests
         var engine = new CorrectionEngine();
         new Preferences().Apply(engine);
         var session = new ChatSession(engine);
+        // Feed individual characters and editor updates that include the next word's first letter.
+        foreach (int batch in new[]{1,2,3})
+        {
+            string sample = "я провкрю, вмдитшь, не вск далекр сообщения ";
+            var state = new ChatDraft("editor","");
+            session.Observe(state);
+            foreach (var keys in sample.Chunk(batch))
+            {
+                state = state with { Text=state.Text+new string(keys) };
+                if (session.Observe(state) is not { } fix) continue;
+                state = state with { Text=Simulate(fix) };
+                session.Sent(fix);
+            }
+            check("several corrections per message at batch size "+batch,
+                state.Text=="я проверю, видишь, не все далеко сообщения ");
+            check("word order waits for confirmation "+batch,
+                session.Suggestion?.Result.Text=="я проверю, видишь, далеко не все сообщения ");
+            session.Reset();
+        }
         ChatDraft Field(string text, string id = "edit-1") => new(id, text);
         ChatChange? Type(string before, string now)
         {
@@ -30,6 +70,11 @@ internal static class ChatTypingTests
         foreach (var (before, suffix, correct) in new[]
         {
             ("превет", " ", "привет "), ("ghbdtn", "!", "привет!"),
+            ("Как дил", "а м", "Как дела м"), ("пирвет", "т ", "привет "),
+            ("как\u00a0дила", "\u00a0", "как\u00a0дела\u00a0"),
+            ("авотзамна", " ", "автозамена "), ("ghbdnt", " ", "привет "),
+            ("Доброеутро", "!", "Доброе утро!"),
+            ("превет", " teh ", "привет teh "), ("отвечаеш", "?", "отвечаешь?"),
             ("я незнаю", " п", "я не знаю п"), ("@teh я севодня", ",", "@teh я сегодня,"),
             ("**превет**", " ", "**привет** "), ("👋 cgfcb,", "j ", "👋 спасибо "),
             ("hello\r\nteh", "\u00a0", "hello\r\nthe\u00a0"), ("прев", "ет ми", "привет ми")
@@ -68,6 +113,10 @@ internal static class ChatTypingTests
         session.Sent(pending);
         check("cannot undo after unrelated input", session.Undo(Field("привет а")) == null);
         check("cannot undo in another field", session.Undo(Field("привет ", "edit-2")) == null);
+        session.Observe(Field("привет мир"));
+        check("verified undo keeps newly observed letters", session.Undo(Field("привет мир")) is { } keep &&
+            Simulate(keep) == "превет мир");
+        check("changing the suffix invalidates undo", session.Undo(new("other","привет мир","!")) == null);
         engine.Personal["пример"] = "yes\r\nnext";
         check("never emit a return from a personal rule", Type("пример", "пример ") == null);
         engine.Personal["пример"] = "yes\tno";
@@ -185,6 +234,70 @@ internal static class ChatTypingTests
             if (!task.IsCompleted) throw new TimeoutException();
             task.GetAwaiter().GetResult();
         }
+        {
+            var input = new FakeInput();
+            var engine = new CorrectionEngine();
+            var session = new LiveSession(engine);
+            var monitor = new ChatMonitor(engine, input, session.Decline);
+            var target = field with { App = Messenger.Editor };
+            for (int attempt = 1; attempt <= 2; attempt++)
+            {
+                input.Draft = new("one", "превет");
+                input.Stamp++;
+                Wait(monitor.Poll(target));
+                input.Draft = new("one", "превет ");
+                input.Stamp++;
+                Wait(monitor.Poll(target));
+                check("correct in app before undo " + attempt, input.Draft.Text == "привет ");
+                monitor.RequestUndo(target);
+                Wait(monitor.Poll(target));
+                check("restore in app before learning " + attempt, input.Draft.Text == "превет " &&
+                    engine.Ignored.Contains("превет") == (attempt == 2));
+            }
+            session.ApplyPreferences(new Preferences());
+            check("second external undo protects the full word, not the trimmed letter",
+                engine.Correct("превет севодня") == "превет сегодня" && !engine.Ignored.Contains("е"));
+            check("a fresh session does not store external drafts", new CorrectionEngine().Correct("превет") == "привет");
+        }
+        foreach (string mode in new[] {"click","dismiss","switch","changed","suffix","lost","pause","typing","disabled"})
+        {
+            var target = field with {App=Messenger.Editor};
+            var input = new FakeInput { Draft = new("pm","Я думаю что","завтра") };
+            var monitor = new ChatMonitor(new CorrectionEngine(),input);
+            Wait(monitor.Poll(target));
+            input.Draft = new("pm","Я думаю что\u00a0","завтра");
+            input.Stamp++;
+            Wait(monitor.Poll(target, hints: mode != "disabled"));
+            check("external suggestion waits for click " + mode, input.Writes==0 &&
+                (mode=="disabled" ? monitor.Suggestion==null : monitor.Suggestion?.Edit.After=="Я думаю, что"));
+            if (mode=="dismiss") monitor.Dismiss();
+            if (mode=="pause") monitor.Reset();
+            if (mode=="lost") input.Active=false;
+            if (mode=="changed") input.Draft=input.Draft with {Text="different"};
+            if (mode=="suffix") input.Draft=input.Draft with {Suffix="другое"};
+            if (mode=="switch") input.Draft=input.Draft with {Identity="other"};
+            if (mode=="typing") input.OnVerify=()=>input.Stamp++;
+            input.Stamp++;
+            Wait(monitor.Accept(target));
+            check("external acceptance " + mode, mode=="click"
+                ? input.Writes==1 && input.Draft==new ChatDraft("pm","Я думаю, что\u00a0","завтра")
+                : input.Writes==0);
+            if (mode=="click")
+            {
+                monitor.RequestUndo(target);
+                Wait(monitor.Poll(target));
+                check("external undo restores NBSP", input.Draft.Text=="Я думаю что\u00a0");
+            }
+        }
+        {
+            var mid=new ChatSession(new CorrectionEngine());
+            mid.Observe(new("pm","превет","мир"));
+            check("fix before caret preserves text after caret",mid.Observe(new("pm","превет ","мир"))?.Result ==
+                new ChatDraft("pm","привет ","мир"));
+            mid.Reset();
+            mid.Observe(new("pm","превет"," мир"));
+            check("moving across a separator cannot trigger a fix",mid.Observe(new("pm","превет ","мир"))==null);
+        }
         foreach (string state in new[] { "off", "ru", "en", "failed", "rejected", "different", "lost", "late",
             "manual input", "pause", "typo", "held" })
         {
@@ -227,6 +340,25 @@ internal static class ChatTypingTests
             input.Now += 95;
             Wait(monitor.Poll(field));
             check("delayed text after the last key release", input.Writes == 1 && input.Draft.Text == "привет ");
+        }
+        {
+            var input = new FakeInput();
+            var monitor = new ChatMonitor(new CorrectionEngine(), input);
+            var target = field with { App = Messenger.Browser };
+            Wait(monitor.Poll(target));
+            input.Stamp = 920;
+            Wait(monitor.Poll(target)); // UIA is still one update behind at 80ms.
+            input.Now += 95;
+            input.Draft = new("one", "превет ");
+            Wait(monitor.Poll(target));
+            check("delayed browser text after the first timer interval", input.Writes == 1 && input.Draft.Text == "привет ");
+            input.Stamp = 1020;
+            Wait(monitor.Poll(target));
+            input.Now += 95;
+            Wait(monitor.Poll(target));
+            int reads = input.Reads;
+            Wait(monitor.Poll(target));
+            check("one retry only for unchanged text", reads == input.Reads && input.Writes == 1);
         }
         {
             var input = new FakeInput { Draft = null };

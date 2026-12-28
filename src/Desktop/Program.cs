@@ -18,7 +18,9 @@ internal static class Program
         if (!invalid && args is ["--chats"]) settings.EnableChats();
         using var workbench = new Workbench(settings, invalid);
         workbench.StartTray();
-        StartupBadge.ShowOnce(false);
+        if (args.Length == 0 && !invalid && Preferences.FirstRun)
+            workbench.BeginInvoke(workbench.Welcome);
+        else StartupBadge.ShowOnce(false);
         Application.Run();
     }
 }

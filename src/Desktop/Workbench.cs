@@ -10,10 +10,12 @@ internal sealed partial class Workbench : Form
     private readonly CorrectionEngine engine = new();
     private readonly LiveSession live;
     private readonly ChatMonitor chat;
+    private readonly ExternalHint external = new();
+    private (nint Window,nint Control,uint Pid) lastFocus;
     private readonly TextBox draft = Area("Draft", Loc.T("DraftAutomation"));
     private readonly Label status = Note("");
     private readonly DraftButton pause, pockets, fromClipboardBtn, capsuleBtn, fixBtn, undoBtn;
-    private readonly DraftButton versionsBtn, settingsBtn, editBtn, minimizeBtn, maximizeBtn, closeBtn;
+    private readonly DraftButton versionsBtn, settingsBtn, editBtn, minimizeBtn, maximizeBtn, closeBtn, grammarBtn;
     private readonly ContextMenuStrip editMenu = Ui.TrayMenu();
     private readonly ToolTip tips = new() { ShowAlways = true, InitialDelay = 350 };
     private readonly ToolStripMenuItem menuCommands = new(), menuSettings = new(), menuPause = new(), menuExit = new();
@@ -33,7 +35,7 @@ internal sealed partial class Workbench : Form
         this.invalidFile = invalidFile;
         Graphite(this);
         live = new(engine);
-        chat = new(engine, new WindowsChatInput());
+        chat = new(engine, new WindowsChatInput(), live.Decline);
         live.ApplyPreferences(options);
         Text = Loc.T("DraftTitle");
         KeyPreview = true;
@@ -62,17 +64,19 @@ internal sealed partial class Workbench : Form
         fixBtn = Tool("Fix", () => Transform(engine.Correct));
         undoBtn = Tool("Undo", Undo);
         versionsBtn = Tool("History", () => OpenMemory(true));
+        grammarBtn = Tool("Grammar", () => _ = ReviewDraft());
         settingsBtn = Tool("Settings", Configure);
         editBtn = Tool("Edit", ShowEditMenu);
         minimizeBtn = Tool("Minimize", () => WindowState = FormWindowState.Minimized);
         maximizeBtn = Tool("Maximize", ToggleWindowSize);
         closeBtn = Tool("Close", Hide);
         SetupEditor();
+        SetupHints();
         draft.MouseDown += StartReply;
         draft.MouseMove += MoveReply;
         draft.MouseUp += EndReply;
         KeyUp += (_, e) => { if (e.KeyCode == Keys.Menu && wheelSource != null) FinishWheel(true); };
-        Deactivate += (_, _) => { FinishWheel(false); replyAnchor = null; };
+        Deactivate += (_, _) => { StopHints(); FinishWheel(false); replyAnchor = null; };
         tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) OpenPanel(); };
         tray.ContextMenuStrip = TrayMenu();
         menuCommands.Text = Loc.T("TrayCommands"); menuCommands.Click += (_, _) => OpenPanel();
@@ -108,6 +112,8 @@ internal sealed partial class Workbench : Form
 
     private void Localize()
     {
+        StopHints();
+        grammarBtn.Text = Loc.T("CheckGrammar");
         Text = Loc.T("DraftTitle");
         draft.AccessibleName = Loc.T("DraftAutomation");
         draft.PlaceholderText = Loc.T("DraftPlaceholder");
@@ -153,7 +159,9 @@ internal sealed partial class Workbench : Form
     {
         if (disposing)
         {
+            StopHints();
             chat.Reset();
+            external.Dispose();
             if (IsHandleCreated) bridge?.Configure(Handle, false);
             if (filter != null) Application.RemoveMessageFilter(filter);
             tick.Dispose();
@@ -178,25 +186,92 @@ internal sealed partial class Workbench : Form
     private void Poll()
     {
         if (busy || paused || !options.Automatic || wheelSource != null || replyAnchor != null)
-        { chat.Reset(); return; }
-        if (!options.External && !options.ChatTyping && !options.GeneralTyping && !draft.Focused) { live.Reset(); chat.Reset(); return; }
+        { external.Clear(); chat.Reset(); return; }
+        if (!options.External && !options.ChatTyping && !options.GeneralTyping && !draft.Focused) { external.Clear(); live.Reset(); chat.Reset(); return; }
         var origin = NativeField.Focus();
+        if (origin != lastFocus) { external.Clear(); lastFocus = origin; }
         if (DesktopInput.ChatTargetFor(options, origin) is { } target)
         {
             live.Reset();
-            _ = chat.Poll(target, options.FollowLayout);
+            _ = PollEditor(target);
             return;
         }
         chat.Reset();
         var current = bridge?.Current(options, origin);
-        if (current == null) { live.Reset(); return; }
-        if (!live.Observe(current, true)) return;
+        if (current == null) { external.Clear(); live.Reset(); return; }
+        bool changed;
+        try
+        {
+            if (current.Handle != draft.Handle)
+                engine.Mode = (Preferences.IsCodex(bridge!.Origin(current)) ? options.CodexMode : options.EditorMode) ?? options.Mode;
+            changed = live.Observe(current,true);
+        }
+        finally { engine.Mode = options.Mode; }
+        if (current.Handle != draft.Handle && options.ShowHints && live.Suggestion is { } edit)
+        {
+            external.Offer(origin.Window,NativeField.Caret(current.Handle),edit,() =>
+            {
+                if (!paused && !busy && options.Automatic && options.ShowHints && NativeField.Focus() == origin &&
+                    bridge?.Current(options,origin) == current) live.Accept(current,true);
+            });
+        }
+        else if (current.Handle != draft.Handle && options.ShowHints && live.Feedback is { } note)
+        {
+            external.Offer(origin.Window,NativeField.Caret(current.Handle),note,() =>
+            {
+                if (busy || paused || NativeField.Focus() != origin || live.Feedback != note ||
+                    bridge?.Current(options,origin) is not { } fresh) return;
+                if (note.Before == note.After) SaveException(note.Before);
+                else TryUndo(fresh);
+            },true);
+        }
+        else external.Clear();
+        if (current.Handle == draft.Handle) UpdateHints(current, changed);
+        if (!changed) return;
         KeyboardLayout.Request(origin, live.Language);
-        status.Text = Loc.T("StatusFixed");
+        status.Text = current.Handle == draft.Handle && live.Feedback is { } feedback
+            ? feedback.Before + " → " + feedback.After + "    ·    " + Loc.T("UndoButton")
+            : Loc.T("StatusFixed");
+    }
+
+    private void SaveException(string word)
+    {
+        if (!invalidFile && options.Remember(word,null,options.Save))
+        {
+            chat.Reset();
+            live.ApplyPreferences(options);
+            status.Text = Loc.T("HintSaved");
+        }
+        else status.Text = Loc.T("StatusSaveFailed");
+    }
+
+    private async Task PollEditor(ChatTarget target)
+    {
+        await chat.Poll(target,options.FollowLayout,options.ShowHints,options.For(target));
+        if (IsDisposed || Disposing || busy || paused || !target.Focused) return;
+        if (options.ShowHints && chat.Feedback is { } note)
+        {
+            external.Offer(target.Window,chat.Anchor,note,() =>
+            {
+                if (busy || paused || chat.Feedback != note ||
+                    DesktopInput.ChatTargetFor(options,NativeField.Focus()) != target) return;
+                if (note.Before == note.After) SaveException(note.Before);
+                else chat.RequestUndo(target);
+            },true);
+            return;
+        }
+        if (!options.ShowHints || chat.Suggestion is not { } suggestion) { external.Clear(); return; }
+        external.Offer(target.Window,chat.Anchor,suggestion.Edit,() =>
+        {
+            if (!paused && !busy && options.ShowHints && chat.Suggestion == suggestion &&
+                DesktopInput.ChatTargetFor(options,NativeField.Focus()) == target) _ = chat.Accept(target);
+        });
     }
 
     private void TogglePause()
     {
+        external.Clear();
+        StopHints();
         paused = !paused;
         chat.Reset();
         RefreshTimer();
@@ -215,11 +290,15 @@ internal sealed partial class Workbench : Form
 
     private void BeginBusy()
     {
+        external.Clear();
+        StopHints();
         busy = true;
         chat.Reset();
     }
 
-    private void OpenPanel(bool settings = false)
+    internal void Welcome() => OpenPanel(true,true);
+
+    private void OpenPanel(bool settings = false, bool welcome = false)
     {
         if (busy) return;
         BeginBusy();
@@ -228,7 +307,7 @@ internal sealed partial class Workbench : Form
         try
         {
             var panel = new TrayPanel(options, paused, System.Windows.SystemParameters.ClientAreaAnimation);
-            action = panel.Open(settings);
+            action = panel.Open(settings,welcome);
             if (panel.Saved is { } changed)
             {
                 options = changed;
@@ -268,6 +347,9 @@ internal sealed partial class Workbench : Form
         if (!live.Undo(field, field.Handle != draft.Handle)) return false;
         status.Text = live.Learned == null ? Loc.T("StatusAutoUndone") : Loc.T("StatusAutoLearned");
         if (field.Handle == draft.Handle) draft.Focus();
+        if (field.Handle == draft.Handle && live.Learned is { } learned && options.ShowHints &&
+            learned.All(char.IsLetter) && NativeField.Read(draft.Handle) is { } restored)
+            Offer(restored, new(0, learned, learned), HintPurpose.Exception, Loc.T("HintExcept"));
         return true;
     }
 
@@ -404,6 +486,7 @@ internal sealed partial class Workbench : Form
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keys)
     {
+        if (HandleHintKey(keys)) return true;
         if (keys == (Keys.Control | Keys.E)) { ShowEditMenu(); return true; }
         if (keys == Keys.Escape && (wheelSource != null || replyAnchor != null))
         {

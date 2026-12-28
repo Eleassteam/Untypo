@@ -76,8 +76,8 @@
   <data name="WritingAppStyleLabel" xml:space="preserve"><value>Стиль для приложения, например notepad=Пиши кратко</value></data>
   <data name="StylesAutomation" xml:space="preserve"><value>Стиль для приложения</value></data>
   <data name="ChatsTitle" xml:space="preserve"><value>Где исправлять текст</value></data>
-  <data name="ChatsSubtitle" xml:space="preserve"><value>untypo читает текст активного поля. Включайте доступ только там, где нет секретов.</value></data>
-  <data name="ChatsNote" xml:space="preserve"><value>В браузере этот режим действует на всех сайтах с совместимыми редакторами. Для отдельных сайтов используйте расширение.</value></data>
+  <data name="ChatsSubtitle" xml:space="preserve"><value>Untypo читает активное поле. Не давайте доступ к секретным данным.</value></data>
+  <data name="ChatsNote" xml:space="preserve"><value>Доступ к браузеру действует на всех сайтах. Для отдельных сайтов есть расширение.</value></data>
   <data name="ChatsDemoBefore" xml:space="preserve"><value>превет</value></data>
   <data name="ChatsDemoAfter" xml:space="preserve"><value>привет</value></data>
   <data name="CancelButton" xml:space="preserve"><value>Отмена</value></data>
@@ -217,8 +217,8 @@
   <data name="WriterChangedStart" xml:space="preserve"><value>Модель изменила начало текста.</value></data>
   <data name="WriterTimeout" xml:space="preserve"><value>Ollama не успела ответить.</value></data>
   <data name="WriterOllamaError" xml:space="preserve"><value>Не удалось получить ответ от Ollama.</value></data>
-  <data name="OptBrowsers" xml:space="preserve"><value>Браузеры · редакторы на сайтах</value></data>
-  <data name="OptAllApps" xml:space="preserve"><value>Все остальные приложения, включая Codex</value></data>
+  <data name="OptBrowsers" xml:space="preserve"><value>Браузеры</value></data>
+  <data name="OptAllApps" xml:space="preserve"><value>Остальные редакторы</value></data>
   <data name="OptDictionaryOnly" xml:space="preserve"><value>Опечатки только по словарю</value></data>
   <data name="DictionaryOnlyHint" xml:space="preserve"><value>Точные замены и раскладка сохранятся. Подбор похожих слов отключится.</value></data>
   <data name="StatusApps" xml:space="preserve"><value>Другие приложения</value></data>
@@ -229,4 +229,62 @@
   <data name="DraftRestore" xml:space="preserve"><value>Восстановить</value></data>
   <data name="DraftHide" xml:space="preserve"><value>Скрыть черновик</value></data>
   <data name="DraftCount" xml:space="preserve"><value>Символов: {0}</value></data>
+  <data name="OptHints" xml:space="preserve"><value>Подсказки у курсора в разрешённых окнах</value></data>
+  <data name="HintExplain" xml:space="preserve"><value>В приложениях нажмите на подсказку. В черновике также работают Tab, Esc и F7.</value></data>
+  <data name="ExternalHint" xml:space="preserve"><value>Нажмите, чтобы исправить</value></data>
+  <data name="CheckGrammar" xml:space="preserve"><value>Грамматика</value></data>
+  <data name="NextHint" xml:space="preserve"><value>Дальше</value></data>
+  <data name="HintType" xml:space="preserve"><value>Вариант правки</value></data>
+  <data name="HintAccepted" xml:space="preserve"><value>Правка внесена. Ctrl + Z для отмены.</value></data>
+  <data name="HintPersonal" xml:space="preserve"><value>Запомнить замену?</value></data>
+  <data name="HintExcept" xml:space="preserve"><value>Всегда оставлять это слово?</value></data>
+  <data name="HintSaved" xml:space="preserve"><value>Сохранено в настройках словаря.</value></data>
+  <data name="CheckWorking" xml:space="preserve"><value>Проверяю на компьютере… Esc отменяет проверку.</value></data>
+  <data name="CheckEmpty" xml:space="preserve"><value>Сначала введите текст для проверки.</value></data>
+  <data name="CheckLarge" xml:space="preserve"><value>Выделите для проверки до 12 000 символов.</value></data>
+  <data name="CheckNone" xml:space="preserve"><value>Для этого текста предложений нет.</value></data>
+  <data name="CheckStopped" xml:space="preserve"><value>Проверка закрыта.</value></data>
+  <data name="CheckBasic" xml:space="preserve"><value>Только быстрая проверка. Проверьте папку LanguageTool и Java.</value></data>
+  <data name="CheckProgress" xml:space="preserve"><value>{0} из {1}   ·   Ctrl + → дальше   ·   Esc закрывает</value></data>
+  <data name="CheckDone" xml:space="preserve"><value>Проверка завершена.</value></data>
+  <data name="HintAccept" xml:space="preserve"><value>Принять</value></data>
+  <data name="HintDismiss" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="CheckHint" xml:space="preserve"><value>F7 проверяет выделение или черновик локально через LanguageTool.</value></data>
+  <data name="TabTools" xml:space="preserve"><value>Сервис</value></data>
+  <data name="ModeLabel" xml:space="preserve"><value>Общий режим</value></data>
+  <data name="UseGlobal" xml:space="preserve"><value>Общий режим</value></data>
+  <data name="ModeBalanced" xml:space="preserve"><value>Сбалансированный</value></data>
+  <data name="ModeCautious" xml:space="preserve"><value>Осторожный</value></data>
+  <data name="ModeAggressive" xml:space="preserve"><value>Агрессивный</value></data>
+  <data name="ModeNote" xml:space="preserve"><value>Осторожный чаще спрашивает, агрессивный чаще правит короткие слова.</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>Первый запуск</value></data>
+  <data name="WelcomeExample" xml:space="preserve"><value>превет → {0}     ·     ghbdtn → {1}</value></data>
+  <data name="WelcomeInfo" xml:space="preserve"><value>Выберите режим и приложения. Доступ появится после сохранения.</value></data>
+  <data name="LTReady" xml:space="preserve"><value>Java и LanguageTool найдены. В черновике нажмите F7.</value></data>
+  <data name="LTBasic" xml:space="preserve"><value>Работают встроенные правила.</value></data>
+  <data name="LTJava" xml:space="preserve"><value>Установите Java и задайте JAVA_HOME.</value></data>
+  <data name="LTJar" xml:space="preserve"><value>Положите папку LanguageTool-6.5 рядом с untypo.exe.</value></data>
+  <data name="RefreshLT" xml:space="preserve"><value>Проверить</value></data>
+  <data name="BackupTitle" xml:space="preserve"><value>Копия настроек</value></data>
+  <data name="IncludePersonal" xml:space="preserve"><value>Включить личные замены, исключения и сниппеты</value></data>
+  <data name="BackupRisk" xml:space="preserve"><value>Записи попадут в файл открытым текстом. Проверьте их на секреты.</value></data>
+  <data name="BackupPrivacy" xml:space="preserve"><value>Без черновиков, истории и разрешений на доступ.</value></data>
+  <data name="ExportFile" xml:space="preserve"><value>Экспорт</value></data>
+  <data name="ImportFile" xml:space="preserve"><value>Импорт</value></data>
+  <data name="SavedFile" xml:space="preserve"><value>Файл сохранён на этом компьютере.</value></data>
+  <data name="Imported" xml:space="preserve"><value>Проверьте настройки и словарь перед сохранением.</value></data>
+  <data name="InvalidFile" xml:space="preserve"><value>Проверьте формат файла и доступ к нему.</value></data>
+  <data name="Diagnostics" xml:space="preserve"><value>Отчёт об ошибке</value></data>
+  <data name="SaveReport" xml:space="preserve"><value>Сохранить отчёт</value></data>
+  <data name="ReportNotice" xml:space="preserve"><value>В отчёте только тестовый пример. Файл никуда не отправляется.</value></data>
+  <data name="BadEdit" xml:space="preserve"><value>Лишняя правка</value></data>
+  <data name="MissedEdit" xml:space="preserve"><value>Пропуск</value></data>
+  <data name="BadLayout" xml:space="preserve"><value>Раскладка</value></data>
+  <data name="BadHint" xml:space="preserve"><value>Подсказка</value></data>
+  <data name="BadUndo" xml:space="preserve"><value>Отмена</value></data>
+  <data name="Slow" xml:space="preserve"><value>Задержка</value></data>
+  <data name="ClickUndo" xml:space="preserve"><value>Нажмите для отмены</value></data>
+  <data name="UndoHint" xml:space="preserve"><value>Отменить замену</value></data>
+  <data name="AppLabel" xml:space="preserve"><value>Приложение</value></data>
+  <data name="ProblemLabel" xml:space="preserve"><value>Проблема</value></data>
 </root>

@@ -11,9 +11,9 @@ node --test tests/browser/*.test.cjs
 dotnet msbuild package.proj -t:Package
 ```
 
-The package target writes a framework-dependent desktop folder and an unpacked extension under `artifacts/0.6.0-alpha/`, plus `Untypo-Portable-0.6.0-alpha-x64.zip` and `Untypo-Browser-0.6.0-alpha.zip`. Always package from a clean build directory. The extension has its own manifest version. You can also load `browser/` directly in Chromium developer mode.
+The package target writes a framework-dependent desktop folder and an unpacked extension under `artifacts/0.7.0-preview.8/`, plus `Untypo-Portable-0.7.0-preview.8-x64.zip` and `Untypo-Browser-0.7.0-preview.8.zip`. Always package from a clean build directory. The extension has its own manifest version. You can also load `browser/` directly in Chromium developer mode.
 
-For a local release check, extract both ZIPs into new folders. Confirm that `ru/Untypo.Localization.resources.dll` is present on Windows and `manifest.json` is at the root of the browser archive. Both should contain LICENSE, NOTICE and THIRD_PARTY_NOTICES.md. Compare the files with the build folders and record hashes with `Get-FileHash -Algorithm SHA256 artifacts\0.6.0-alpha\*.zip`.
+For a local release check, extract both ZIPs into new folders. Confirm that `ru/Untypo.Localization.resources.dll` is present on Windows and `manifest.json` is at the root of the browser archive. Both should contain LICENSE, NOTICE and THIRD_PARTY_NOTICES.md. Compare the files with the build folders and record hashes with `Get-FileHash -Algorithm SHA256 artifacts\0.7.0-preview.8\*.zip`.
 
 ## Visual checks
 

@@ -4,7 +4,8 @@
   const { origin } = location;
   const { createEditor, typedBoundary, codeWidth } = untypoEngine;
   const { safeField, apply, canUndo, reverse } = untypoFields;
-  let edit, undo, generation = 0;
+  let edit, undo, generation = 0, hintsEnabled = true, russian = false;
+  let dismiss = () => {};
   // Only explicit undos contribute. Keep words in this document, never in site storage.
   const declined = new Map();
 
@@ -61,7 +62,12 @@
   function snapshot(field) {
     if (!supported(field) || !field.isConnected || field !== document.activeElement || field.disabled || field.readOnly) return null;
     const form = field.form || field.closest("form");
-    if (field.closest('pre,code,[role="code"],[data-private],[data-sensitive],[aria-readonly=true],[aria-disabled=true],.CodeMirror,.monaco-editor,.ProseMirror,[data-lexical-editor],[data-slate-editor]') ||
+    const pm = field.closest(".ProseMirror");
+    // Admit only a focused editable root. plainSnapshot still requires plain
+    // text/paragraphs, rejecting marks, nested editors, code and embedded objects.
+    if (pm && (pm !== field || !field.isContentEditable ||
+        field.getAttribute("contenteditable") !== "true")) return null;
+    if (field.closest('pre,code,[role="code"],[data-private],[data-sensitive],[aria-readonly=true],[aria-disabled=true],.CodeMirror,.monaco-editor,[data-lexical-editor],[data-slate-editor]') ||
         form?.querySelector('input[type=password], [autocomplete*="cc-"], [autocomplete*="one-time-code"]')) return null;
     const kind = field.isContentEditable ? "plain" : field.localName;
     if (!readable(field, kind)) return null;
@@ -90,14 +96,176 @@
     return true;
   }
 
-  function onInput(e) {
+  function caretBox(state, root) {
+    const {field, node, caret, text} = state;
+    const rect = field.getBoundingClientRect();
+    if (node) {
+      const range = document.createRange();
+      range.setStart(node, caret);
+      range.collapse(true);
+      const anchor = range.getBoundingClientRect();
+      if (anchor.height) return anchor;
+      return rect;
+    }
+    // Temporary mirror inside the closed shadow root. It is gone before paint.
+    const mirror = document.createElement("div"), style = getComputedStyle(field);
+    mirror.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;box-sizing:border-box;left:0;top:0;";
+    for (const name of ["font","lineHeight","letterSpacing","padding","wordSpacing","tabSize","textIndent","direction","textAlign","textTransform"])
+      mirror.style[name] = style[name];
+    mirror.style.width = field.clientWidth + "px";
+    mirror.style.whiteSpace = field.localName === "input" || field.wrap === "off" ? "pre" : "pre-wrap";
+    mirror.style.overflowWrap = "break-word";
+    const marker = document.createElement("span");
+    marker.textContent = "\u200b";
+    mirror.append(text.slice(0,caret),marker, text.slice(caret));
+    root.append(mirror);
+    const mark = marker.getBoundingClientRect();
+    mirror.remove();
+    const x = rect.left + field.clientLeft + mark.left - field.scrollLeft;
+    const y = field.localName === "input" ? rect.top + (rect.height - mark.height)/2 :
+      rect.top + field.clientTop + mark.top - field.scrollTop;
+    return {left:x,top:y,bottom:y+mark.height};
+  }
+
+  // No field contents are persisted. Save only the single explicitly accepted word.
+  async function exclude(word) {
+    const ticket = generation;
+    const current = (await chrome.storage.local.get(origin))[origin];
+    if (!edit || ticket !== generation || !current || !/^[a-zа-яё]{1,40}$/iu.test(word)) return;
+    const ignored = ((current.ignored || "") + " " + word).trim();
+    if (ignored.length <= 2500) await chrome.storage.local.set({[origin]:{...current,ignored}});
+  }
+
+  function restore(state) {
+    dismiss();
+    const saved = undo;
     undo = null;
-    if (!chrome.runtime?.id || !edit || !supported(e.target) || !typedBoundary(e)) return;
+    const restored = reverse(state,saved,change => replace(state,change));
+    if (restored && saved.before.length <= 64 && !saved.before.startsWith("/")) {
+      const word = saved.before.toLowerCase();
+      if (declined.size >= 128 && !declined.has(word)) declined.clear();
+      declined.set(word, (declined.get(word) || 0) + 1);
+      if (declined.get(word) === 2 && hintsEnabled && /^[a-zа-яё]{1,40}$/iu.test(word)) {
+        const fresh = snapshot(state.field);
+        if (fresh) suggest(fresh,saved,"exception");
+      }
+    }
+    return restored;
+  }
+
+  function receipt(saved) {
+    if (!document.documentElement || !hintsEnabled || !saved || !/^[a-zа-яё]{1,40}$/iu.test(saved.before) ||
+        !/^[a-zа-яё ]{1,40}$/iu.test(saved.after)) return;
+    // Avoid flashing feedback while the next word is already being typed.
+    const timer = setTimeout(() => {
+      if (!edit || saved !== undo) return;
+      const now = snapshot(saved.field);
+      if (canUndo(now,saved)) suggest(now,saved,"undo");
+    },270);
+    dismiss = () => clearTimeout(timer);
+  }
+
+  function suggest(state, change, action = "accept") {
+    if (!document.documentElement || !document.hasFocus() || state.text.length > 12000) return;
+    const host = document.createElement("div");
+    host.style.cssText = "all:initial!important;position:fixed!important;z-index:2147483647!important;visibility:hidden!important;left:0!important;top:0!important";
+    const root = host.attachShadow({mode:"closed"});
+    const wrap = document.createElement("div"), applyBtn = document.createElement("button"),
+      close = document.createElement("button"), badge = document.createElement("kbd");
+    wrap.style.cssText = "display:flex;align-items:center;gap:10px;box-sizing:border-box;max-width:min(440px,calc(100vw - 16px));padding:7px 10px 7px 15px;background:#1e1e22;color:#f7f7fa;border:1px solid #494950;border-radius:11px;box-shadow:0 6px 22px #0003;font:14px/1.4 Segoe UI,system-ui,sans-serif;color-scheme:dark";
+    wrap.setAttribute("role","status");
+    applyBtn.textContent = action === "undo" ? change.before + " → " + change.after :
+      action === "exception" ? change.before : change.after;
+    close.textContent = "×";
+    badge.textContent = action === "undo" ? (russian ? "Отменить" : "Undo") :
+      action === "exception" ? (russian ? "В исключения" : "Always keep") : "Tab";
+    badge.style.cssText = "padding:2px 7px;border:1px solid #56565d;border-radius:5px;color:#d9d9de;font:12px Segoe UI,sans-serif;cursor:pointer";
+    for (const btn of [applyBtn,close]) {
+      btn.type = "button";
+      btn.tabIndex = -1;
+      btn.style.cssText = "background:none;color:inherit;border:0;cursor:pointer;font:600 15px/1.4 Segoe UI,system-ui,sans-serif;padding:5px 1px;overflow-wrap:anywhere;text-align:left";
+    }
+    close.setAttribute("aria-label",russian ? "Закрыть (Esc)" : "Close (Esc)");
+    close.style.cssText += ";font:20px/1 Segoe UI;color:#b8b8c2;padding:4px;flex:none";
+    wrap.append(applyBtn,badge,close);
+    root.append(wrap);
+    document.documentElement.append(host);
+    const anchor = caretBox(state, root), size = wrap.getBoundingClientRect();
+    const left = Math.min(innerWidth-size.width-8, Math.max(8,anchor.left-15));
+    const top = anchor.bottom+size.height+12 < innerHeight ? anchor.bottom+6 : anchor.top-size.height-6;
+    if (top < 0 || top+size.height > innerHeight || left < 0) { host.remove(); return; }
+    host.style.setProperty("left",left+"px","important");
+    host.style.setProperty("top",top+"px","important");
+    host.style.setProperty("visibility","visible","important");
+    const controller = new AbortController(), signal = controller.signal;
+    const timer = setTimeout(hide,action === "undo" ? 3000 : 15000);
+    function hide() {
+      clearTimeout(timer);
+      controller.abort();
+      host.remove();
+      if (dismiss === hide) dismiss = () => {};
+    }
+    dismiss = hide;
+    function valid() {
+      const now = snapshot(state.field);
+      return edit && host.isConnected && now && now.node === state.node && now.parent === state.parent &&
+        now.text === state.text && now.caret === state.caret && now.previousWidth === state.previousWidth &&
+        now.maxLength === state.maxLength && document.hasFocus();
+    }
+    function accept() {
+      const current = valid();
+      hide();
+      if (!current) return;
+      if (action === "undo" && undo === change) restore(state);
+      else if (action === "exception") exclude(change.before).catch(() => {});
+      else if (action === "accept") undo = apply(state,change,patch => replace(state,patch));
+    }
+    wrap.addEventListener("mousedown", e => e.preventDefault());
+    wrap.addEventListener("click", e => {
+      if (!e.isTrusted) return;
+      if (e.target === close) hide(); else accept();
+    });
+    state.field.addEventListener("keydown", e => {
+      if (!e.isTrusted) return;
+      // An undo receipt or permanent choice must never consume Tab.
+      if (action !== "accept") return hide();
+      if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+        !["Tab","Escape"].includes(e.key) || !valid()) return hide();
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.key === "Tab") accept(); else hide();
+    }, {capture:true,signal});
+    for (const type of ["blur","compositionstart","pointerdown"])
+      state.field.addEventListener(type, hide, {signal});
+    for (const type of ["blur","resize","scroll","pagehide"])
+      window.addEventListener(type,hide,{capture:true,signal});
+    document.addEventListener("selectionchange", () => { if (!valid()) hide(); }, {signal});
+  }
+
+  function onInput(e) {
+    dismiss();
+    const last = undo;
+    undo = null;
+    if (!chrome.runtime?.id || !edit || !supported(e.target)) return;
+    if (last && last.field === e.target && e.isTrusted && !e.isComposing &&
+        e.inputType === "insertText" && e.data?.length === 1 && (last.tail || 0) < 48) {
+      const current = snapshot(e.target), next = {...last,tail:(last.tail || 0)+1};
+      if (canUndo(current,next) && current.text[current.caret-1] === e.data) undo = next;
+    }
+    if (!typedBoundary(e)) return;
     const state = snapshot(e.target);
     if (!state) return;
     const change = edit(state.text, state.caret, state.previousWidth);
-    if (change && declined.get(change.before.toLowerCase()) !== 2)
+    if (change && declined.get(change.before.toLowerCase()) !== 2) {
       undo = apply(state, change, patch => replace(state, patch));
+      receipt(undo);
+      return;
+    }
+    if (change || ![" ","\u00a0",".","!","?",","].includes(e.data)) return;
+    const hint = edit.hint(state.text,state.caret,state.previousWidth);
+    if (hint && declined.get(hint.before.toLowerCase()) !== 2 &&
+        (state.maxLength < 0 || state.text.length + hint.after.length - hint.before.length <= state.maxLength))
+      suggest(state,hint);
   }
 
   chrome.runtime.onMessage.addListener((action, sender, reply) => {
@@ -107,14 +275,7 @@
       reply({ origin, active: !!edit, canUndo: canUndo(state, undo) });
       return;
     }
-    const saved = undo;
-    undo = null;
-    const restored = reverse(state, saved, change => replace(state, change));
-    if (restored && saved.before.length <= 64 && !saved.before.startsWith("/")) {
-      const word = saved.before.toLowerCase();
-      declined.set(word, (declined.get(word) || 0) + 1);
-    }
-    reply(restored);
+    reply(restore(state));
   });
 
   function onFocus(event) {
@@ -122,6 +283,7 @@
   }
 
   async function configure() {
+    dismiss();
     const request = ++generation;
     edit = undo = null;
     document.removeEventListener("input", onInput);
@@ -130,6 +292,8 @@
     if (!settings) return;
     const dictionary = await chrome.runtime.sendMessage("dictionary");
     if (!dictionary || request !== generation) return;
+    hintsEnabled = settings.hints !== false;
+    russian = (settings.language || chrome.i18n?.getUILanguage?.() || "en").startsWith("ru");
     edit = createEditor(dictionary, settings);
     document.addEventListener("input", onInput);
     document.addEventListener("focusin", onFocus);

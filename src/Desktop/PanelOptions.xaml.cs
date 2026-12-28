@@ -50,6 +50,7 @@ internal partial class PanelOptions : C.UserControl
     {
         InitializeComponent();
         BuildLanguageItems();
+        SetUpTools();
         LanguageBox.SelectionChanged += LanguageSelected;
         LanguageBox.PreviewMouseLeftButtonDown += LanguageMouseDown;
         Loc.LanguageChanged += OnLanguageChanged;
@@ -87,6 +88,7 @@ internal partial class PanelOptions : C.UserControl
     private void OnLanguageChanged()
     {
         BuildLanguageItems();
+        RefreshTools();
         if (modelRulesOnly) Model.Text = RulesOnlyText;
         if (!validationError) Notice.Text = PageNotice(Active);
     }
@@ -96,6 +98,7 @@ internal partial class PanelOptions : C.UserControl
     internal void LoadValues(Preferences values, bool motion)
     {
         initial = values;
+        LoadTools(values,motion);
         Auto.Load(values.Automatic, motion);
         Layout.Load(values.AutoLayout, motion);
         Follow.Load(values.FollowLayout, motion);
@@ -105,6 +108,7 @@ internal partial class PanelOptions : C.UserControl
         AllApps.Load(values.AllApps, motion);
         Browsers.Load(values.Browsers, motion);
         DictionaryOnly.Load(values.DictionaryOnly, motion);
+        ShowHints.Load(values.ShowHints, motion);
         Hotkeys.Load(values.Hotkeys, motion);
         Drafts.Load(values.KeepDrafts, motion);
         Apps.Text = values.Applications;
@@ -119,7 +123,7 @@ internal partial class PanelOptions : C.UserControl
         LanguageBox.SelectedValue = string.IsNullOrWhiteSpace(values.Language) ? "" : values.Language;
         if (LanguageBox.SelectedItem == null) LanguageBox.SelectedValue = "";
         loadingLanguage = false;
-        Loc.ApplyPreference(values.Language);
+        if (Loc.Language != Loc.Resolve(values.Language)) Loc.ApplyPreference(values.Language);
         SelectPage(0);
         animate = motion;
     }
@@ -128,7 +132,7 @@ internal partial class PanelOptions : C.UserControl
 
     internal void SelectPage(int index)
     {
-        var tab = index switch { 1 => WordsTab, 2 => WritingTab, 3 => ChatsTab, _ => InputTab };
+        var tab = index switch { 1 => WordsTab, 2 => WritingTab, 3 => ChatsTab, 4 => ToolsTab, _ => InputTab };
         if (tab.IsChecked != true) { tab.IsChecked = true; return; }
         Active = index;
         Input.Visibility = index == 0 ? W.Visibility.Visible : W.Visibility.Collapsed;
@@ -136,7 +140,9 @@ internal partial class PanelOptions : C.UserControl
         Writing.Visibility = index == 2 ? W.Visibility.Visible : W.Visibility.Collapsed;
         Chats.Visibility = index == 3 ? W.Visibility.Visible : W.Visibility.Collapsed;
         ModelMenu.Visibility = W.Visibility.Collapsed;
-        Motion.Slide(TabShift, index * 130.5, animate && Visibility == W.Visibility.Visible, 180);
+        ToolsPage.Visibility = index == 4 ? W.Visibility.Visible : W.Visibility.Collapsed;
+        if (index == 4) Detect();
+        Motion.Slide(TabShift, index * 104.4, animate && Visibility == W.Visibility.Visible, 180);
         validationError = false;
         Notice.Text = PageNotice(Active);
     }
@@ -145,6 +151,8 @@ internal partial class PanelOptions : C.UserControl
     {
         1 => Loc.T("NoticeWords"),
         2 => Loc.T("NoticeWriting"),
+        4 => Loc.T("ReportNotice"),
+        3 when first => Demo(),
         3 => Auto.IsChecked == true ? Loc.T("NoticeChatsReady") : Loc.T("NoticeChatsOff"),
         _ => Loc.T("NoticeInput")
     };
@@ -173,9 +181,13 @@ internal partial class PanelOptions : C.UserControl
             Automatic = Auto.IsChecked == true, AutoLayout = Layout.IsChecked == true,
             FollowLayout = Follow.IsChecked == true,
             External = External.IsChecked == true, Hotkeys = Hotkeys.IsChecked == true,
+            CodexTyping = Codex.IsChecked == true, Mode = (Untypo.Rules.CorrectionMode)Math.Max(0,ModePick.SelectedIndex),
+            TelegramMode = Choice(TelegramPick), DiscordMode = Choice(DiscordPick),
+            CodexMode = Choice(CodexPick), BrowserMode = Choice(BrowsersPick), EditorMode = Choice(AllAppsPick),
             TelegramTyping = Telegram.IsChecked == true, DiscordTyping = Discord.IsChecked == true,
             AllApps = AllApps.IsChecked == true, Browsers = Browsers.IsChecked == true,
             DictionaryOnly = DictionaryOnly.IsChecked == true,
+            ShowHints = ShowHints.IsChecked == true,
             KeepDrafts = Drafts.IsChecked == true, Applications = Apps.Text, Snippets = Snippets.Text,
             Ignored = Ignored.Text, Style = DefaultStyle.Text, Styles = Styles.Text,
             Model = modelRulesOnly || Model.Text == RulesOnlyText ? "" : Model.Text,

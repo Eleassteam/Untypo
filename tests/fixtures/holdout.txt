@@ -1,0 +1,111 @@
+# Synthetic messages written separately after freezing correction rules. No automatic tuning.
+Мне нравится как это выглядит
+ну ты видел какая погода
+потом пришлю подробности
+достань из шкафа красную папку
+хорошего настроения на весь день
+ты написал мне вчера но я не заметил
+как же долго этот поезд едет
+Лиз привет мы уже в пути
+Саша будет через четверть часа
+ребят кто забрал ключи
+бро скидывай мемы в личку
+че там с последним патчем
+Беру саппорта а ты на мид
+вчера отыграли три матча подряд
+какой у тебя пинг
+бустанул сервер и забыл пароль
+кто закинул плагин в прод
+сделай отдельный тред для фидбэка
+зависает при запуске с флешки
+новый конфиг лежит рядом с readme
+Давай созвонимся через пару минут
+скайп уже давно не использую
+проверим билд на другом ноуте
+не могу открыть ссылку в чате
+нужна ли отдельная ветка
+видел комменты под постом
+автор добавил подробное описание
+завтра хочу сходить в бассейн
+может в воскресенье съездим за город
+Сколько тебе еще осталось
+всё я на месте
+нет пока не пришло
+проврека→проверка заняла два часа
+Напишу тебе сегоня→сегодня после обеда
+сейчас пойду в магазни→магазин
+я полчуил→получил письмо от банка
+скажи когда буедшь→будешь дома
+прочитай мои замечнаия→замечания
+почему компьюетр→компьютер выключился
+буду свободен завтро→завтра вечером
+Такая интересная исторя→история
+он уже отвечает на вопорсы→вопросы
+пришел без предупрежднеия→предупреждения
+сколько времни→времени осталось до выезда
+завтра на рабоут→работу к восьми
+сможешь скинуть инстуркцию→инструкцию
+уже поздно спаьт→спать пора
+у тебя слчуаем→случаем нет зарядки
+можно подробене→подробнее про эту функцию
+ты не видел мой телефно→телефон
+это моя оишбка→ошибка
+Првиет→Привет как настроение
+typo in the release notes
+I will send you an invite
+that works for me too
+Thanks again for the quick response
+can you take a look at my branch
+let me check the settings
+why did the window disappear
+the last test passed
+she is waiting downstairs
+no worries at all
+the stream starts soon
+I think we should try again
+Call me if you need anything
+maybe the file is in Downloads
+they are getting lunch now
+thansk→thanks for the quick reply
+what are you doign→doing later
+please keep the origianl→original format
+try the latest vesrion→version first
+your accoutn→account is ready
+i need anohter→another minute
+the system keeps restatring→restarting
+I found an erorr→error in the example
+test the shorctut→shortcut in a new window
+we are almsot→almost there
+I will be bakc→back soon
+please send your sugestions→suggestions today
+worked perfeclty→perfectly on my machine
+everything is completly→completely different
+thank you for your paitence→patience
+how can I reproduce the probelm→problem
+join us in the channnel→channel
+can we change the languge→language
+please chekc→check your inbox
+download the attachement→attachment here
+скинь лог в pull request
+Use Enter вместо Tab
+Сегодня тестируем Edge и GitHub Desktop
+старый API ещё работает
+Открываю Markdown файл в Notepad
+вот лог с Windows 11
+новый hotfix для Steam работает
+Смотри /tmp/teh.txt
+Напиши @test_bot после работы
+keep #ghbdtn as a tag
+вот ссылка https://example.invalid/a/teh
+git push origin ghbdtn
+\server\share\teh
+python -m teh
+Примеры `teh` и `ghbdtn`
+вызови doWorkAsync() сейчас
+сохрани [описание](https://example.invalid/teh)
+🙌 проверяю ввод после эмодзи
+You has two messages
+я думаю что это очень важно
+команда сказала что успеет
+I agree with you
+спс за терпение

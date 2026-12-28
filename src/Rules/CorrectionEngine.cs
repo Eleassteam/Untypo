@@ -3,11 +3,15 @@ using System.Text.Json;
 
 namespace Untypo.Rules;
 
+public enum CorrectionMode { Balanced, Cautious, Aggressive }
+
 public sealed record TextEdit(int Start, string Before, string After);
 
 public sealed partial class CorrectionEngine
 {
-    private sealed record Lexicon(Dictionary<string, string> Typos, string[] Layout);
+    private sealed record Lexicon(Dictionary<string, string> Typos, string[] Layout,
+        Dictionary<string, Dictionary<string, string>> Context, HashSet<string> Vocabulary,
+        Dictionary<string,string> Review, HashSet<string> Preserve);
     private static readonly Lexicon Words = LoadWords();
     private static readonly Dictionary<string, string> WrongLayout =
         Words.Layout.ToDictionary(SwitchLayout, StringComparer.Ordinal);
@@ -36,6 +40,7 @@ public sealed partial class CorrectionEngine
     public Dictionary<string, string> Snippets { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, string> Personal { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public bool AutoLayout { get; set; } = true;
+    public CorrectionMode Mode { get; set; }
     public bool DictionaryOnly { get; set; }
 
     public static HashSet<string> ParseIgnored(string text)
@@ -73,18 +78,20 @@ public sealed partial class CorrectionEngine
     {
         var result = new StringBuilder();
         int copied = 0;
+        TextEdit? last = null;
         for (int end = 0; end <= text.Length; end++)
         {
-            if (EndingAt(scan, end, copied) is not { } edit || ProtectedContext(scan, edit.Start)) continue;
+            if (EndingAt(scan, end, copied, last) is not { } edit || ProtectedContext(scan, edit.Start)) continue;
             result.Append(text, copied, edit.Start - copied).Append(edit.After);
+            last = edit;
             copied = end;
         }
         return copied == 0 ? text : result.Append(text, copied, text.Length - copied).ToString();
     }
 
-    private TextEdit? EndingAt(string text, int end, int copied)
+    private TextEdit? EndingAt(string text, int end, int copied, TextEdit? last = null)
     {
-        var edit = MatchWord(text, end, copied);
+        var edit = MatchWord(text, end, copied, last);
         if (!AutoLayout || end <= copied) return edit;
 
         // Wait until the next boundary if punctuation can still be part of the
@@ -97,12 +104,12 @@ public sealed partial class CorrectionEngine
         if (!LayoutBoundaries.Contains(previous) ||
             (end < text.Length && !char.IsWhiteSpace(text[end]) && !Closing.Contains(text[end]))) return null;
         // No full match. Keep the real punctuation in both the edit and its undo.
-        var shorter = MatchWord(text, end - 1, copied);
+        var shorter = MatchWord(text, end - 1, copied, last);
         if (shorter == null || !Pending(shorter, previous) || ignored.Contains(shorter.Before + previous)) return null;
         return new(shorter.Start, shorter.Before + previous, shorter.After + previous);
     }
 
-    private TextEdit? MatchWord(string text, int end, int copied)
+    private TextEdit? MatchWord(string text, int end, int copied, TextEdit? last)
     {
         if (end <= copied) return null;
         if (end < text.Length && !char.IsWhiteSpace(text[end]))
@@ -151,10 +158,12 @@ public sealed partial class CorrectionEngine
         }
 
         var lower = before.ToLowerInvariant();
+        if (Words.Preserve.Contains(lower)) return null;
         if (before.Length >= 4 && char.IsLower(before[0]) && char.IsUpper(before[1]) && before[1..].All(char.IsUpper))
         {
             var normalized = Words.Typos.GetValueOrDefault(lower, lower);
-            if (Known.Contains(normalized))
+            if (AutoLayout && WrongLayout.TryGetValue(lower, out var switched)) normalized = switched;
+            if (Known.Contains(normalized) || Generic?.Common(normalized) == true)
                 return new(start, before, char.ToUpperInvariant(normalized[0]) + normalized[1..]);
         }
         // An unambiguous pair can fix a phrase without changing either word on its own.
@@ -171,6 +180,21 @@ public sealed partial class CorrectionEngine
         if (Words.Typos.TryGetValue(lower, out var replacement) ||
             AutoLayout && WrongLayout.TryGetValue(lower, out replacement))
             return WithCase(start, before, replacement);
+        if (Words.Context.TryGetValue(lower, out var pairs))
+        {
+            // Ambiguous tokens are reserved for a matching context. Only change the last word.
+            if (DictionaryOnly || start < 2 || before != lower || text[start - 1] is not (' ' or '\u00a0')) return null;
+            int prev = start - 1;
+            while (prev > 0 && start - prev < 48 && char.IsLetter(text[prev - 1])) prev--;
+            if (prev == start - 1 || !CanStart(text, prev)) return null;
+            var left = text[prev..(start - 1)].ToLowerInvariant();
+            if (ignored.Contains(left) || ignored.Contains(text[prev..end])) return null;
+            if (last != null && copied == start - 1)
+                left = last.After[(last.After.LastIndexOf(' ') + 1)..].ToLowerInvariant();
+            if (!pairs.TryGetValue(left, out var value) &&
+                !(AtSentenceStart(text, prev) && pairs.TryGetValue("^" + left, out value))) return null;
+            return ignored.Contains(value) ? null : new(start, before, value);
+        }
         if (Generic is { } generic)
         {
             var genericEdit = generic.TryEnding(this, text, start, end, ignored, WithCase);
@@ -232,10 +256,18 @@ public sealed partial class CorrectionEngine
         return spans;
     }
 
+    // A token may be plain letters while its containing line is executable.
+    private static readonly System.Text.RegularExpressions.Regex CommandLine = new(
+        @"^(?:(?:[$>]\s*)?(?:git|gh|npm|npx|pnpm|yarn|bun|dotnet|docker|kubectl|pip3?|python3?|node|go\s+(?:run|mod|build|test)|cargo|rustup|curl|wget|ssh|sudo|chmod|echo|mkdir|powershell|pwsh|bash|cmd|winget|brew|apt|npmx|yarnpkg|cd|rm|cp|mv|/[A-Za-zА-Яа-яЁё0-9_-]+)(?:\s|$)|(?:let|var|const|def|class|import|using|function|return|public|private|export|async|throw|SELECT|INSERT|UPDATE|DELETE)\s+[\w$]+(?:[ \t]*(?:[=({.;:]|from\s|=>)|\s+(?:FROM|INTO|SET|function)\s)|(?:[A-Za-z_$][\w$.]*(?:\(|[ \t]*=>|[ \t]*:=|[ \t]+=[ \t]*[""'{\[]))|(?:[A-Za-z]:[\\/]|\\\\|\.{1,2}[\\/])|(?:~~~|//|#!))",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase |
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
     internal static bool ProtectedContext(string text, int start, int width = 0)
     {
         if (start < 0 || start > text.Length) return false;
         ReadOnlySpan<char> prefix = text.AsSpan(0, start);
+        var line = prefix[(prefix.LastIndexOfAny('\r','\n') + 1)..].TrimStart();
+        if (CommandLine.IsMatch(line) || (!line.Contains('\ufffc') && line.LastIndexOf("](".AsSpan()) > line.LastIndexOf(')'))) return true;
         if (start >= 2 && prefix[^1] is '«' or '“' or '„' or '"' && !char.IsWhiteSpace(prefix[^2]))
             return true;
         if (start > 0)

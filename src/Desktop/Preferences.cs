@@ -13,9 +13,27 @@ internal sealed class Preferences
     public bool External { get; set; }
     public bool AllApps { get; set; }
     public bool Browsers { get; set; }
+    // Only legacy profiles without a Codex switch inherit the previous all-editors grant.
+    private bool? codex;
+    public bool CodexTyping { get => codex ?? AllApps; set => codex = value; }
+    public CorrectionMode Mode { get; set; }
+    public CorrectionMode? TelegramMode { get; set; }
+    public CorrectionMode? DiscordMode { get; set; }
+    public CorrectionMode? CodexMode { get; set; }
+    public CorrectionMode? BrowserMode { get; set; }
+    public CorrectionMode? EditorMode { get; set; }
+
+    internal CorrectionMode For(ChatTarget target) => (target.App switch
+    {
+        Messenger.Telegram => TelegramMode, Messenger.Discord => DiscordMode,
+        Messenger.Browser => BrowserMode, _ => target.Codex ? CodexMode : EditorMode
+    }) ?? Mode;
+    internal static bool IsCodex(string process) => process.ToLowerInvariant() is "codex" or "chatgpt";
+    internal static bool FirstRun => !File.Exists(PathName);
     public bool DictionaryOnly { get; set; }
+    public bool ShowHints { get; set; } = true;
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool GeneralTyping => AllApps || Browsers;
+    public bool GeneralTyping => AllApps || Browsers || CodexTyping;
     public bool TelegramTyping { get; set; }
     public bool DiscordTyping { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
@@ -66,6 +84,7 @@ internal sealed class Preferences
         string name = process.ToLowerInvariant();
         if (name is "telegram" or "discord") return ChatFor(name);
         if (Excluded(name)) return null;
+        if (IsCodex(name)) return CodexTyping ? Messenger.Editor : null;
         if (Browser(name)) return Browsers ? Messenger.Browser : null;
         return AllApps ? Messenger.Editor : null;
     }
@@ -76,6 +95,7 @@ internal sealed class Preferences
         if (Excluded(name)) return false;
         if (External && Words(Applications).Any(app => app.Equals(process, StringComparison.OrdinalIgnoreCase)
             || app.Equals(process + ".exe", StringComparison.OrdinalIgnoreCase))) return true;
+        if (IsCodex(name)) return CodexTyping;
         return AllApps && !Browser(name) && name is not ("telegram" or "discord");
     }
 
@@ -96,6 +116,7 @@ internal sealed class Preferences
 
     public void Apply(CorrectionEngine engine)
     {
+        engine.Mode = Mode;
         engine.AutoLayout = AutoLayout;
         engine.DictionaryOnly = DictionaryOnly;
         engine.Ignored = CorrectionEngine.ParseIgnored(Ignored);
@@ -125,6 +146,26 @@ internal sealed class Preferences
             error = true;
             return new();
         }
+    }
+
+    internal bool Remember(string word, string? replacement, Func<bool> save)
+    {
+        if (word.Length is 0 or > 40 || !word.All(char.IsLetter)) return false;
+        var old = (Ignored, Snippets);
+        if (replacement == null)
+        {
+            if (CorrectionEngine.ParseIgnored(Ignored).Contains(word)) return true;
+            Ignored = (Ignored + " " + word).Trim();
+        }
+        else
+        {
+            if (replacement.Length is 0 or > 40 || !replacement.All(char.IsLetter) ||
+                CorrectionEngine.ParseIgnored(Ignored).Contains(word)) return false;
+            Snippets = (Snippets.TrimEnd() + "\r\n" + word + "=" + replacement).TrimStart();
+        }
+        if (Ignored.Length <= 65536 && Snippets.Length <= 65536 && TrySnippets(Snippets, out _) && save()) return true;
+        (Ignored, Snippets) = old;
+        return false;
     }
 
     public bool Save()

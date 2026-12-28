@@ -22,6 +22,16 @@ function shippedRules() {
 
 const edit = createEditor(rules);
 
+test("shared grammar hints are optional, narrow and never applied implicitly", () => {
+  const cases = JSON.parse(readFileSync(resolve(__dirname, "../fixtures/grammar.json"), "utf8"));
+  for (const {text, expected, ...settings} of cases) {
+    const correct = createEditor(shippedRules(), settings);
+    assert.deepEqual(correct.hint(text), expected, text);
+  }
+  assert.equal(createEditor(shippedRules())("я думаю что "), null);
+  assert.equal(createEditor(shippedRules(), {hints:false}).hint("I has "), null);
+});
+
 test("dictionary mode blocks guesses but keeps explicit rules and layout fixes", () => {
   const correct = createEditor(shippedRules(), { dictionaryOnly: true });
   assert.equal(correct("инфармация "), null);
@@ -155,7 +165,8 @@ test("shared C#/JS parity fixture produces identical narrow edits", () => {
     const cases = JSON.parse(readFileSync(resolve(__dirname, "../fixtures", file), "utf8"));
     for (const c of cases) {
       const edit = createEditor(shippedRules(), {
-        layout: c.layout !== false, snippets: c.snippets || "", ignored: c.ignored || ""
+        layout: c.layout !== false, snippets: c.snippets || "", ignored: c.ignored || "",
+        dictionaryOnly: c.dictionaryOnly === true, mode: c.mode
       });
       const got = edit(c.text, c.caret) ?? null;
       assert.deepEqual(got, c.expected, file + " " + JSON.stringify(c));

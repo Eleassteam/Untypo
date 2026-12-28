@@ -26,18 +26,31 @@ public sealed partial class CorrectionEngine
             int end = i;
             while (end > 0 && scan[end - 1] == ')' && text[end - 1] is '*' or '_' or '~' or '|') end--;
             var edit = EndingAt(scan, end, 0);
-            if (edit != null && !ProtectedContext(scan, edit.Start) &&
+            // A later, wholly unseen word cannot supersede the one we observed being typed.
+            if (edit != null && edit.Start < previousLength && !ProtectedContext(text, edit.Start) &&
                 text.AsSpan(edit.Start, edit.Before.Length).SequenceEqual(edit.Before)) return edit;
         }
         return null;
     }
 
-    private static string MessageScan(string text)
+    private string MessageScan(string text)
     {
         var scan = text.ToCharArray();
         const char opaque = '\ufffc';
         foreach (var (start, end) in CodeSpans(text))
             scan.AsSpan(start, end - start).Fill(opaque);
+        // Mask command arguments before the slash is replaced by the opaque marker.
+        for (int start = 0; start < text.Length;)
+        {
+            int eol = text.IndexOfAny(['\r','\n'],start);
+            if (eol < 0) eol = text.Length;
+            var line = text.AsSpan(start,eol-start).TrimStart();
+            int gap = line.IndexOfAny(' ','\t');
+            if (gap > 1 && line.StartsWith("/") && CommandLine.IsMatch(line) &&
+                !Snippets.ContainsKey(line[..gap].ToString()))
+                scan.AsSpan(start,eol-start).Fill(opaque);
+            start = eol+1;
+        }
         foreach (Match token in ChatTokens.Matches(text))
         {
             var span = scan.AsSpan(token.Index, token.Length);

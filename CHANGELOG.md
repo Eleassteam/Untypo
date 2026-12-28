@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.0-preview.8](https://github.com/Eleassteam/Untypo/releases/tag/v0.7.0-preview.8)
+
+- Added cautious, balanced and aggressive modes per app and site, separate Codex access and first-run setup.
+- Compared competing spelling candidates, protected more technical vocabulary and kept grammar suggestions optional.
+- Added correction receipts, tail-preserving undo and explicit exception saving. Personal dictionaries require opt-in when exporting.
+- Added dependency checks, local issue reports, English and Russian extension controls, shared message tests and desktop/browser parity checks.
+
+[Release notes](RELEASE_NOTES.md) · [Описание на русском](RELEASE_NOTES.ru.md) · [QA](docs/QA-preview.8.md)
+
 ## [0.6.0-alpha](https://github.com/Eleassteam/Untypo/releases/tag/v0.6.0-alpha) — First Public Alpha
 
 - Added English and Russian desktop resources with Windows language detection and live switching.

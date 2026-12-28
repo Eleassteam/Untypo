@@ -25,9 +25,13 @@ internal static class Program
             if (args is ["--tray-smoke"]) return PanelTests.TraySmoke();
             if (args is ["--localization"]) { LocalizationTests.Run(Check); Console.WriteLine($"Localization: {passed} passed"); return 0; }
             if (args is ["--shots", var shotsDir]) { LocalizationTests.RenderBoth(shotsDir); return 0; }
+            if (args is ["--review"]) { ReviewTests.Run(Check); return 0; }
+            if (args is ["--chat-typing"]) { ChatTypingTests.Run(Check); return 0; }
+            if (args is ["--grammar", var path]) { ReviewTests.LocalIntegration(path); return 0; }
             System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
             if (args is ["--render", var folder]) { PanelTests.Render(folder); return 0; }
             PanelTests.Run(Check);
+            ReviewTests.Run(Check);
             Run();
             ReplacementLimits();
             LayoutTyping();
@@ -293,6 +297,10 @@ internal static class Program
         live.AppendText("превет м");
         Tick();
         Check("fast typing preserves prefix of next word", live.Text == "превет севодня привет м" && live.SelectionStart == live.TextLength);
+        live.AppendText("ир");
+        Tick();
+        Check("undo keeps the following word and caret", session.Undo(NativeField.Read(live.Handle)!) &&
+            live.Text == "превет севодня превет мир" && live.SelectionStart == live.TextLength);
         session.Reset();
         Check("no undo after switch", !session.Undo(NativeField.Read(live.Handle)!));
         using var burst = new TextBox { Text = "начало конец", Multiline = true };

@@ -2,11 +2,14 @@ using Untypo.Rules;
 
 namespace Untypo.Desktop;
 
-// The UIA adapter only returns a draft when the caret is collapsed at its end.
-internal sealed record ChatDraft(string Identity, string Text);
+// Only the prefix can be edited. The suffix participates in every equality check.
+internal sealed record ChatDraft(string Identity, string Text, string Suffix = "");
 internal sealed record ChatChange(ChatDraft Source, TextEdit Edit)
 {
     internal TypingLanguage Language { get; init; }
+    // Undo may replace just one letter. Learn from the original token, never that letter.
+    internal string? OriginalWord { get; init; }
+    internal TextEdit? Feedback { get; init; }
     private const int MaxTail = 10;
     internal int Tail => Source.Text.Length - Edit.Start - Edit.Before.Length;
     internal ChatDraft Result => Source with
@@ -31,56 +34,91 @@ internal sealed record ChatChange(ChatDraft Source, TextEdit Edit)
     internal bool Safe()
     {
         static bool Word(char c) => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z'
-            or >= 'а' and <= 'я' or >= 'А' and <= 'Я' or 'ё' or 'Ё' or ' ' or '-' or '\'' or ',' or '.' or ';' or '[' or ']';
+            or >= 'а' and <= 'я' or >= 'А' and <= 'Я' or 'ё' or 'Ё' or ' ' or '\u00a0' or '-' or '\'' or ',' or '.' or ';' or '[' or ']';
         // Each arrow must move exactly one logical character. Keep complex
         // graphemes, bidirectional text, control keys and embedded objects out.
         if (Edit.Before.Length is < 1 or > 48 || Edit.After.Length is < 1 or > 48 ||
             Edit.Start < 0 || Tail is < 1 or > MaxTail || Edit.Before == Edit.After ||
             !Source.Text.AsSpan(Edit.Start, Edit.Before.Length).SequenceEqual(Edit.Before) ||
             !Edit.Before.All(Word) || !Edit.After.All(Word) ||
-            Source.Text.Length + Edit.After.Length - Edit.Before.Length > ChatSession.MaxLength) return false;
+            Source.Text.Length + Source.Suffix.Length + Edit.After.Length - Edit.Before.Length > ChatSession.MaxLength) return false;
+        if (Source.Suffix.Length > 0 && char.GetUnicodeCategory(Source.Suffix[0]) is
+            System.Globalization.UnicodeCategory.NonSpacingMark or System.Globalization.UnicodeCategory.SpacingCombiningMark)
+            return false;
         foreach (char c in Source.Text.AsSpan(Source.Text.Length - Tail))
             if (!Word(c) && !"\u00a0!:?…*~_|".Contains(c)) return false;
-        foreach (char c in Source.Text.AsSpan(Source.Text.LastIndexOf('\n') + 1))
+        int line = Math.Max(Source.Text.LastIndexOf('\n'),Source.Text.LastIndexOf('\r'))+1;
+        foreach (char c in Source.Text[line..] + Source.Suffix)
+        {
+            if (c is '\r' or '\n') break;
             if (c is >= '\u0590' and <= '\u08ff' or >= '\u200b' and <= '\u200f' or >= '\u202a' and <= '\u202e'
                 or >= '\u2066' and <= '\u2069' or >= '\ufb1d' and <= '\ufeff' or '\ufffc') return false;
+        }
         return true;
     }
 }
 
-internal sealed class ChatSession(CorrectionEngine engine)
+internal sealed class ChatSession(CorrectionEngine engine, Action<string>? decline = null)
 {
     internal const int MaxLength = 4096;
     private ChatDraft? previous;
     private ChatChange? undo;
     private int? pendingFrom;
+    internal ChatChange? Suggestion { get; private set; }
+    internal TextEdit? Feedback { get; private set; }
+    internal void Dismiss() => Suggestion = null;
 
-    internal void Reset() { previous = null; pendingFrom = null; undo = null; }
+    internal bool Unchanged(ChatDraft current) => previous == current;
 
-    internal ChatChange? Observe(ChatDraft current, bool followLayout = false)
+    internal void Reset() { previous = null; pendingFrom = null; undo = null; Feedback = null; Dismiss(); }
+
+    internal ChatChange? Observe(ChatDraft current, bool followLayout = false, bool hints = true)
     {
         var old = previous;
         previous = current;
         if (old == current && pendingFrom == null) return null;
+        Dismiss();
+        Feedback = null;
+        var prior = undo;
         undo = null;
         int start = pendingFrom ?? old?.Text.Length ?? 0;
         pendingFrom = null;
-        if (old == null || current.Identity != old.Identity || current.Text.Length > MaxLength ||
+        if (old == null || current.Identity != old.Identity || current.Suffix != old.Suffix ||
+            current.Text.Length + current.Suffix.Length > MaxLength ||
             current.Text.Length - start is < 1 or > 12 ||
             !current.Text.StartsWith(old.Text, StringComparison.Ordinal)) return null;
+        if (prior != null && prior.Result == old)
+        {
+            var continued = prior with { Source = prior.Source with {
+                Text = prior.Source.Text + current.Text[old.Text.Length..] } };
+            if (continued.Safe()) undo = continued;
+        }
         var edit = engine.AtMessageBoundary(current.Text, start);
+        if (edit == null && hints && engine.HintAt(current.Text,current.Text.Length) is { } hint && hint.Start < start)
+        {
+            var suggestion = new ChatChange(current,hint);
+            if (suggestion.Safe()) Suggestion = suggestion;
+        }
         // Do not turn an unseen paste or an existing draft into a replacement.
         if (edit == null || edit.Start >= start) return null;
         var proposal = new ChatChange(current, edit);
         if (!proposal.Safe()) return null;
         pendingFrom = start;
-        var trimmed = proposal.Trim();
+        var trimmed = proposal.Trim() with { OriginalWord = edit.Before,
+            Feedback = LiveSession.Note(edit.Start,edit.Before,edit.After) };
         return followLayout ? trimmed with { Language = KeyboardLayout.Target(engine, edit) } : trimmed;
     }
 
     // Only offer undo against the exact expected post-edit state. No delayed retry.
     internal void Sent(ChatChange edit, bool reversing = false)
     {
+        Dismiss();
+        Feedback = edit.Feedback;
+        if (reversing && undo?.OriginalWord is { } word)
+        {
+            decline?.Invoke(word);
+            if (engine.Ignored.Contains(word)) Feedback = LiveSession.Note(edit.Edit.Start,word,word);
+        }
         pendingFrom = null;
         previous = edit.Result;
         undo = reversing ? null : edit;

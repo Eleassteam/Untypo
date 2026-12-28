@@ -27,12 +27,25 @@ internal static class NativeField
     private static extern nint GetForegroundWindow();
     [DllImport("user32.dll")]
     private static extern bool GetGUIThreadInfo(uint thread, ref GuiInfo info);
+    [DllImport("user32.dll")]
+    private static extern bool ClientToScreen(nint h, ref Point point);
+
+    internal static Rectangle Caret(nint control)
+    {
+        var thread = GetWindowThreadProcessId(control, out _);
+        var info = new GuiInfo { Size = Marshal.SizeOf<GuiInfo>() };
+        if (thread == 0 || !GetGUIThreadInfo(thread,ref info) || info.Focus != control ||
+            info.Caret != control) return Rectangle.Empty;
+        var pt = new Point(info.Left,info.Top);
+        int height = info.Bottom - info.Top;
+        return height > 0 && ClientToScreen(control,ref pt) ? new Rectangle(pt.X,pt.Y,1,height) : Rectangle.Empty;
+    }
     [StructLayout(LayoutKind.Sequential)]
     private struct GuiInfo
     {
         public int Size, Flags;
         public nint Active, Focus, Capture, Menu, Move, Caret;
-        public Rectangle Rect;
+        public int Left,Top,Right,Bottom;
     }
 
     [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW")]

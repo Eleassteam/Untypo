@@ -42,7 +42,7 @@ internal sealed partial class Workbench
         status.ForeColor = counter.ForeColor = Color.FromArgb(174, 174, 182);
         status.TextChanged += (_, _) => tips.SetToolTip(status, status.Text);
         Control[] items = [draft, fixBtn, capsuleBtn, fromClipboardBtn, editBtn, undoBtn, pockets,
-            versionsBtn, pause, settingsBtn, minimizeBtn, maximizeBtn, closeBtn, status, counter];
+            versionsBtn, grammarBtn, pause, settingsBtn, minimizeBtn, maximizeBtn, closeBtn, status, counter];
         for (int i = 0; i < items.Length; i++) items[i].TabIndex = i;
         Controls.AddRange(items);
         editMenu.Font = smallFace;
@@ -54,6 +54,7 @@ internal sealed partial class Workbench
             item.Click += (_, _) => apply();
             editMenu.Items.Add(item);
         }
+        Item("CheckGrammar", () => _ = ReviewDraft(), "F7");
         Item("PolishButton", () => EditDraft(ActionKind.Proofread));
         Item("LayoutButton", () => Transform(CorrectionEngine.SwitchLayout));
         Item("CaseButton", () => Transform(TextChecks.ToggleCase));
@@ -123,6 +124,8 @@ internal sealed partial class Workbench
         left = Px(15); right = w - Px(15);
         Place(pockets, h - Px(82));
         Place(versionsBtn, h - Px(82));
+        Place(grammarBtn, h - Px(82), icon: narrow, shortcut: "F7");
+        tips.SetToolTip(grammarBtn, Loc.T("CheckHint"));
         Place(settingsBtn, h - Px(82), true, true);
         Place(pause, h - Px(82), true, narrow, "Ctrl + Alt + P");
         int inset = Px(26);
@@ -240,6 +243,9 @@ internal sealed class DraftButton : Button
                 Line(8,12,10,14); Line(10,14,14,10); break;
             case "Fix":
                 Line(4,7,8,11); Line(8,11,17,3); Line(4,17,18,17); break;
+            case "Grammar":
+                Line(2,15,7,3); Line(7,3,12,15); Line(4,10,10,10);
+                Line(11,17,14,20); Line(14,20,21,12); break;
             case "Capsule":
                 g.DrawArc(pen,2,9,10,10,45,180); g.DrawArc(pen,9,2,10,10,225,180);
                 Line(3,11,11,3); Line(10,18,18,10); Line(7,7,14,14); break;

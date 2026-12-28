@@ -23,16 +23,18 @@
   }
 
   function canUndo(state, undo) {
-    if (!undo || !state || state.field !== undo.field || state.caret !== undo.caret ||
+    if (!undo || !state || state.field !== undo.field || state.caret !== undo.caret + (undo.tail || 0) ||
         state.node !== undo.node || state.parent !== undo.parent || state.previousWidth !== undo.previousWidth) return false;
-    return state.text.length === undo.length &&
+    return state.text.length === undo.length + (undo.tail || 0) &&
       state.text.slice(undo.start, undo.caret) === undo.after + undo.separator;
   }
 
   function reverse(state, undo, write) {
     if (!canUndo(state, undo)) return false;
-    const inverse = { start: undo.start, before: undo.after, after: undo.before };
-    return !!apply(state, inverse, write);
+    const delta = undo.before.length - undo.after.length;
+    if (state.maxLength >= 0 && state.text.length + delta > state.maxLength) return false;
+    return write({ start:undo.start, end:undo.start + undo.after.length,
+      text:undo.before, caret:state.caret + delta }) !== false;
   }
 
   const api = { safeField, apply, canUndo, reverse };

@@ -102,7 +102,7 @@ internal partial class TrayPanel : C.UserControl
 
     private static string StatusLine(bool paused, Preferences options) => paused ? Loc.T("StatusPaused") :
         !options.Automatic ? Loc.T("StatusManual") : options.AllApps ? Loc.T("StatusApps") :
-        options.Browsers ? Loc.T("StatusBrowser") : options.External ? Loc.T("StatusAuto") :
+        options.CodexTyping ? "Codex / ChatGPT" : options.Browsers ? Loc.T("StatusBrowser") : options.External ? Loc.T("StatusAuto") :
         options.TelegramTyping && options.DiscordTyping ? Loc.T("StatusTelegramDiscord") :
         options.TelegramTyping ? "Telegram" : options.DiscordTyping ? "Discord" : Loc.T("StatusDraftOnly");
 
@@ -264,7 +264,7 @@ internal partial class TrayPanel : C.UserControl
         Motion.Slide(Rise, 0, true, 200, true);
     }
 
-    internal TrayAction Open(bool settings)
+    internal TrayAction Open(bool settings, bool welcome = false)
     {
         var popup = window = new W.Window
         {
@@ -285,7 +285,12 @@ internal partial class TrayPanel : C.UserControl
         popup.Loaded += (_, _) =>
         {
             Position(new System.Windows.Interop.WindowInteropHelper(popup).Handle, area);
-            if (settings) Choose(TrayAction.Settings);
+            if (welcome)
+            {
+                Choose(TrayAction.Settings);
+                Options.Welcome();
+            }
+            else if (settings) Choose(TrayAction.Settings);
             else { Query.Focus(); Enter(); }
         };
         bool closing = false;

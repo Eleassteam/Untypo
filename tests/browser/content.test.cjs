@@ -47,7 +47,7 @@ async function page(enabled = true, options = {}) {
   return {
     field, selection, document,
     focus(target) { document.activeElement = target; listeners.focusin?.({target}); },
-    fire() { listeners.input?.({target:field, data:" ", inputType:"insertText", isTrusted:true}); },
+    fire(data = " ") { listeners.input?.({target:field, data, inputType:"insertText", isTrusted:true}); },
     input() {
       field.value = "я незнаю сегодня";
       field.setSelectionRange(9,9);
@@ -68,6 +68,17 @@ async function page(enabled = true, options = {}) {
     }
   };
 }
+
+test("undo after a new typed letter retains the letter, suffix and caret", async () => {
+  const p = await page();
+  p.input();
+  p.field.value = "я не знаю хсегодня";
+  p.field.setSelectionRange(11,11);
+  p.fire("х");
+  assert.equal(p.undo(), true);
+  assert.equal(p.field.value, "я незнаю хсегодня");
+  assert.equal(p.field.selectionStart,10);
+});
 
 test("two successful undos suppress only that word in the current page until disabled", async () => {
   const p = await page();
@@ -133,6 +144,18 @@ async function editable(...children) {
   for (const child of children) child.parentElement = field;
   return pageState;
 }
+
+test("ProseMirror only permits plain paragraphs at an editable root", async () => {
+  for (const mode of ["plain", "readonly", "nested", "markup"]) {
+    const word = textNode("незнаю ");
+    const p = await editable(block("p",mode === "markup" ? block("strong",word) : word));
+    p.field.closest = selector => selector === ".ProseMirror" ? (mode === "nested" ? {} : p.field) : null;
+    p.field.contenteditable = mode === "readonly" ? "false" : "true";
+    p.selection.collapse(word,7);
+    p.fire();
+    assert.equal(word.data, mode === "plain" ? "не знаю " : "незнаю ");
+  }
+});
 
 test("multiline editors replace only the selected text node and undo in place", async () => {
   for (const name of ["p", "div"]) {

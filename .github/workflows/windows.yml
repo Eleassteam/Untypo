@@ -30,5 +30,11 @@ jobs:
         run: dotnet run -c Release --project tests/Desktop
       - name: Browser
         run: node --test tests/browser/*.test.cjs
+      - name: Compare desktop and browser decisions
+        run: |
+          node tests/browser/messages.cjs browser "$env:RUNNER_TEMP/messages.jsonl"
+          dotnet run -c Release --project tests/Rules -- --parity "$env:RUNNER_TEMP/messages.jsonl"
+          node tests/browser/messages.cjs browser "$env:RUNNER_TEMP/holdout.jsonl" --holdout
+          dotnet run -c Release --project tests/Rules -- --parity "$env:RUNNER_TEMP/holdout.jsonl"
       - name: Package both archives
         run: dotnet msbuild package.proj -t:Package

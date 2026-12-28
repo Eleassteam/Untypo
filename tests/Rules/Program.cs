@@ -1,5 +1,24 @@
 using Untypo.Rules;
 
+if (args is ["--parity", var file])
+{
+    var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+    var desktop = new CorrectionEngine();
+    int rows = 0;
+    foreach (string line in File.ReadLines(file))
+    {
+        var row = System.Text.Json.JsonSerializer.Deserialize<ParityCase>(line, options)!;
+        desktop.Mode = Enum.Parse<CorrectionMode>(row.Mode,true);
+        var actual = desktop.AtCaret(row.Text,row.Text.Length);
+        var hint = actual == null ? desktop.HintAt(row.Text,row.Text.Length) : null;
+        rows++;
+        if (row.Change != actual || row.Hint != hint)
+            throw new Exception($"Desktop/browser mismatch at row {rows}, mode {row.Mode}");
+    }
+    Console.WriteLine($"Desktop/browser parity: {rows} boundaries");
+    return rows > 0 ? 0 : 1;
+}
+
 int total = 0, failed = 0;
 void Equal<T>(T expected, T actual, string scenario)
 {
@@ -159,6 +178,8 @@ foreach (var item in fixtureDoc.RootElement.EnumerateArray())
 {
     fixtureIndex++;
     var local = new CorrectionEngine();
+    if (item.TryGetProperty("mode", out var mode)) local.Mode = Enum.Parse<CorrectionMode>(mode.GetString()!, true);
+    if (item.TryGetProperty("dictionaryOnly", out var strict)) local.DictionaryOnly = strict.GetBoolean();
     if (item.TryGetProperty("layout", out var layoutEl) && layoutEl.ValueKind == System.Text.Json.JsonValueKind.False)
         local.AutoLayout = false;
     if (item.TryGetProperty("snippets", out var snippetsEl))
@@ -178,7 +199,8 @@ foreach (var item in fixtureDoc.RootElement.EnumerateArray())
     if (item.TryGetProperty("expected", out var expectedEl) && expectedEl.ValueKind == System.Text.Json.JsonValueKind.Object)
         expectedEdit = new TextEdit(expectedEl.GetProperty("start").GetInt32(), expectedEl.GetProperty("before").GetString()!,
             expectedEl.GetProperty("after").GetString()!);
-    Equal(expectedEdit, local.AtCaret(inputText, caretPos), $"{fileName} #{fixtureIndex}: {inputText.Replace("\r", "\\r").Replace("\n", "\\n")}");
+    var result = fileName == "grammar.json" ? local.HintAt(inputText, caretPos) : local.AtCaret(inputText, caretPos);
+    Equal(expectedEdit, result, $"{fileName} #{fixtureIndex}: {inputText.Replace("\r", "\\r").Replace("\n", "\\n")}");
 }
 
 }
@@ -186,6 +208,22 @@ foreach (var item in fixtureDoc.RootElement.EnumerateArray())
 Equal("информация и согласен, information!", engine.Correct("инфармация и сагласен, informtion!"), "generic full-text Correct");
 RunSharedFixture("caret_cases.json");
 RunSharedFixture("recognition_cases.json");
+Equal("я проверю, вот видишь, не все далеко сообщения",
+    engine.CorrectMessage("я провкрю, вот вмдитшь, не вск далекр сообщения"), "several kinds of edit per message");
+RunSharedFixture("grammar.json");
+Equal("новая таска и новую таску", Message("новая таска и новую таску"), "inflections in chat");
+Equal("git add ghbdtn\nпривет", new CorrectionEngine().CorrectMessage("git add ghbdtn\nпревет"), "shell line ends at newline");
+Equal("/ban ghbdtn", Message("/ban ghbdtn"), "command arguments in chat");
+Equal("не знаю", Message("незнаю"), "normal chat");
+Equal("📌 новая работа", Message("📌 новая рабта"), "context resolves noun");
+Equal("Я думаю что это важно", new CorrectionEngine().Correct("Я думаю что это важно"), "a hint never silently rewrites prose");
+Equal("привет как дела", engine.Correct("превет как дила"), "keep the context word intact");
+Equal("я хочу чтобы все работало", Message("я хачу штоб все роботало"), "no military headquarters in chat");
+Equal("Я сегодня не пойду домой", new CorrectionEngine().CorrectMessage("Я севодня нипайду дамой"), "use corrected words as context");
+Equal("автозамена в кодексе не срабатывает", Message("автозамна в кодксе не сробатывает"), "tech vocabulary");
+Equal("с дамой иду домой", Message("с дамой иду дамой"), "do not rewrite a valid noun");
 
 Console.WriteLine($"Rules: {total - failed}/{total} passed");
 return failed == 0 ? 0 : 1;
+
+record ParityCase(string Mode, string Text, TextEdit? Change, TextEdit? Hint);

@@ -8,6 +8,7 @@ internal interface IChatInput
     long Now { get; }
     uint? Stamp { get; }
     bool Ready { get; }
+    Rectangle Anchor => Rectangle.Empty;
     bool Focused(ChatTarget target);
     ChatDraft? Read(ChatTarget target);
     bool Commit(ChatTarget target, uint stamp, ChatChange edit);
@@ -16,14 +17,44 @@ internal interface IChatInput
 
 // The tray thread owns state, permissions and all writes. At most one UIA
 // read runs on a worker, including when a slow provider outlives a pause.
-internal sealed class ChatMonitor(CorrectionEngine engine, IChatInput input)
+internal sealed class ChatMonitor(CorrectionEngine engine, IChatInput input, Action<string>? decline = null)
 {
-    private readonly ChatSession session = new(engine);
+    private readonly ChatSession session = new(engine, decline);
     private ChatTarget? owner;
     private uint? sampled;
     private int generation;
     private long undoUntil;
     private bool reading, pending;
+    internal ChatChange? Suggestion => session.Suggestion;
+    internal TextEdit? Feedback => session.Feedback;
+    internal Rectangle Anchor => input.Anchor;
+    internal void Dismiss() => session.Dismiss();
+
+    // Clicking the non-activating card updates the input stamp. Verify the complete
+    // snapshot again against that new stamp, never re-focus or replay a click.
+    internal async Task Accept(ChatTarget target)
+    {
+        if (owner != target || Suggestion is not { } suggestion) return;
+        Dismiss();
+        int ticket = ++generation;
+        long start = input.Now;
+        if (input.Stamp is not { } stamp) return;
+        bool Valid() => generation == ticket && input.Now - start < 250 &&
+            input.Focused(target) && input.Ready && input.Stamp == stamp;
+        for (int i=0; reading && i<10 && Valid(); i++) await Task.Delay(10);
+        if (reading || !Valid()) return;
+        reading = true;
+        try
+        {
+            var current = await Task.Run(() => input.Read(target));
+            if (!Valid() || current != suggestion.Source) return;
+            var edit = suggestion.Trim();
+            if (!input.Commit(target,stamp,edit)) { Reset(); return; }
+            session.Sent(edit);
+            sampled = null;
+        }
+        finally { reading = false; }
+    }
 
     internal void Reset()
     {
@@ -39,11 +70,12 @@ internal sealed class ChatMonitor(CorrectionEngine engine, IChatInput input)
     internal void RequestUndo(ChatTarget target)
     {
         if (owner != target) return;
+        Dismiss();
         generation++;
         undoUntil = input.Now + 750;
     }
 
-    internal async Task Poll(ChatTarget target, bool followLayout = false)
+    internal async Task Poll(ChatTarget target, bool followLayout = false, bool hints = true, CorrectionMode? mode = null)
     {
         if (owner != target) { Reset(); owner = target; }
         if (reading || input.Stamp is not { } stamp) return;
@@ -70,11 +102,20 @@ internal sealed class ChatMonitor(CorrectionEngine engine, IChatInput input)
         {
             var draft = await Task.Run(() => input.Read(target));
             if (!Valid()) return;
-            // A provider can still expose the pre-keypress text on the first tick.
-            // Recheck once after that short interval, even if input has stopped.
-            sampled = age < 35 ? null : stamp;
-            if (draft == null) { session.Reset(); undoUntil = 0; pending = false; return; }
-            var change = undo ? session.Undo(draft) : session.Observe(draft, followLayout);
+            if (draft == null) { sampled = stamp; session.Reset(); undoUntil = 0; pending = false; return; }
+            // A slow editor may still expose the pre-keypress text a tick later.
+            // Clearing sampled once permits a single retry without an idle read loop.
+            bool lagging = sampled.HasValue && sampled != stamp && !undo &&
+                age < 175 && session.Unchanged(draft);
+            sampled = age < 35 || lagging ? null : stamp;
+            ChatChange? change;
+            var originalMode = engine.Mode;
+            try
+            {
+                engine.Mode = mode ?? originalMode;
+                change = undo ? session.Undo(draft) : session.Observe(draft, followLayout,hints);
+            }
+            finally { engine.Mode = originalMode; }
             pending = change != null;
             if (change == null) { undoUntil = 0; return; }
             // Allow key release and the application's own edit processing first.
@@ -135,7 +176,13 @@ internal sealed class WindowsChatInput : IChatInput
         Keys.LWin, Keys.RWin, Keys.LButton, Keys.RButton, Keys.MButton];
     public bool Ready => !Modifiers.Any(key => GetAsyncKeyState((int)key) < 0);
     public bool Focused(ChatTarget target) => target.Focused;
-    public ChatDraft? Read(ChatTarget target) => ChatReader.Read(target);
+    public Rectangle Anchor { get; private set; }
+    public ChatDraft? Read(ChatTarget target)
+    {
+        var draft = ChatReader.Read(target,out var anchor);
+        Anchor = anchor;
+        return draft;
+    }
     public void SwitchLayout(ChatTarget target, TypingLanguage language) =>
         KeyboardLayout.Request((target.Window, target.Control, target.Pid), language);
 

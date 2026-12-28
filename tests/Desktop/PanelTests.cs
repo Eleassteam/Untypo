@@ -58,11 +58,22 @@ internal static class PanelTests
             scope.EditorFor("WindowsTerminal") == null && !scope.Allows("powershell"));
         check("avoid sensitive controls and browser chrome",
             !ChatReader.EligibleEditor("Chrome", "ProseMirror", "otp", true, true) &&
+            !ChatReader.EligibleEditor("Chrome","textarea","api_key",true,true) &&
+            !ChatReader.EligibleEditor("Chrome","textarea","код подтверждения",true,true) &&
             !ChatReader.EligibleEditor("Chrome", "OmniboxViewViews", "", true, false) &&
             !ChatReader.EligibleEditor("Chrome", "searchbox", "search", true, true) &&
             ChatReader.EligibleEditor("Chrome", "ProseMirror editable", "", false, true) &&
             ChatReader.EligibleEditor("Chrome", "textarea", "comment", true, true));
         var safe = new Untypo.Rules.CorrectionEngine();
+        check("Chromium rich editor groups have narrow eligibility",
+            ChatReader.RichEditor(Messenger.Editor,"Chrome","ProseMirror ProseMirror-focused",System.Windows.Automation.ControlType.Group) &&
+            ChatReader.RichEditor(Messenger.Browser,"Chrome","tiptap ProseMirror",System.Windows.Automation.ControlType.Group) &&
+            !ChatReader.RichEditor(Messenger.Editor,"Chrome","container",System.Windows.Automation.ControlType.Group) &&
+            !ChatReader.RichEditor(Messenger.Editor,"Chrome","ProseMirror",System.Windows.Automation.ControlType.Document) &&
+            !ChatReader.RichEditor(Messenger.Telegram,"Chrome","ProseMirror",System.Windows.Automation.ControlType.Group));
+        check("document adapter is limited to desktop rich text",
+            ChatReader.RichEditor(Messenger.Editor,"WPF","RichTextBox",System.Windows.Automation.ControlType.Document) &&
+            !ChatReader.RichEditor(Messenger.Browser,"WPF","RichTextBox",System.Windows.Automation.ControlType.Document));
         new Preferences { DictionaryOnly = true }.Apply(safe);
         check("dictionary-only mode retains exact and layout corrections",
             safe.Correct("инфармация превет ghbdtn") == "инфармация привет привет");
@@ -74,6 +85,14 @@ internal static class PanelTests
             new Preferences { DiscordTyping = true }.ChatFor("Chrome") == null);
         check("general allowlist does not enable typing", new Preferences { External = true, Applications = "discord" }
             .ChatFor("Discord") == null);
+        var only = new Preferences { CodexTyping = true, CodexMode = Untypo.Rules.CorrectionMode.Cautious };
+        check("Codex alone works without granting other editors", only.EditorFor("ChatGPT") == Messenger.Editor &&
+            only.EditorFor("Wordpad") == null && !only.Allows("Wordpad") && Workbench.ShouldPoll(only,false,false));
+        check("per-app mode never leaks to another editor",
+            only.For(new(1,1,1,Messenger.Editor) { Codex=true }) == Untypo.Rules.CorrectionMode.Cautious &&
+            only.For(new(1,1,1,Messenger.Editor)) == Untypo.Rules.CorrectionMode.Balanced);
+        scope.CodexTyping = false;
+        check("explicit Codex opt-out wins over general grant", scope.EditorFor("ChatGPT") == null && !scope.Allows("Codex"));
         var chats = new Preferences();
         chats.EnableChats();
         var old = System.Text.Json.JsonSerializer.Deserialize<Preferences>("{\"AutoLayout\":true}");
@@ -122,7 +141,7 @@ internal static class PanelTests
         check("paused mode offers resume", paused.Selected == TrayAction.Pause);
         var full = new Preferences
         {
-            AllApps = true, Browsers = true, DictionaryOnly = true,
+            AllApps = true, Browsers = true, DictionaryOnly = true, ShowHints = false,
             FollowLayout = true,
             TelegramTyping = true, DiscordTyping = true,
             Applications = "notepad, Telegram.exe, Discord, SampleEditorWithAnUnusuallyLongProcessName, Writer",
@@ -261,11 +280,11 @@ internal static class PanelTests
             animated.Options.Active == 1 && animated.Home.Visibility == W.Visibility.Collapsed);
         animated.Options.SelectPage(3);
         Pump(60);
-        check("chat tab highlight in motion", animated.Options.TabShift.X is > 130.5 and < 391.5);
+        check("chat tab highlight in motion", animated.Options.TabShift.X is > 104.4 and < 313.2);
         animated.Options.SelectPage(0);
         animated.Options.SelectPage(3);
         Pump(260);
-        check("chat tab settles after interruption", animated.Options.TabShift.X == 391.5 &&
+        check("chat tab settles after interruption", Math.Abs(animated.Options.TabShift.X - 313.2) < 0.01 &&
             animated.Options.Chats.Visibility == W.Visibility.Visible && animated.Options.Input.Visibility == W.Visibility.Collapsed);
         animated.Options.SelectPage(0);
         Layout(animated);

@@ -4,12 +4,12 @@
 
 <p align="center">
   <a href="#установка"><img src="assets/windows.svg" height="32" alt="Windows x64"></a>&nbsp;
-  <a href="https://github.com/Eleassteam/Untypo/releases/tag/v0.6.0-alpha"><img src="assets/tag.svg" height="32" alt="v0.6.0-alpha"></a>&nbsp;
+  <a href="https://github.com/Eleassteam/Untypo/releases/tag/v0.7.0-preview.8"><img src="assets/tag.svg" height="32" alt="v0.7.0-preview.8"></a>&nbsp;
   <a href="LICENSE"><img src="assets/license.svg" height="32" alt="MIT"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Eleassteam/Untypo/releases/download/v0.6.0-alpha/Untypo-Portable-0.6.0-alpha-x64.zip"><img src="assets/download-ru.svg" alt="Скачать для Windows" width="328"></a>
+  <a href="https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.8/Untypo-Portable-0.7.0-preview.8-x64.zip"><img src="assets/download-ru.svg" alt="Скачать для Windows" width="328"></a>
 </p>
 
 <p align="center">
@@ -21,6 +21,8 @@
 ## Что умеет Untypo
 
 <p><img src="assets/examples-ru.svg" width="100%" alt="Раскладка и опечатки. ghbdtn → привет, севодня → сегодня"></p>
+
+**Preview 8** · Для каждого приложения можно выбрать свой режим. По **F7** в черновике доступна локальная проверка грамматики. [Изменения](RELEASE_NOTES.ru.md) · [Результаты и ограничения](docs/QA-preview.8.md)
 
 Untypo исправляет опечатки и неверную раскладку при наборе на русском и английском в Windows. Закончите слово пробелом или знаком препинания. Движок проверит его по локальным правилам и словарям.
 
@@ -47,18 +49,19 @@ Untypo исправляет опечатки и неверную расклад�
 | Черновик Untypo | Готов после первого запуска. |
 | Telegram Desktop и Discord | Включите нужный мессенджер в **Настройки → Приложения**. |
 | Стандартные поля Windows | На вкладке **Ввод** разрешите доступ к нужным процессам, например `notepad`. В полях Edit и RichEdit правка выполняется на месте. |
-| Браузеры | На вкладке **Приложения** включите редакторы на сайтах. Для отдельных сайтов выберите [расширение Chrome / Edge](https://github.com/Eleassteam/Untypo/releases/download/v0.6.0-alpha/Untypo-Browser-0.6.0-alpha.zip). |
-| Другие программы, включая ИИ-клиенты вроде Codex | Включите **Все остальные приложения** на вкладке **Приложения**. Редактор должен предоставлять совместимое поле Windows или доступ к нему через UI Automation. |
+| Браузеры | На вкладке **Приложения** включите редакторы на сайтах. Для отдельных сайтов выберите [расширение Chrome / Edge](https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.8/Untypo-Browser-0.7.0-preview.8.zip). |
+| Codex | Включите **Codex / ChatGPT** в разделе **Приложения**. Переключатель охватывает оба имени процесса. |
+| Другие редакторы | Включите **Остальные редакторы** на вкладке **Приложения**. Редактор должен предоставлять совместимое поле Windows или доступ к нему через UI Automation. |
 
 Начните с тех программ, в которых вам нужна правка. Переключатель браузеров охватывает совместимые поля **на всех сайтах** в распознанных браузерах. При использовании расширения оставьте его выключенным. Если редактор скрывает курсор или отклоняет изменения, скопируйте текст и выберите **Исправить из буфера** в трее.
 
 ## Установка
 
 1. Для Windows x64 понадобится [**.NET 8 Desktop Runtime** для Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). Установите его, если он отсутствует.
-2. [Скачайте переносную версию](https://github.com/Eleassteam/Untypo/releases/download/v0.6.0-alpha/Untypo-Portable-0.6.0-alpha-x64.zip). Исполняемый файл **без цифровой подписи**. Перед запуском сверьте SHA-256 архива с [SHA256SUMS.txt](https://github.com/Eleassteam/Untypo/releases/download/v0.6.0-alpha/SHA256SUMS.txt).
+2. [Скачайте переносную версию](https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.8/Untypo-Portable-0.7.0-preview.8-x64.zip). Исполняемый файл **без цифровой подписи**. Перед запуском сверьте SHA-256 архива с [SHA256SUMS.txt](https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.8/SHA256SUMS.txt).
 3. Распакуйте архив целиком и запустите `untypo.exe`. Нажмите значок в трее, при необходимости раскройте скрытые значки. Выберите **Открыть черновик**. Приложение учитывает язык Windows. В настройках доступны русский и английский, для остальных языков используется английский.
 
-**Только браузер** · Распакуйте отдельный архив расширения. Откройте `chrome://extensions` или `edge://extensions`, включите режим разработчика и нажмите **Загрузить распакованное расширение**. Выберите папку с `manifest.json`. На доверенном сайте нажмите значок расширения, выберите **Включить на этом сайте**, разрешите доступ и обновите вкладку. У расширения своё меню на русском и отдельные настройки.
+**Только браузер** · Распакуйте отдельный архив расширения. Откройте `chrome://extensions` или `edge://extensions`, включите режим разработчика и нажмите **Загрузить распакованное расширение**. Выберите папку с `manifest.json`. На доверенном сайте нажмите значок расширения, выберите **Включить на этом сайте**, разрешите доступ и обновите вкладку. У расширения отдельные настройки и меню на русском и английском.
 
 ## Быстрый старт
 
@@ -69,7 +72,7 @@ Untypo исправляет опечатки и неверную расклад�
 | `Ctrl + E` | Открыть меню «Правка» в черновике |
 | `Ctrl + Alt + Пробел` | Открыть капсулу для выделения или нового текста |
 | `Ctrl + Alt + B` | Проверить текст из буфера |
-| `Ctrl + Alt + Z` | Отменить последнюю автозамену, пока поле и курсор не изменились |
+| `Ctrl + Alt + Z` | Отменить правку в том же поле, даже если уже набрано несколько букв |
 | `Ctrl + Alt + J` | Сохранить выделение в карман |
 | `Ctrl + Alt + P` | Приостановить или возобновить работу |
 | `Ctrl + Enter` / `Ctrl + Shift + Enter` | Обработать текст / вставить или скопировать результат в капсуле |
@@ -87,7 +90,7 @@ Untypo исправляет опечатки и неверную расклад�
 
 ## Сборка и участие
 
-В Windows x64 с .NET 8 SDK выполните `dotnet msbuild package.proj -t:Package` из корня репозитория. Результат появится в `artifacts/0.6.0-alpha/`. Словарь уже входит в проект.
+В Windows x64 с .NET 8 SDK выполните `dotnet msbuild package.proj -t:Package` из корня репозитория. Результат появится в `artifacts/0.7.0-preview.8/`. Словарь уже входит в проект.
 
 [Сборка и тесты](docs/BUILD.md) · [Код проекта](docs/DEVELOPMENT.md) · [Участие](CONTRIBUTING.md) · [Сообщить об ошибке](https://github.com/Eleassteam/Untypo/issues/new/choose) · [Безопасность](SECURITY.md) · [История версий](CHANGELOG.md)
 

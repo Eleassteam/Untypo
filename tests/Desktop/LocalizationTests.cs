@@ -224,7 +224,7 @@ internal static class LocalizationTests
         CollectCyrillicWpf(panel, issues);
         // Switch language via Loc.SetLanguage live and inspect all 4 pages.
         panel.Choose(TrayAction.Settings);
-        for (int page = 0; page < 4; page++)
+        for (int page = 0; page < 5; page++)
         {
             panel.Options.SelectPage(page);
             Layout(panel);
@@ -256,7 +256,7 @@ internal static class LocalizationTests
             // WPF panel geometry on every page.
             var panel = new TrayPanel(new Preferences { Language = lang }, false, false);
             panel.Choose(TrayAction.Settings);
-            for (int page = 0; page < 4; page++)
+            for (int page = 0; page < 5; page++)
             {
                 panel.Options.SelectPage(page);
                 Layout(panel);
@@ -283,14 +283,14 @@ internal static class LocalizationTests
                     boxTop >= 0 && boxBottom <= o.ActualHeight - 63);
             }
             // Tab label widths fit each tab button cleanly (no clipping).
-            C.RadioButton[] tabBtns = { o_InputTab(panel), panel.Options.WordsTab, panel.Options.WritingTab, panel.Options.ChatsTab };
+            C.RadioButton[] tabBtns = { o_InputTab(panel), panel.Options.WordsTab, panel.Options.WritingTab, panel.Options.ChatsTab, panel.Options.ToolsTab };
             bool tabsFit = true;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < tabBtns.Length; i++)
             {
                 double w = MeasureWpf((string)tabBtns[i].Content, tabBtns[i].FontFamily, tabBtns[i].FontSize, tabBtns[i].FontWeight);
                 if (w > tabBtns[i].ActualWidth - 18) tabsFit = false;
             }
-            check($"{lang.ToUpper()} all 4 tab labels fit inside tab buttons without clipping", tabsFit);
+            check($"{lang.ToUpper()} all tab labels fit inside tab buttons without clipping", tabsFit);
 
             // WinForms Workbench, Capsule, MemoryWindow geometry at default size.
             using var wb = new Workbench(new Preferences());
@@ -493,6 +493,13 @@ internal static class LocalizationTests
             panel.Options.SelectPage(3);
             Layout(panel);
             SaveWpf(panel, Path.Combine(dir, "settings-chats" + suffix + ".png"));
+            panel.Options.SelectPage(4);
+            Layout(panel);
+            SaveWpf(panel, Path.Combine(dir, "settings-tools" + suffix + ".png"));
+            panel.Options.LoadValues(new Preferences { Language = lang },false);
+            panel.Options.Welcome();
+            Layout(panel);
+            SaveWpf(panel, Path.Combine(dir, "welcome" + suffix + ".png"));
 
             // Startup badge rendered on the real surface background.
             var badge = new StartupBadge(false);
@@ -528,6 +535,33 @@ internal static class LocalizationTests
                 using var bmp = new Bitmap(form.Width, form.Height);
                 form.DrawToBitmap(bmp, new Rectangle(Point.Empty, bmp.Size));
                 bmp.Save(file, System.Drawing.Imaging.ImageFormat.Png);
+            }
+
+            var area = DraftBox(editor);
+            foreach (bool worst in new[] {false,true})
+            {
+                editor.Width = worst ? editor.MinimumSize.Width : 790;
+                string sentence = lang == "ru" ? "Я думаю что " : "She are ";
+                area.Text = lang == "ru" ? "Привет! Как тебе новая версия?\r\n\r\n" + sentence :
+                    "How did the interview go?\r\n\r\n" + sentence;
+                area.SelectionStart = area.TextLength;
+                editor.UpdateHints(NativeField.Read(area.Handle)!,false);
+                if (worst)
+                {
+                    area.Text = string.Join("\r\n", Enumerable.Repeat("Aleksandra Wiśniewska-Kowalczyk · редактор документа", 9)) +
+                        "\r\nПроверяем в узком окне согласование глагола. Она пришёл домой.";
+                    editor.StartReview([new(new(area.Text.LastIndexOf("Она", StringComparison.Ordinal),
+                        "Она пришёл","Она пришла"), "Согласование сказуемого с подлежащим в прошедшем времени")]);
+                }
+                var overlay = editor.Controls["Hint"]!;
+                if (editor.Controls.GetChildIndex(overlay) != 0 || string.IsNullOrEmpty(overlay.Text))
+                    throw new InvalidOperationException("Missing foreground card");
+                // DrawToBitmap paints overlapping WinForms children in reverse z order.
+                overlay.SendToBack();
+                using var demo = new Bitmap(editor.Width, editor.Height);
+                editor.DrawToBitmap(demo,new Rectangle(Point.Empty,demo.Size));
+                overlay.BringToFront();
+                demo.Save(Path.Combine(dir,(worst ? "review-narrow" : "hint") + suffix + ".png"), System.Drawing.Imaging.ImageFormat.Png);
             }
 
             var bk = new Scratchbook(30);

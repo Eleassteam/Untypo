@@ -36,7 +36,7 @@ internal sealed class DesktopInput(nint local)
 
     public string? AllowedApp(Preferences preferences, uint pid)
     {
-        if (pid == 0 || pid == Environment.ProcessId || !(preferences.External || preferences.AllApps)) return null;
+        if (pid == 0 || pid == Environment.ProcessId || !(preferences.External || preferences.AllApps || preferences.CodexTyping)) return null;
         if (pid != processId)
         {
             processId = pid;
@@ -70,7 +70,7 @@ internal sealed class DesktopInput(nint local)
             var editor = options.EditorFor(app.ProcessName);
             if (editor == null || (editor == Messenger.Telegram && !qt) ||
                 (editor == Messenger.Discord && !chrome)) return null;
-            return new(window, control, pid, editor.Value);
+            return new(window, control, pid, editor.Value) { Codex = Preferences.IsCodex(app.ProcessName) };
         }
         catch (Exception e) when (e is ArgumentException or Win32Exception or InvalidOperationException) { return null; }
     }

@@ -326,3 +326,7 @@ and Australian word list.  It is under the following copyright:
 ## 4. Project graphics
 
 The wordmark and symbol follow the Untypo desktop artwork. The project owner supplied the hero banner. The social and release images use rendered Manrope (The Manrope Project Authors) and IBM Plex Mono (IBM Corp.), both distributed by their authors under SIL Open Font License 1.1. The packages include no font files. Screenshots show the desktop interface with sample text.
+
+## 5. Optional external grammar checker
+
+The portable ZIP does not include Java or LanguageTool. The Windows draft can invoke the separate [LanguageTool 6.5 command line distribution](https://languagetool.org/download/LanguageTool-6.5.zip) locally. Its license and third-party notices are in the original distribution. See [upstream source](https://github.com/languagetool-org/languagetool/tree/v6.5).

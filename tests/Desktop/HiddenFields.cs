@@ -90,6 +90,18 @@ internal static class HiddenFields
             {
                 var pattern = SelectionReader.Available(AutomationElement.FromHandle(h[0]), (uint)host.Id)!;
                 check("caret in middle blocks chat edits", ChatReader.AtEnd(pattern) == null);
+                check("UIA splits a real field at the caret", ChatReader.AtCaret(pattern, "editor", true, out _) is
+                    { Text: "я не знаю", Suffix: " пока" });
+                var native = new LiveSession(new Untypo.Rules.CorrectionEngine());
+                using var hostBox = new TextBox { Text = "Я думаю что потом" };
+                hostBox.Select(11,0);
+                native.Observe(NativeField.Read(hostBox.Handle)!);
+                hostBox.SelectedText = " ";
+                var state = NativeField.Read(hostBox.Handle)!;
+                check("native hint is optional", !native.Observe(state) && native.Suggestion?.After == "Я думаю, что");
+                check("accept a native hint preserves continuation", native.Accept(state,false) &&
+                    hostBox.Text == "Я думаю, что  потом" && hostBox.SelectionStart == 13);
+                check("undo a native hint", native.Undo(NativeField.Read(hostBox.Handle)!) && hostBox.Text == state.Text);
                 var f = NativeField.Read(h[0])!;
                 check("position hidden test caret at end", NativeField.Replace(f, f.Text.Length, 0, " ", f.Text.Length + 1));
                 check("UIA reads a collapsed end caret in another process", ChatReader.AtEnd(pattern) == "я не знаю пока ");

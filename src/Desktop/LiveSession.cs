@@ -11,7 +11,13 @@ internal sealed class LiveSession(CorrectionEngine engine)
     public string? Learned { get; private set; }
     private bool followLayout;
     internal TypingLanguage Language { get; private set; }
-    public void Reset() { previous = null; undo = null; Language = TypingLanguage.None; }
+    internal TextEdit? Suggestion { get; private set; }
+    internal TextEdit? Feedback { get; private set; }
+    internal static TextEdit? Note(int start,string before,string after) =>
+        before.Length is >= 1 and <= 40 && after.Length is >= 1 and <= 40 &&
+        before.All(char.IsLetter) && after.All(c => char.IsLetter(c) || c == ' ')
+            ? new(start,before,after) : null;
+    public void Reset() { previous = null; undo = null; Feedback = Suggestion = null; Language = TypingLanguage.None; }
     public void IgnoreNext(Field? field) { Reset(); previous = field; }
 
     public void ApplyPreferences(Preferences options)
@@ -30,7 +36,9 @@ internal sealed class LiveSession(CorrectionEngine engine)
         Language = TypingLanguage.None;
         var old = previous;
         if (old == current) return false;
+        Feedback = Suggestion = null;
         previous = current;
+        var prior = undo;
         undo = null;
         if (old is null || old.Handle != current.Handle || old.Process != current.Process ||
             old.Start != old.End || current.Start != current.End) return false;
@@ -60,7 +68,15 @@ internal sealed class LiveSession(CorrectionEngine engine)
             result = result.Remove(start, edit.Before.Length).Insert(start, afterNorm);
             pieces.Add((edit.Start, edit.Before, afterNorm));
         }
-        if (end < 0) return false;
+        if (end < 0)
+        {
+            if (prior is { } last && last.After == old && current.Start - last.Start - last.Count <= 48 &&
+                !current.Text.AsSpan(old.End,delta).ContainsAny('\r','\n'))
+                undo = (current,last.Start,last.Original,last.Count,last.Caret+delta,last.Word,last.RichInverse);
+            if (delta <= 12 && engine.HintAt(current.Text,current.End) is { } hint && hint.Start < old.Start)
+                Suggestion = hint;
+            return false;
+        }
 
         int change = result.Length - current.Text.Length;
         var original = current.Text[start..end];
@@ -85,6 +101,7 @@ internal sealed class LiveSession(CorrectionEngine engine)
                 return false;
             previous = afterRich;
             undo = (previous, start, original, replacement.Length, current.Start, word, inverseAsc);
+            if (word != null) Feedback = Note(start,word,replacement);
             Language = language;
             return true;
         }
@@ -92,7 +109,20 @@ internal sealed class LiveSession(CorrectionEngine engine)
         if (!NativeField.Replace(current, start, original.Length, replacement, caret, requireFocus)) return false;
         previous = current with { Text = result, Start = caret, End = caret };
         undo = (previous, start, original, replacement.Length, current.Start, word, null);
+        if (word != null) Feedback = Note(start,word,replacement);
         Language = language;
+        return true;
+    }
+
+    internal bool Accept(Field current, bool requireFocus)
+    {
+        if (current != previous || Suggestion is not { } edit) return false;
+        Suggestion = null;
+        int caret = current.End + edit.After.Length - edit.Before.Length;
+        if (!NativeField.ReplaceEdits(current, [(edit.Start,edit.Before.Length,edit.After)], caret,
+            requireFocus, out var result) || result == null) return false;
+        previous = result;
+        undo = (result, edit.Start, edit.Before, edit.After.Length, current.End, null, null);
         return true;
     }
 
@@ -110,13 +140,19 @@ internal sealed class LiveSession(CorrectionEngine engine)
             if (!NativeField.Replace(current, last.Start, last.Count, last.Original, last.Caret, requireFocus)) return false;
             IgnoreNext(NativeField.Read(current.Handle));
         }
-        if (last.Word is { Length: <= 64 } && !last.Word.StartsWith('/') &&
-            (declined[last.Word] = declined.GetValueOrDefault(last.Word) + 1) >= 2)
-        {
-            engine.Ignored.Add(last.Word);
-            Learned = last.Word;
-        }
+        if (last.Word != null) Decline(last.Word);
+        if (Learned is { } value) Feedback = Note(last.Start,value,value);
         return true;
+    }
+
+    // Only explicit successful undos count. Nothing is written to the profile.
+    internal void Decline(string word)
+    {
+        if (word.Length is 0 or > 64 || word.StartsWith('/')) return;
+        if (declined.Count >= 128 && !declined.ContainsKey(word)) declined.Clear();
+        if ((declined[word] = declined.GetValueOrDefault(word) + 1) < 2) return;
+        engine.Ignored.Add(word);
+        Learned = word;
     }
 }
 

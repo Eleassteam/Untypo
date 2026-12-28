@@ -4,19 +4,21 @@
 
 <p align="center">
   <a href="#installation"><img src="assets/windows.svg" height="32" alt="Windows x64"></a>&nbsp;
-  <a href="https://github.com/Eleassteam/Untypo/releases/tag/v0.6.0-alpha"><img src="assets/tag.svg" height="32" alt="v0.6.0-alpha"></a>&nbsp;
+  <a href="https://github.com/Eleassteam/Untypo/releases/tag/v0.7.0-preview.8"><img src="assets/tag.svg" height="32" alt="v0.7.0-preview.8"></a>&nbsp;
   <a href="LICENSE"><img src="assets/license.svg" height="32" alt="MIT"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Eleassteam/Untypo/releases/download/v0.6.0-alpha/Untypo-Portable-0.6.0-alpha-x64.zip"><img src="assets/download-en.svg" alt="Download for Windows" width="328"></a>
+  <a href="https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.8/Untypo-Portable-0.7.0-preview.8-x64.zip"><img src="assets/download-en.svg" alt="Download for Windows" width="328"></a>
 </p>
 
 <p align="center">
   <a href="#installation">Installation</a> &nbsp;·&nbsp;
-  <a href="https://github.com/Eleassteam/Untypo/releases/tag/v0.6.0-alpha">Release notes</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Eleassteam/Untypo/releases/tag/v0.7.0-preview.8">Release notes</a> &nbsp;·&nbsp;
   <a href="README.ru.md">Русский</a>
 </p>
+
+**Preview 8** · Choose how often Untypo intervenes in each app. Press **F7** for a local grammar review in the draft. [What changed](RELEASE_NOTES.md) · [Test results and limits](docs/QA-preview.8.md)
 
 ## What Untypo does
 
@@ -47,18 +49,19 @@ Untypo fixes English and Russian text as you type on Windows. Finish a word with
 | Untypo draft | Ready on first launch. |
 | Telegram Desktop and Discord | Turn on either app in **Settings → Apps**. |
 | Native Windows text fields | Under **Input**, grant access to selected processes, such as `notepad`. Standard Edit and RichEdit fields support in-place changes. |
-| Browsers | Under **Apps**, enable browser editors across sites. For individual sites use the [Chrome / Edge extension](https://github.com/Eleassteam/Untypo/releases/download/v0.6.0-alpha/Untypo-Browser-0.6.0-alpha.zip) instead. |
-| Other apps, including AI clients such as Codex | Enable **All other apps** under **Apps**. The editor must expose compatible Windows text or accessibility controls. |
+| Browsers | Under **Apps**, enable browser editors across sites. For individual sites use the [Chrome / Edge extension](https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.8/Untypo-Browser-0.7.0-preview.8.zip) instead. |
+| Codex | Enable **Codex / ChatGPT** under **Apps**. The switch covers both process names. |
+| Other editors | Enable **Other editors** under **Apps**. The editor must expose compatible Windows text or accessibility controls. |
 
 Start with the narrowest access you need. The browser switch covers compatible editors on **all sites** in recognized browsers. Keep it off when using the extension. Some custom editors reject changes or hide the caret. Use **Fix from clipboard** in the tray to review text manually.
 
 ## Installation
 
 1. On Windows x64, install the [**.NET 8 Desktop Runtime** for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) if missing.
-2. [Download the portable ZIP](https://github.com/Eleassteam/Untypo/releases/download/v0.6.0-alpha/Untypo-Portable-0.6.0-alpha-x64.zip). The executable is **unsigned**. Compare the archive's SHA-256 with [SHA256SUMS.txt](https://github.com/Eleassteam/Untypo/releases/download/v0.6.0-alpha/SHA256SUMS.txt) before opening it.
+2. [Download the portable ZIP](https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.8/Untypo-Portable-0.7.0-preview.8-x64.zip). The executable is **unsigned**. Compare the archive's SHA-256 with [SHA256SUMS.txt](https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.8/SHA256SUMS.txt) before opening it.
 3. Extract the entire folder and run `untypo.exe`. Click the tray icon, including under hidden icons, and choose **Open draft**. The desktop UI follows Windows, with English as fallback. You can choose English or Russian in Settings.
 
-**Browser only** · Extract the separate extension archive. Open `chrome://extensions` or `edge://extensions`, enable Developer mode, choose **Load unpacked** and select the folder containing `manifest.json`. Open the extension on a trusted site, choose **Включить на этом сайте** and grant access. Reload the tab. The popup is in Russian and settings are separate from Windows.
+**Browser only** · Extract the separate extension archive. Open `chrome://extensions` or `edge://extensions`, enable Developer mode, choose **Load unpacked** and select the folder containing `manifest.json`. Open the extension on a trusted site, choose **Enable on this site** and grant access. Reload the tab. Choose English or Russian in the popup. Settings are separate from Windows.
 
 ## Try it
 
@@ -69,7 +72,7 @@ Type `ghbdtn` followed by a space. You should see `привет`. Press **Ctrl +
 | `Ctrl + E` | Open the draft's Edit menu |
 | `Ctrl + Alt + Space` | Open the capsule for a selection or a new passage |
 | `Ctrl + Alt + B` | Review clipboard text |
-| `Ctrl + Alt + Z` | Undo the latest automatic edit while the field and caret still match |
+| `Ctrl + Alt + Z` | Undo the latest automatic edit in the same field, even after a few more letters |
 | `Ctrl + Alt + J` | Save a selection to Pockets |
 | `Ctrl + Alt + P` | Pause or resume |
 | `Ctrl + Enter` / `Ctrl + Shift + Enter` | Process text / apply or copy the result in the capsule |
@@ -87,7 +90,7 @@ Enable **Settings → Input → Global Ctrl + Alt shortcuts** to use these comma
 
 ## Build and contribute
 
-On Windows x64 with the .NET 8 SDK, run `dotnet msbuild package.proj -t:Package` from the repository root. The output goes to `artifacts/0.6.0-alpha/`. The lexicon is included.
+On Windows x64 with the .NET 8 SDK, run `dotnet msbuild package.proj -t:Package` from the repository root. The output goes to `artifacts/0.7.0-preview.8/`. The lexicon is included.
 
 [Build and tests](docs/BUILD.md) · [Developer guide](docs/DEVELOPMENT.md) · [Contributing](CONTRIBUTING.md) · [Report a bug](https://github.com/Eleassteam/Untypo/issues/new/choose) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 

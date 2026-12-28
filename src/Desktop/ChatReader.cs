@@ -7,6 +7,7 @@ namespace Untypo.Desktop;
 internal enum Messenger { Telegram, Discord, Editor, Browser }
 internal readonly record struct ChatTarget(nint Window, nint Control, uint Pid, Messenger App)
 {
+    internal bool Codex { get; init; }
     internal bool Focused => Pid != 0 && Window != 0 && Control != 0 &&
         NativeField.Focus() == (Window, Control, Pid);
 }
@@ -18,16 +19,19 @@ internal static class ChatReader
     private static readonly string[] Sensitive = ["password", "passwd", "passcode", "secret", "token", "otp",
         "verification", "one-time", "one_time", "authcode", "securitycode", "creditcard", "cardnumber",
         "cc-number", "cvc", "cvv", "pin-code", "email", "username", "login", "addressbar", "urlbar",
-        "omnibox", "search", "terminal", "monaco", "xterm", "codemirror", "пароль", "поиск"];
+        "omnibox", "search", "terminal", "monaco", "xterm", "codemirror", "парол", "поиск",
+        "api-key", "api_key", "apikey", "private-key", "recovery", "mnemonic", "card-number", "2fa",
+        "pin_code", "секрет", "токен", "код подтверждения", "номер карты"];
 
-    internal static bool EligibleEditor(string framework, string type, string id, bool browser, bool inDocument)
+    internal static bool EligibleEditor(string framework, string type, string id, bool browser, bool inDocument,
+        bool multiline = false)
     {
         string tag = (type + " " + id).ToLowerInvariant();
         if (Sensitive.Any(tag.Contains)) return false;
         if (browser && !inDocument) return false;
         // Chromium also exposes single-line login and payment fields as Edit.
         // Only recognizable writing surfaces may use the desktop adapter.
-        return !(browser || framework == "Chrome") ||
+        return multiline || !(browser || framework == "Chrome") ||
             tag.Contains("prosemirror") || tag.Contains("textarea") || tag.Contains("text-area") ||
             tag.Contains("contenteditable") || tag.Contains("slate") || tag.Contains("lexical") ||
             tag.Contains("tiptap") || tag.Contains("composer") || tag.Contains("ql-editor") ||
@@ -61,10 +65,20 @@ internal static class ChatReader
         };
     }
 
+    internal static bool RichEditor(Messenger app,string framework,string type,ControlType role)
+    {
+        if (role == ControlType.Document)
+            return app == Messenger.Editor && framework == "WPF" && type == "RichTextBox";
+        return role == ControlType.Group && app is (Messenger.Editor or Messenger.Browser) &&
+            framework == "Chrome" && type.Split(' ').Contains("ProseMirror",StringComparer.OrdinalIgnoreCase);
+    }
+
     internal static TextPattern? Editor(AutomationElement element, uint pid, Messenger app)
     {
-        if (element.Current.ControlType != ControlType.Edit || element.Current.IsOffscreen ||
-            !element.Current.IsKeyboardFocusable || SelectionReader.Available(element, pid) is not { } pattern)
+        var role = element.Current.ControlType;
+        bool rich = role != ControlType.Edit && RichEditor(app,element.Current.FrameworkId,element.Current.ClassName,role);
+        if ((role != ControlType.Edit && !rich) || element.Current.IsOffscreen ||
+            !element.Current.IsKeyboardFocusable || SelectionReader.Available(element, pid,rich) is not { } pattern)
             return null;
         string[] parents = [];
         if (app == Messenger.Telegram)
@@ -82,35 +96,103 @@ internal static class ChatReader
             ? EligibleEditor(element.Current.FrameworkId, element.Current.ClassName, element.Current.AutomationId,
                 app == Messenger.Browser, app == Messenger.Browser && InDocument(element, pid))
             : IsComposer(app, element.Current.FrameworkId, element.Current.ClassName, parents);
-        if (!supported || !element.TryGetCurrentPattern(ValuePattern.Pattern, out var value)
-            || value is not ValuePattern editable || editable.Current.IsReadOnly) return null;
-        return pattern;
+        if (!supported) return null;
+        if (element.TryGetCurrentPattern(ValuePattern.Pattern,out var value))
+            return value is ValuePattern editable && !editable.Current.IsReadOnly ? pattern : null;
+        // A contenteditable without role=textbox may expose only TextPattern.
+        return rich && pattern.DocumentRange.GetAttributeValue(TextPattern.IsReadOnlyAttribute) is false
+            ? pattern : null;
     }
 
-    internal static string? AtEnd(TextPattern pattern)
+    internal static string? AtEnd(TextPattern pattern) => AtCaret(pattern,"",false,out _)?.Text;
+
+    internal static bool SameVisualEnd(System.Windows.Rect[] caret,System.Windows.Rect[] end) =>
+        caret is [var a] && end is [var b] && a.Height is > 0 and < 300 && a.Width is >= 0 and <= 4 &&
+        a == b && double.IsFinite(a.X) && double.IsFinite(a.Y);
+
+    // Blink can order the same insertion point differently at the text leaf
+    // and at the editor root. Never snap a genuine mid-word caret to the end.
+    private static bool VisualEnd(AutomationElement editor, TextPatternRange caret, TextPatternRange document)
     {
+        if (editor.Current.FrameworkId != "Chrome") return false;
+        var last = document.Clone();
+        last.MoveEndpointByRange(TextPatternRangeEndpoint.Start,last,TextPatternRangeEndpoint.End);
+        if (!SameVisualEnd(caret.GetBoundingRectangles(),last.GetBoundingRectangles())) return false;
+        var node = caret.GetEnclosingElement();
+        for (int i = 0; node != null && i < 10; i++)
+        {
+            if (Automation.Compare(node,editor)) return true;
+            node = TreeWalker.RawViewWalker.GetParent(node);
+        }
+        return false;
+    }
+
+    internal static ChatDraft? AtCaret(TextPattern pattern, string identity, bool split, out Rectangle anchor,
+        AutomationElement? editor = null)
+    {
+        anchor = Rectangle.Empty;
         const TextPatternRangeEndpoint start = TextPatternRangeEndpoint.Start, end = TextPatternRangeEndpoint.End;
         var selection = pattern.GetSelection();
         if (selection is not [var caret] || caret.CompareEndpoints(start, caret, end) != 0) return null;
         var document = pattern.DocumentRange;
-        if (caret.CompareEndpoints(end, document, end) != 0) return null;
+        if (caret.CompareEndpoints(start, document, start) < 0) return null;
+        int relative = caret.CompareEndpoints(end,document,end);
+        if (relative != 0 && editor != null && VisualEnd(editor,caret,document)) relative = 0;
+        if (relative > 0) return null;
+        string suffix = "";
+        if (relative < 0)
+        {
+            if (!split) return null;
+            var right = document.Clone();
+            right.MoveEndpointByRange(start,caret,end);
+            suffix = right.GetText(ChatSession.MaxLength + 1);
+            if (suffix.Length > ChatSession.MaxLength) return null;
+            document.MoveEndpointByRange(end,caret,start);
+        }
         string text = document.GetText(ChatSession.MaxLength + 1);
-        return text.Length <= ChatSession.MaxLength ? text : null;
+        if (text.Length + suffix.Length > ChatSession.MaxLength) return null;
+        try
+        {
+            var rects = caret.GetBoundingRectangles();
+            if (rects.Length == 0 && text.Length > 0)
+            {
+                var previous = caret.Clone();
+                previous.MoveEndpointByUnit(start,TextUnit.Character,-1);
+                rects = previous.GetBoundingRectangles();
+            }
+            if (rects.Length > 0 && rects[^1] is { Height: > 0 and < 300 } r)
+                anchor = new Rectangle((int)r.Right,(int)r.Top,1,(int)Math.Ceiling(r.Height));
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or COMException or NotSupportedException) { }
+        return new(identity,text,suffix);
     }
 
     // Call from a worker. Late results cannot issue input themselves.
-    internal static ChatDraft? Read(ChatTarget target)
+    internal static ChatDraft? Read(ChatTarget target, out Rectangle anchor)
     {
+        anchor = Rectangle.Empty;
         try
         {
             if (!target.Focused) return null;
             var element = AutomationElement.FocusedElement;
-            if (element == null || !element.Current.HasKeyboardFocus ||
-                Editor(element, target.Pid, target.App) is not { } pattern) return null;
+            if (element == null || !element.Current.HasKeyboardFocus) return null;
+            if (target.App == Messenger.Browser && element.Current.FrameworkId == "Gecko")
+            {
+                if (element.Current.ControlType != ControlType.Edit || element.Current.IsOffscreen ||
+                    !element.Current.IsKeyboardFocusable || !element.Current.IsEnabled ||
+                    element.Current.ProcessId != target.Pid ||
+                    element.GetCurrentPropertyValue(AutomationElement.IsPasswordProperty,true) is not false ||
+                    !EligibleEditor("Gecko",element.Current.ClassName,element.Current.AutomationId,
+                        true,InDocument(element,target.Pid),true)) return null;
+                var result = BrowserText.Read(element,target.Window,out anchor);
+                return element.Current.HasKeyboardFocus && target.Focused ? result : null;
+            }
+            if (Editor(element, target.Pid, target.App) is not { } pattern) return null;
             int[] id = element.GetRuntimeId();
-            if (id.Length == 0 || AtEnd(pattern) is not { } text ||
+            if (id.Length == 0 || AtCaret(pattern,string.Join(".",id),
+                target.App is Messenger.Editor or Messenger.Browser,out anchor,element) is not { } draft ||
                 !element.Current.HasKeyboardFocus || !target.Focused) return null;
-            return new(string.Join(".", id), text);
+            return draft;
         }
         catch (Exception e) when (e is ElementNotAvailableException or InvalidOperationException or
             UnauthorizedAccessException or ArgumentException or COMException or NotSupportedException or TimeoutException)

@@ -127,14 +127,15 @@
         </Grid>
         <Grid Grid.Row="1" Margin="0,0,0,4" Width="522" HorizontalAlignment="Center">
             <Border Background="#171719" BorderBrush="#28282C" BorderThickness="1" CornerRadius="8"/>
-            <Border CornerRadius="6" Width="124.5" Margin="3" Background="#303034" HorizontalAlignment="Left">
+            <Border CornerRadius="6" Width="98.4" Margin="3" Background="#303034" HorizontalAlignment="Left">
                 <Border.RenderTransform><TranslateTransform x:Name="TabShift"/></Border.RenderTransform>
             </Border>
-            <UniformGrid Columns="4" Rows="1" VerticalAlignment="Center">
+            <UniformGrid Columns="5" Rows="1" VerticalAlignment="Center">
                 <RadioButton x:Name="InputTab" Content="{local:Tr TabInput}" Tag="0" Checked="TabChanged"/>
                 <RadioButton x:Name="WordsTab" Content="{local:Tr TabDictionary}" Tag="1" Checked="TabChanged"/>
                 <RadioButton x:Name="WritingTab" Content="{local:Tr TabWriting}" Tag="2" Checked="TabChanged"/>
-                <RadioButton x:Name="ChatsTab" Content="{local:Tr TabChats}" Tag="3" Checked="TabChanged"/>
+                <RadioButton x:Name="ChatsTab" Content="{local:Tr TabChats}" FontSize="13" Tag="3" Checked="TabChanged"/>
+                <RadioButton x:Name="ToolsTab" Content="{local:Tr TabTools}" Tag="4" Checked="TabChanged"/>
             </UniformGrid>
         </Grid>
         <Grid Grid.Row="2" Margin="1,7,1,8">
@@ -158,14 +159,15 @@
             </StackPanel>
             <Grid x:Name="Words" Visibility="Collapsed">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/><RowDefinition Height="62"/><RowDefinition Height="Auto"/><RowDefinition/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="45"/><RowDefinition Height="Auto"/><RowDefinition/>
                 </Grid.RowDefinitions>
                 <StackPanel>
                     <local:ToggleSwitch x:Name="DictionaryOnly" Content="{local:Tr OptDictionaryOnly}" ToolTip="{local:Tr DictionaryOnlyHint}"/>
+                    <local:ToggleSwitch x:Name="ShowHints" Content="{local:Tr OptHints}" ToolTip="{local:Tr HintExplain}"/>
                     <TextBlock Text="{local:Tr WordsIgnored}" Margin="0,5,0,8"/>
                 </StackPanel>
-                <TextBox x:Name="Ignored" Grid.Row="1" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{local:Tr WordsIgnored}"/>
-                <StackPanel Grid.Row="2" Margin="0,13,0,8">
+                <TextBox x:Name="Ignored" Grid.Row="1" Padding="10,3" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{local:Tr WordsIgnored}"/>
+                <StackPanel Grid.Row="2" Margin="0,8,0,6">
                     <TextBlock Text="{local:Tr WordsSnippets}"/>
                     <TextBlock Style="{StaticResource Detail}" Margin="0,3,0,0" Text="{local:Tr WordsSnippetsHint}"/>
                 </StackPanel>
@@ -193,16 +195,54 @@
                 <TextBox x:Name="Styles" Grid.Row="5" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{local:Tr StylesAutomation}"/>
             </Grid>
             <StackPanel x:Name="Chats" Visibility="Collapsed">
-                <TextBlock Margin="0,6,0,3" FontWeight="SemiBold" Text="{local:Tr ChatsTitle}"/>
-                <TextBlock Style="{StaticResource Detail}" Margin="0,0,0,6"
-                    Text="{local:Tr ChatsSubtitle}"/>
-                <local:ToggleSwitch x:Name="Telegram" Content="Telegram Desktop" Height="36"/>
-                <local:ToggleSwitch x:Name="Discord" Content="Discord" Height="36"/>
-                <Border Height="1" Background="#27272A" Margin="0,2"/>
-                <local:ToggleSwitch x:Name="Browsers" Content="{local:Tr OptBrowsers}" Height="36"/>
-                <local:ToggleSwitch x:Name="AllApps" Content="{local:Tr OptAllApps}" Height="36"/>
-                <TextBlock x:Name="ScopeHint" Style="{StaticResource Detail}" Margin="0,6,0,0"
-                    Text="{local:Tr ChatsNote}"/>
+                <DockPanel Height="35" ToolTip="{local:Tr ModeNote}">
+                    <ComboBox x:Name="ModePick" Width="196" Height="28" DockPanel.Dock="Right" AutomationProperties.Name="{local:Tr ModeLabel}"/>
+                    <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{local:Tr ModeLabel}"/>
+                </DockPanel>
+                <TextBlock Style="{StaticResource Detail}" Text="{local:Tr ChatsSubtitle}" Margin="0,1,0,4"/>
+                <DockPanel Height="34">
+                    <ComboBox x:Name="TelegramPick" Width="196" Height="28" DockPanel.Dock="Right" IsEnabled="{Binding IsChecked, ElementName=Telegram}" AutomationProperties.Name="{Binding Content, ElementName=Telegram}"/>
+                    <local:ToggleSwitch x:Name="Telegram" Content="Telegram Desktop" Margin="0,0,16,0"/>
+                </DockPanel>
+                <DockPanel Height="34">
+                    <ComboBox x:Name="DiscordPick" Width="196" Height="28" DockPanel.Dock="Right" IsEnabled="{Binding IsChecked, ElementName=Discord}" AutomationProperties.Name="{Binding Content, ElementName=Discord}"/>
+                    <local:ToggleSwitch x:Name="Discord" Content="Discord" Margin="0,0,16,0"/>
+                </DockPanel>
+                <DockPanel Height="34">
+                    <ComboBox x:Name="CodexPick" Width="196" Height="28" DockPanel.Dock="Right" IsEnabled="{Binding IsChecked, ElementName=Codex}" AutomationProperties.Name="{Binding Content, ElementName=Codex}"/>
+                    <local:ToggleSwitch x:Name="Codex" Content="Codex / ChatGPT" Margin="0,0,16,0"/>
+                </DockPanel>
+                <DockPanel Height="34">
+                    <ComboBox x:Name="BrowsersPick" Width="196" Height="28" DockPanel.Dock="Right" IsEnabled="{Binding IsChecked, ElementName=Browsers}" AutomationProperties.Name="{Binding Content, ElementName=Browsers}"/>
+                    <local:ToggleSwitch x:Name="Browsers" Content="{local:Tr OptBrowsers}" Margin="0,0,16,0"/>
+                </DockPanel>
+                <DockPanel Height="34">
+                    <ComboBox x:Name="AllAppsPick" Width="196" Height="28" DockPanel.Dock="Right" IsEnabled="{Binding IsChecked, ElementName=AllApps}" AutomationProperties.Name="{Binding Content, ElementName=AllApps}"/>
+                    <local:ToggleSwitch x:Name="AllApps" Content="{local:Tr OptAllApps}" Margin="0,0,16,0"/>
+                </DockPanel>
+                <TextBlock x:Name="ScopeHint" Style="{StaticResource Detail}" Margin="0,3,0,0" Text="{local:Tr ChatsNote}"/>
+            </StackPanel>
+            <StackPanel x:Name="ToolsPage" Visibility="Collapsed">
+                <DockPanel Height="32">
+                    <Button DockPanel.Dock="Right" Click="DetectLanguageTool" Padding="10,3" Background="#252528" Content="{local:Tr RefreshLT}"/>
+                    <TextBlock Text="LanguageTool   ·   F7" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </DockPanel>
+                <TextBlock x:Name="LTStatus" Style="{StaticResource Detail}" MinHeight="34" AutomationProperties.LiveSetting="Polite"/>
+                <Border Background="#27272A" Height="1" Margin="0,4,0,6"/>
+                <DockPanel Height="31">
+                    <Button DockPanel.Dock="Right" Click="ImportFile" Padding="10,3" Background="#252528" Content="{local:Tr ImportFile}"/>
+                    <Button DockPanel.Dock="Right" Click="ExportFile" Margin="0,0,8,0" Padding="10,3" Background="#252528" Content="{local:Tr ExportFile}"/>
+                    <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{local:Tr BackupTitle}"/>
+                </DockPanel>
+                <local:ToggleSwitch x:Name="IncludePersonal" Content="{local:Tr IncludePersonal}"/>
+                <TextBlock x:Name="PrivacyNote" Style="{StaticResource Detail}" Text="{local:Tr BackupPrivacy}"/>
+                <Border Background="#27272A" Height="1" Margin="0,9,0,7"/>
+                <TextBlock FontWeight="SemiBold" Text="{local:Tr Diagnostics}"/>
+                <DockPanel Margin="0,7,0,0" Height="30">
+                    <ComboBox x:Name="ReportApp" Width="155" AutomationProperties.Name="{local:Tr AppLabel}"/>
+                    <Button DockPanel.Dock="Right" Background="#252528" Click="SaveReport" Content="{local:Tr SaveReport}" Padding="11,3"/>
+                    <ComboBox x:Name="Problem" Margin="8,0" AutomationProperties.Name="{local:Tr ProblemLabel}"/>
+                </DockPanel>
             </StackPanel>
             <Border x:Name="ModelMenu" Visibility="Collapsed" VerticalAlignment="Top" Margin="0,42,142,0" Background="#222225"
                     BorderBrush="#3A3A40" BorderThickness="1" CornerRadius="8" Padding="4">

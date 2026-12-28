@@ -61,10 +61,10 @@
   <data name="OptFollowTip" xml:space="preserve"><value>After ghbdtn is corrected, the next word can be typed in Russian. Works both ways if Windows has both layouts.</value></data>
   <data name="OptDrafts" xml:space="preserve"><value>Keep draft versions until exit</value></data>
   <data name="OptHotkeys" xml:space="preserve"><value>Global Ctrl + Alt shortcuts</value></data>
-  <data name="OptHotkeysTip" xml:space="preserve"><value>Space opens the capsule, B takes text from the clipboard, Z undoes a change, J saves a selection, P pauses.</value></data>
+  <data name="OptHotkeysTip" xml:space="preserve"><value>Space opens Capsule, G checks a selection, B reads the clipboard, Z undoes a correction, J saves a fragment and P pauses.</value></data>
   <data name="OptExternal" xml:space="preserve"><value>Allow access to fields in other apps</value></data>
   <data name="AppsAutomation" xml:space="preserve"><value>Allowed app names</value></data>
-  <data name="AccessHint" xml:space="preserve"><value>Separate names with commas. For more options, open Apps.</value></data>
+  <data name="AccessHint" xml:space="preserve"><value>Separate names with commas. Use Apps for chats, browsers and Codex.</value></data>
   <data name="WordsIgnored" xml:space="preserve"><value>Exceptions</value></data>
   <data name="WordsSnippets" xml:space="preserve"><value>Custom replacements and snippets</value></data>
   <data name="WordsSnippetsHint" xml:space="preserve"><value>One replacement per line, e.g. brb=be right back</value></data>
@@ -276,7 +276,7 @@
   <data name="InvalidFile" xml:space="preserve"><value>Check the file format and access permissions.</value></data>
   <data name="Diagnostics" xml:space="preserve"><value>Local issue report</value></data>
   <data name="SaveReport" xml:space="preserve"><value>Save report</value></data>
-  <data name="ReportNotice" xml:space="preserve"><value>The report uses a sample. Nothing is sent.</value></data>
+  <data name="ReportNotice" xml:space="preserve"><value>Use fictional examples. Nothing is sent automatically.</value></data>
   <data name="BadEdit" xml:space="preserve"><value>Wrong correction</value></data>
   <data name="MissedEdit" xml:space="preserve"><value>Missed typo</value></data>
   <data name="BadLayout" xml:space="preserve"><value>Keyboard layout</value></data>
@@ -287,4 +287,96 @@
   <data name="UndoHint" xml:space="preserve"><value>Undo this change</value></data>
   <data name="AppLabel" xml:space="preserve"><value>Application</value></data>
   <data name="ProblemLabel" xml:space="preserve"><value>Issue</value></data>
+  <data name="RecentTitle" xml:space="preserve"><value>Recent corrections</value></data>
+  <data name="RecentOff" xml:space="preserve"><value>History is off. Turn it on in Tools.</value></data>
+  <data name="RecentEmpty" xml:space="preserve"><value>No corrections yet.</value></data>
+  <data name="RecentHint" xml:space="preserve"><value>You can undo the last edit in this draft.</value></data>
+  <data name="ReviewResult" xml:space="preserve"><value>After review</value></data>
+  <data name="AcceptChange" xml:space="preserve"><value>Accept</value></data>
+  <data name="SkipChange" xml:space="preserve"><value>Skip</value></data>
+  <data name="ReviewConfirm" xml:space="preserve"><value>Review the result. Insert replaces only the original selection.</value></data>
+  <data name="ReviewCopy" xml:space="preserve"><value>This editor supports copying only.</value></data>
+  <data name="RecoveryWarning" xml:space="preserve"><value>Some saved items could not be restored. The rest are available.</value></data>
+  <data name="TryExample" xml:space="preserve"><value>Try it</value></data>
+  <data name="WelcomeKeys" xml:space="preserve"><value>This demo checks the engine only. Enable shortcuts in Typing for Ctrl + Alt + Z.</value></data>
+  <data name="BrowserChoice" xml:space="preserve"><value>Using the extension? Turn Browsers off to avoid double corrections.</value></data>
+  <data name="ToolsNotice" xml:space="preserve"><value>Your data stays on this computer.</value></data>
+  <data name="BackNotice" xml:space="preserve"><value>Esc returns to Tools.</value></data>
+  <data name="ModuleSettings" xml:space="preserve"><value>Configure</value></data>
+  <data name="MyData" xml:space="preserve"><value>My data</value></data>
+  <data name="ReportTitle" xml:space="preserve"><value>Report a bug</value></data>
+  <data name="AboutTitle" xml:space="preserve"><value>About</value></data>
+  <data name="SelectionKeys" xml:space="preserve"><value>With global shortcuts on, Ctrl + Alt + G checks selected text.</value></data>
+  <data name="RecentOpt" xml:space="preserve"><value>Show the last 20 corrections</value></data>
+  <data name="RecentInfo" xml:space="preserve"><value>Word pairs only, until exit. Press Ctrl + H in the draft to view them.</value></data>
+  <data name="SaveOwnDraft" xml:space="preserve"><value>Restore the Untypo draft</value></data>
+  <data name="SaveOwnPockets" xml:space="preserve"><value>Save pockets on this computer</value></data>
+  <data name="DiskInfo" xml:space="preserve"><value>Saved in your Windows profile. Ctrl + Alt + J selections from other windows stay in memory. Turning a switch off deletes that saved copy.</value></data>
+  <data name="ClearStorage" xml:space="preserve"><value>Turn both off and delete saved copies</value></data>
+  <data name="ClearOnSave" xml:space="preserve"><value>Save to delete the copies. Your open text will stay.</value></data>
+  <data name="ModuleHow" xml:space="preserve"><value>Install Java, set JAVA_HOME and restart Untypo. Extract LanguageTool 6.5 from its official site and select the folder containing languagetool-commandline.jar. Built-in checks work without it.</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>Choose folder</value></data>
+  <data name="DefaultFolder" xml:space="preserve"><value>Default</value></data>
+  <data name="Found" xml:space="preserve"><value>available</value></data>
+  <data name="NotFound" xml:space="preserve"><value>not found</value></data>
+  <data name="ProbeLT" xml:space="preserve"><value>Test launch</value></data>
+  <data name="ModuleOK" xml:space="preserve"><value>Local check succeeded.</value></data>
+  <data name="ModuleFailed" xml:space="preserve"><value>Check your Java version and module folder. Built-in checks are available.</value></data>
+  <data name="Example" xml:space="preserve"><value>Test input</value></data>
+  <data name="Expected" xml:space="preserve"><value>Expected result</value></data>
+  <data name="Actual" xml:space="preserve"><value>Actual result</value></data>
+  <data name="CopyReport" xml:space="preserve"><value>Copy report</value></data>
+  <data name="UpdateInfo" xml:space="preserve"><value>Setup checks for updates on request. For Portable, open GitHub Releases.</value></data>
+  <data name="ManageBuild" xml:space="preserve"><value>Versions and updates</value></data>
+  <data name="SupportTitle" xml:space="preserve"><value>Support Untypo</value></data>
+  <data name="SupportInfo" xml:space="preserve"><value>Star the project on GitHub or report a wrong correction using a fictional example.</value></data>
+  <data name="OpenProject" xml:space="preserve"><value>Open GitHub</value></data>
+  <data name="OpenFailed" xml:space="preserve"><value>Could not open. Check the default application.</value></data>
+  <data name="StatusClearFailed" xml:space="preserve"><value>Copies may remain. Retry clearing saved data.</value></data>
+  <data name="TopicTitle" xml:space="preserve"><value>Topic dictionaries</value></data>
+  <data name="ProfileTitle" xml:space="preserve"><value>Personal suggestions</value></data>
+  <data name="DiagnoseTitle" xml:space="preserve"><value>Why was it skipped?</value></data>
+  <data name="TopicHelp" xml:space="preserve"><value>Keep these terms as typed. You can select more than one topic.</value></data>
+  <data name="PackGaming" xml:space="preserve"><value>Gaming</value></data>
+  <data name="PackDev" xml:space="preserve"><value>Development</value></data>
+  <data name="PackAi" xml:space="preserve"><value>AI</value></data>
+  <data name="PackWeb" xml:space="preserve"><value>Internet</value></data>
+  <data name="PackCustom" xml:space="preserve"><value>Custom dictionary</value></data>
+  <data name="PackName" xml:space="preserve"><value>Dictionary name</value></data>
+  <data name="PackWords" xml:space="preserve"><value>Enter a name on the right, then up to 1,024 words separated by spaces or commas.</value></data>
+  <data name="PackCleared" xml:space="preserve"><value>Save settings to remove the custom dictionary.</value></data>
+  <data name="InvalidTopic" xml:space="preserve"><value>Enter a name and terms of 2–40 characters. Use RU/EN letters, digits, hyphens and _.</value></data>
+  <data name="ProfileEnable" xml:space="preserve"><value>Learn from accepted suggestions</value></data>
+  <data name="ProfileInfo" xml:space="preserve"><value>Untypo tracks missing, extra, replaced and swapped letters. Only counts by mistake type and letter are stored on this PC.</value></data>
+  <data name="ResetProfile" xml:space="preserve"><value>Reset learning</value></data>
+  <data name="PatternCount" xml:space="preserve"><value>Examples learned</value></data>
+  <data name="TeachExample" xml:space="preserve"><value>Typo and correct spelling</value></data>
+  <data name="AddExample" xml:space="preserve"><value>Add example</value></data>
+  <data name="BeforeWord" xml:space="preserve"><value>Misspelling</value></data>
+  <data name="AfterWord" xml:space="preserve"><value>Correct spelling</value></data>
+  <data name="TeachHelp" xml:space="preserve"><value>Try “writign” → “writing”. After several examples, similar fixes get priority in suggestions.</value></data>
+  <data name="ProfileNotice" xml:space="preserve"><value>Enable suggestions to train. Learning only changes suggestions.</value></data>
+  <data name="ProfileCleared" xml:space="preserve"><value>Save settings to reset the counts.</value></data>
+  <data name="ExampleInvalid" xml:space="preserve"><value>Use two words of 4–24 letters that differ by one typing error.</value></data>
+  <data name="SurfaceBrowser" xml:space="preserve"><value>Browsers on Windows</value></data>
+  <data name="SurfaceStandard" xml:space="preserve"><value>Standard Windows fields</value></data>
+  <data name="SurfaceOther" xml:space="preserve"><value>Other editors</value></data>
+  <data name="SurfaceDraft" xml:space="preserve"><value>Untypo draft</value></data>
+  <data name="LastObservation" xml:space="preserve"><value>Last check this session</value></data>
+  <data name="DiagnosticInfo" xml:space="preserve"><value>Type a test word and a space, then reopen settings. On sites using the extension, check its menu.</value></data>
+  <data name="DiagnosticNotice" xml:space="preserve"><value>Only the last result is shown. No text is stored.</value></data>
+  <data name="DiagnosticOff" xml:space="preserve"><value>Autocorrect is off in Typing.</value></data>
+  <data name="DiagnosticDenied" xml:space="preserve"><value>This app is not enabled. Check the Apps tab.</value></data>
+  <data name="DiagnosticNone" xml:space="preserve"><value>No checks yet. Make sure Untypo is running and try again in an editable field.</value></data>
+  <data name="DiagnosticUnsupported" xml:space="preserve"><value>Editing unavailable. The field may be protected, use rich formatting or be handled by the extension.</value></data>
+  <data name="DiagnosticChanged" xml:space="preserve"><value>Text, selection or focus changed during the check. The edit stopped.</value></data>
+  <data name="DiagnosticUnavailable" xml:space="preserve"><value>The editor did not respond in time or the input was stale. Try again.</value></data>
+  <data name="DiagnosticSkipped" xml:space="preserve"><value>No safe correction found. Check exceptions, dictionaries and typing mode.</value></data>
+  <data name="DiagnosticSuggested" xml:space="preserve"><value>A suggestion was available. Check that suggestions are enabled.</value></data>
+  <data name="DiagnosticCorrected" xml:space="preserve"><value>The editor confirmed the last correction.</value></data>
+  <data name="DiagnosticUnconfirmed" xml:space="preserve"><value>The editor did not confirm the correction. Check the text. No retry was sent.</value></data>
+  <data name="DiagnosticUndone" xml:space="preserve"><value>The last correction was undone.</value></data>
+  <data name="DiagnosticExtension" xml:space="preserve"><value>The extension handles this field. Check site settings in its menu.</value></data>
+  <data name="DiagnosticProtected" xml:space="preserve"><value>Protected field. Corrections are disabled here.</value></data>
+  <data name="TranslitButton" xml:space="preserve"><value>Transliterate to Russian</value></data>
 </root>

@@ -13,6 +13,17 @@ internal sealed class LiveSession(CorrectionEngine engine)
     internal TypingLanguage Language { get; private set; }
     internal TextEdit? Suggestion { get; private set; }
     internal TextEdit? Feedback { get; private set; }
+    // The shared engine keeps deferred punctuation in the edit. Windows can
+    // leave those characters untouched, preserving their formatting and undo.
+    internal static TextEdit WordEdit(TextEdit edit)
+    {
+        var (_, before, after) = edit;
+        int count = 0;
+        while (count + 1 < Math.Min(before.Length,after.Length) &&
+            before[^(count + 1)] is '.' or ':' && before[^(count + 1)] == after[^(count + 1)]) count++;
+        return count == 0 ? edit : new(edit.Start,before[..^count],after[..^count]);
+    }
+
     internal static TextEdit? Note(int start,string before,string after) =>
         before.Length is >= 1 and <= 40 && after.Length is >= 1 and <= 40 &&
         before.All(char.IsLetter) && after.All(c => char.IsLetter(c) || c == ' ')
@@ -31,6 +42,9 @@ internal sealed class LiveSession(CorrectionEngine engine)
 
     // react only to insertion at the last cursor. Switching fields, large inserts, deletes and
     // cursor moves must never trigger a correction to previously unseen text.
+    internal static bool SafeExternalBoundary(int start,int previousEnd,int delta) =>
+        start < previousEnd && delta <= 12;
+
     public bool Observe(Field current, bool requireFocus = false)
     {
         Language = TypingLanguage.None;
@@ -58,6 +72,11 @@ internal sealed class LiveSession(CorrectionEngine engine)
             if (char.IsLetterOrDigit(current.Text[i - 1])) continue;
             var edit = engine.AtCaret(current.Text, i);
             if (edit == null || edit.Start + edit.Before.Length > start) continue;
+            edit = WordEdit(edit);
+            // A complete word arriving in a single sample could be a paste.
+            // The draft is explicit local input and still supports multi-word edits.
+            if (requireFocus && current.Process != Environment.ProcessId &&
+                !SafeExternalBoundary(edit.Start,old.End,delta)) continue;
             start = edit.Start;
             if (count++ == 0)
             {
@@ -126,6 +145,7 @@ internal sealed class LiveSession(CorrectionEngine engine)
         return true;
     }
 
+    internal bool CanUndo(Field current) => undo is { } last && current == last.After;
     public bool Undo(Field current, bool requireFocus = false)
     {
         Learned = null;
@@ -160,12 +180,24 @@ internal sealed class Scratchbook(int limit)
 {
     private readonly List<string> items = [];
     public IReadOnlyList<string> Items => items;
-    public void Remember(string text)
+    private readonly HashSet<string> temporary = new(ReferenceEqualityComparer.Instance);
+    public IEnumerable<string> Local => items.Where(item => !temporary.Contains(item));
+    public event Action? Changed;
+    public void Remember(string text, bool local = true)
     {
         if (string.IsNullOrWhiteSpace(text) || text.Length > 65536 || items.FirstOrDefault() == text) return;
+        // Entries originating in a foreign editor are strictly session-only.
+        if (!local) { text = new string(text.AsSpan()); temporary.Add(text); }
         items.Insert(0, text);
-        if (items.Count > limit) items.RemoveAt(items.Count - 1);
+        if (items.Count > limit) Remove(limit);
+        else Changed?.Invoke();
     }
-    public void Clear() => items.Clear();
-    public void Remove(int index) { if (index >= 0 && index < items.Count) items.RemoveAt(index); }
+    public void Clear() { items.Clear(); temporary.Clear(); Changed?.Invoke(); }
+    public void Remove(int index)
+    {
+        if (index < 0 || index >= items.Count) return;
+        temporary.Remove(items[index]);
+        items.RemoveAt(index);
+        Changed?.Invoke();
+    }
 }

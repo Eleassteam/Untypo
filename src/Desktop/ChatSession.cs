@@ -17,6 +17,24 @@ internal sealed record ChatChange(ChatDraft Source, TextEdit Edit)
         Text = Source.Text.Remove(Edit.Start, Edit.Before.Length).Insert(Edit.Start, Edit.After)
     };
 
+    // Only a short run of typed letters may arrive before the provider confirms a write.
+    // Keep both sides of the inverse edit aligned to the newly verified caret.
+    internal ChatChange? ConfirmedBy(ChatDraft? actual)
+    {
+        if (actual == null || actual.Identity != Source.Identity || actual.Suffix != Source.Suffix)
+            return null;
+        var expected = Result.Text;
+        if (actual.Text == expected) return this;
+        int extra = actual.Text.Length - expected.Length;
+        if (extra < 1 || Tail + extra > MaxTail ||
+            !actual.Text.StartsWith(expected,StringComparison.Ordinal)) return null;
+        string letters = actual.Text[expected.Length..];
+        if (!letters.All(char.IsLetter)) return null;
+        var continued = this with { Source = Source with { Text = Source.Text + letters },
+            Language = TypingLanguage.None };
+        return continued.Safe() ? continued : null;
+    }
+
     // Retain matching text and its formatting. Keep at least one character
     // on either side of the edit so insertion and deletion never need a control key.
     internal ChatChange Trim()
@@ -96,11 +114,12 @@ internal sealed class ChatSession(CorrectionEngine engine, Action<string>? decli
         var edit = engine.AtMessageBoundary(current.Text, start);
         if (edit == null && hints && engine.HintAt(current.Text,current.Text.Length) is { } hint && hint.Start < start)
         {
-            var suggestion = new ChatChange(current,hint);
+            var suggestion = new ChatChange(current,LiveSession.WordEdit(hint));
             if (suggestion.Safe()) Suggestion = suggestion;
         }
         // Do not turn an unseen paste or an existing draft into a replacement.
         if (edit == null || edit.Start >= start) return null;
+        edit = LiveSession.WordEdit(edit);
         var proposal = new ChatChange(current, edit);
         if (!proposal.Safe()) return null;
         pendingFrom = start;
@@ -124,9 +143,11 @@ internal sealed class ChatSession(CorrectionEngine engine, Action<string>? decli
         undo = reversing ? null : edit;
     }
 
-    internal ChatChange? Undo(ChatDraft current)
+    // The monitor also verifies letters typed since the last poll. It always
+    // re-reads this exact snapshot before sending the inverse.
+    internal ChatChange? Undo(ChatDraft current, bool includeTyping = false)
     {
-        if (undo == null || current != undo.Result) return null;
+        if (undo == null || (current != undo.Result && (!includeTyping || undo.ConfirmedBy(current)==null))) return null;
         var e = undo.Edit;
         return new(current, new(e.Start, e.After, e.Before));
     }

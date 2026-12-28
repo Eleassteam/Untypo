@@ -10,9 +10,46 @@ internal sealed record ReviewItem(TextEdit Edit, string Reason);
 
 internal static class LanguageReview
 {
+    internal static bool Unavailable(Exception ex) => ex is IOException or InvalidOperationException or InvalidDataException
+        or System.ComponentModel.Win32Exception or UnauthorizedAccessException or OperationCanceledException
+        or JsonException or KeyNotFoundException or FormatException or OverflowException;
     internal const int Limit = 12000;
-    internal static (bool Java, bool Module) Detect(string? root = null) =>
-        (Java() != null, File.Exists(Path.Combine(root ?? AppContext.BaseDirectory, "LanguageTool-6.5", "languagetool-commandline.jar")));
+    private const string JarName = "languagetool-commandline.jar";
+    private static string? Module(string? folder)
+    {
+        string root = string.IsNullOrWhiteSpace(folder) ? AppContext.BaseDirectory : folder;
+        if (!Path.IsPathFullyQualified(root) || root.StartsWith(@"\\") || root.Contains('\0')) return null;
+        var manual = Path.Combine(root, JarName);
+        var standard = Path.Combine(root,"LanguageTool-6.5",JarName);
+        return File.Exists(manual) ? manual : File.Exists(standard) ? standard : null;
+    }
+    internal static (bool Java, bool Module) Detect(string? root = null) => (Java() != null,Module(root) != null);
+
+    // Keep offsets in UTF-16. Mask other-language sentences rather than launching
+    // one JVM per fragment. A code-switch inside a sentence is handled by local rules.
+    internal static IEnumerable<(string Language,string Text)> Fragments(string input)
+    {
+        var ru = input.ToCharArray();
+        var en = input.ToCharArray();
+        int start=0, latin=0, cyrillic=0;
+        bool hasRu=false, hasEn=false;
+        for (int i=0; i<input.Length; i++)
+        {
+            char c=input[i];
+            if (c is >= 'А' and <= 'я' or 'ё' or 'Ё') cyrillic++;
+            if (c is >= 'A' and <= 'Z' or >= 'a' and <= 'z') latin++;
+            if (i+1<input.Length && c is not ('.' or '?' or '!' or '\r' or '\n' or ';')) continue;
+            bool russian = cyrillic>=latin;
+            if (russian && cyrillic>0) hasRu=true;
+            if (!russian) hasEn=true;
+            var other = russian ? en : ru;
+            for (int j=start; j<=i; j++) if (!char.IsWhiteSpace(other[j])) other[j]=' ';
+            start=i+1;
+            latin=cyrillic=0;
+        }
+        if (hasRu) yield return ("ru",new string(ru));
+        if (hasEn) yield return ("en-US",new string(en));
+    }
 
     private static string? Java()
     {
@@ -30,13 +67,19 @@ internal static class LanguageReview
     // CLI check is manual. The input is a pipe, never an argument, server request or temp file.
     internal static async Task<List<ReviewItem>> Check(string masked, CancellationToken token, string? basePath = null)
     {
-        var jar = Path.Combine(basePath ?? AppContext.BaseDirectory, "LanguageTool-6.5", "languagetool-commandline.jar");
-        if (Java() is not { } java || !File.Exists(jar)) throw new FileNotFoundException();
+        if (Module(basePath) is not { } jar || Java() is not { } java) throw new FileNotFoundException();
         if (masked.Length > Limit) throw new ArgumentOutOfRangeException(nameof(masked));
-        int balance = 0;
-        foreach (var c in masked) balance += c is >= 'А' and <= 'я' or 'ё' or 'Ё' ? 1 :
-            c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' ? -1 : 0;
-        string language = balance >= 0 ? "ru" : "en-US";
+        var results = new List<ReviewItem>();
+        foreach (var (language,text) in Fragments(masked))
+        {
+            var part = await Run(text,language,java,jar,token).ConfigureAwait(false);
+            results.AddRange(part.Where(x => masked.AsSpan(x.Edit.Start,x.Edit.Before.Length).SequenceEqual(x.Edit.Before)));
+        }
+        return results;
+    }
+
+    private static async Task<List<ReviewItem>> Run(string masked,string language,string java,string jar,CancellationToken token)
+    {
         var utf8 = new UTF8Encoding(false);
         var psi = new ProcessStartInfo(java)
         {

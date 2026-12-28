@@ -173,7 +173,7 @@ internal partial class TrayPanel : C.UserControl
     {
         if (SettingsShown)
         {
-            if (Options.HideModels()) return;
+            if (Options.BackDetail() || Options.HideModels()) return;
             Options.RevertLanguagePreview();
             SwitchPage(false);
             Query.Focus();

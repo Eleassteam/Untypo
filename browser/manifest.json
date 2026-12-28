@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "untypo",
-  "version": "0.2.6",
-  "version_name": "0.2.6-preview.8",
+  "version": "0.2.8",
+  "version_name": "0.2.8-preview.10",
   "description": "Исправляет опечатки и неверную раскладку на выбранных сайтах. Работает локально.",
   "minimum_chrome_version": "102",
   "permissions": [
@@ -19,7 +19,7 @@
     "default_title": "untypo"
   },
   "background": {
-    "service_worker": "worker.js"
+    "service_worker": "background.js"
   },
   "commands": {
     "undo": {

@@ -51,6 +51,12 @@ internal partial class PanelOptions : C.UserControl
         InitializeComponent();
         BuildLanguageItems();
         SetUpTools();
+        void OnTermEdit(object sender,C.TextChangedEventArgs e)
+        {
+            if(extra=="topics") Notice.Text=ExtraHelp();
+        }
+        TopicName.TextChanged+=OnTermEdit;
+        TopicWords.TextChanged+=OnTermEdit;
         LanguageBox.SelectionChanged += LanguageSelected;
         LanguageBox.PreviewMouseLeftButtonDown += LanguageMouseDown;
         Loc.LanguageChanged += OnLanguageChanged;
@@ -89,8 +95,9 @@ internal partial class PanelOptions : C.UserControl
     {
         BuildLanguageItems();
         RefreshTools();
+        RefreshPersonal();
         if (modelRulesOnly) Model.Text = RulesOnlyText;
-        if (!validationError) Notice.Text = PageNotice(Active);
+        if (!validationError && extra==null) Notice.Text = PageNotice(Active);
     }
 
     private bool loadingLanguage;
@@ -99,6 +106,7 @@ internal partial class PanelOptions : C.UserControl
     {
         initial = values;
         LoadTools(values,motion);
+        LoadPersonal(values,motion);
         Auto.Load(values.Automatic, motion);
         Layout.Load(values.AutoLayout, motion);
         Follow.Load(values.FollowLayout, motion);
@@ -134,7 +142,9 @@ internal partial class PanelOptions : C.UserControl
     {
         var tab = index switch { 1 => WordsTab, 2 => WritingTab, 3 => ChatsTab, 4 => ToolsTab, _ => InputTab };
         if (tab.IsChecked != true) { tab.IsChecked = true; return; }
+        HideExtra();
         Active = index;
+        Detail(null);
         Input.Visibility = index == 0 ? W.Visibility.Visible : W.Visibility.Collapsed;
         Words.Visibility = index == 1 ? W.Visibility.Visible : W.Visibility.Collapsed;
         Writing.Visibility = index == 2 ? W.Visibility.Visible : W.Visibility.Collapsed;
@@ -151,8 +161,8 @@ internal partial class PanelOptions : C.UserControl
     {
         1 => Loc.T("NoticeWords"),
         2 => Loc.T("NoticeWriting"),
-        4 => Loc.T("ReportNotice"),
-        3 when first => Demo(),
+        4 => Loc.T("ToolsNotice"),
+        3 when first => Loc.T("WelcomeKeys"),
         3 => Auto.IsChecked == true ? Loc.T("NoticeChatsReady") : Loc.T("NoticeChatsOff"),
         _ => Loc.T("NoticeInput")
     };
@@ -164,7 +174,7 @@ internal partial class PanelOptions : C.UserControl
         return true;
     }
 
-    private void Back(object sender, W.RoutedEventArgs e) { RevertLanguagePreview(); GoBack?.Invoke(); }
+    private void Back(object sender, W.RoutedEventArgs e) { if (BackDetail()) return; RevertLanguagePreview(); GoBack?.Invoke(); }
 
     internal Preferences? Collect()
     {
@@ -176,8 +186,13 @@ internal partial class PanelOptions : C.UserControl
             Snippets.Focus();
             return null;
         }
+        if(!TryCreatePack(out var pack)) return null;
         return new Preferences
         {
+            LearnPatterns=LearnPatterns.IsChecked==true, PatternCounts=patterns.Snapshot(),
+            CustomTopic=pack, Topics=SelectedTopics(),
+            ClearStored=clearStored, SaveDraft=SaveDraft.IsChecked==true, SavePockets=SaveClips.IsChecked==true,
+            Recent=Recent.IsChecked==true, GrammarFolder=grammarFolder,
             Automatic = Auto.IsChecked == true, AutoLayout = Layout.IsChecked == true,
             FollowLayout = Follow.IsChecked == true,
             External = External.IsChecked == true, Hotkeys = Hotkeys.IsChecked == true,

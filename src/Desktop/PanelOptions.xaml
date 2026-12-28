@@ -159,20 +159,77 @@
             </StackPanel>
             <Grid x:Name="Words" Visibility="Collapsed">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/><RowDefinition Height="45"/><RowDefinition Height="Auto"/><RowDefinition/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="37"/><RowDefinition Height="Auto"/><RowDefinition/>
                 </Grid.RowDefinitions>
                 <StackPanel>
+                    <UniformGrid Rows="1" Height="32" Margin="0,0,0,4">
+                        <Button x:Name="TopicsOpen" Click="OpenExtra" Tag="topics" Background="#252528" Margin="0,0,4,0" Content="{local:Tr TopicTitle}"/>
+                        <Button x:Name="ProfileOpen" Click="OpenExtra" Tag="profile" Background="#252528" Margin="4,0,0,0" Content="{local:Tr ProfileTitle}"/>
+                    </UniformGrid>
                     <local:ToggleSwitch x:Name="DictionaryOnly" Content="{local:Tr OptDictionaryOnly}" ToolTip="{local:Tr DictionaryOnlyHint}"/>
                     <local:ToggleSwitch x:Name="ShowHints" Content="{local:Tr OptHints}" ToolTip="{local:Tr HintExplain}"/>
                     <TextBlock Text="{local:Tr WordsIgnored}" Margin="0,5,0,8"/>
                 </StackPanel>
                 <TextBox x:Name="Ignored" Grid.Row="1" Padding="10,3" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{local:Tr WordsIgnored}"/>
-                <StackPanel Grid.Row="2" Margin="0,8,0,6">
+                <DockPanel Grid.Row="2" Margin="0,7,0,5">
                     <TextBlock Text="{local:Tr WordsSnippets}"/>
-                    <TextBlock Style="{StaticResource Detail}" Margin="0,3,0,0" Text="{local:Tr WordsSnippetsHint}"/>
-                </StackPanel>
-                <TextBox x:Name="Snippets" Grid.Row="3" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{local:Tr SnippetsAutomation}"/>
+                    <TextBlock Style="{StaticResource Detail}" Margin="8,2,0,0" Text="{local:Tr WordsSnippetsHint}" HorizontalAlignment="Right"/>
+                </DockPanel>
+                <TextBox x:Name="Snippets" Grid.Row="3" Padding="9,3" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{local:Tr SnippetsAutomation}"/>
             </Grid>
+            <Grid x:Name="TopicsPage" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="37"/></Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock FontWeight="SemiBold" FontSize="15" Text="{local:Tr TopicTitle}"/>
+                    <TextBlock Margin="0,3,0,5" Style="{StaticResource Detail}" Text="{local:Tr TopicHelp}"/>
+                    <UniformGrid Rows="2" Columns="2">
+                        <local:ToggleSwitch x:Name="Gaming" Content="{local:Tr PackGaming}" Margin="0,0,14,0"/>
+                        <local:ToggleSwitch x:Name="Development" Content="{local:Tr PackDev}" Margin="14,0,0,0"/>
+                        <local:ToggleSwitch x:Name="Ai" Content="{local:Tr PackAi}" Margin="0,0,14,0"/>
+                        <local:ToggleSwitch x:Name="Internet" Content="{local:Tr PackWeb}" Margin="14,0,0,0"/>
+                    </UniformGrid>
+                    <Border Height="1" Background="#303034" Margin="0,4,0,6"/>
+                    <DockPanel Height="33">
+                        <local:ToggleSwitch x:Name="CustomEnabled" Content="{local:Tr PackCustom}" Width="206"/>
+                        <TextBox x:Name="TopicName" MaxLength="48" Margin="18,1,0,1" Padding="8,4" AutomationProperties.Name="{local:Tr PackName}" ToolTip="{local:Tr PackName}"/>
+                    </DockPanel>
+                </StackPanel>
+                <TextBox x:Name="TopicWords" Grid.Row="1" Margin="0,6,0,0" TextWrapping="Wrap" AcceptsReturn="True" Padding="9,4"
+                         AutomationProperties.Name="{local:Tr PackWords}" ToolTip="{local:Tr PackWords}"/>
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,6,0,0">
+                    <Button Click="ImportTopic" Background="#252528" Content="{local:Tr ImportFile}" Padding="10,3"/>
+                    <Button Click="ExportTopic" Background="#252528" Margin="8,0" Content="{local:Tr ExportFile}" Padding="10,3"/>
+                    <Button Click="ClearTopic" Content="{local:Tr ClearButton}" Padding="10,3"/>
+                </StackPanel>
+            </Grid>
+            <StackPanel x:Name="ProfilePage" Visibility="Collapsed">
+                <local:ToggleSwitch x:Name="LearnPatterns" Content="{local:Tr ProfileEnable}"/>
+                <TextBlock Style="{StaticResource Detail}" Text="{local:Tr ProfileInfo}" Margin="0,3,0,10"/>
+                <Border Height="1" Background="#303034"/>
+                <DockPanel Height="40" Margin="0,5">
+                    <Button DockPanel.Dock="Right" x:Name="ResetExampleButton" Click="ResetProfile" Background="#252528" Content="{local:Tr ResetProfile}" Margin="0,4"/>
+                    <TextBlock x:Name="LearnedCount" VerticalAlignment="Center" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
+                </DockPanel>
+                <TextBlock Text="{local:Tr TeachExample}" Margin="0,3,0,7"/>
+                <DockPanel Height="34" IsEnabled="{Binding IsChecked, ElementName=LearnPatterns}">
+                    <Button DockPanel.Dock="Right" x:Name="TeachExampleButton" Click="Teach" Content="{local:Tr AddExample}" Background="#252528" Margin="10,0,0,0"/>
+                    <TextBox x:Name="BeforeWord" MaxLength="24" Width="171" AutomationProperties.Name="{local:Tr BeforeWord}"/>
+                    <TextBlock Text="→" Margin="10,0" VerticalAlignment="Center" Foreground="#B6B6BC"/>
+                    <TextBox x:Name="AfterWord" MaxLength="24" AutomationProperties.Name="{local:Tr AfterWord}"/>
+                </DockPanel>
+                <TextBlock Style="{StaticResource Detail}" Text="{local:Tr TeachHelp}" Margin="0,8,0,0"/>
+            </StackPanel>
+            <StackPanel x:Name="DiagnosisPage" Visibility="Collapsed">
+                <TextBlock Text="{local:Tr DiagnoseTitle}" FontWeight="SemiBold" FontSize="16" Margin="0,4,0,10"/>
+                <ComboBox x:Name="SurfacePick" Height="33" SelectionChanged="SelectSurface" AutomationProperties.Name="{local:Tr DiagnoseTitle}"/>
+                <Border CornerRadius="8" Background="#1B1B1E" BorderBrush="#323236" BorderThickness="1" Margin="0,13,0,9" Padding="14,12">
+                    <StackPanel>
+                        <TextBlock Text="{local:Tr LastObservation}" Style="{StaticResource Detail}"/>
+                        <TextBlock x:Name="LastReason" TextWrapping="Wrap" Margin="0,5,0,0" AutomationProperties.LiveSetting="Polite"/>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="{local:Tr DiagnosticInfo}" Style="{StaticResource Detail}"/>
+            </StackPanel>
             <Grid x:Name="Writing" Visibility="Collapsed">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="42"/><RowDefinition Height="38"/><RowDefinition Height="31"/>
@@ -197,9 +254,14 @@
             <StackPanel x:Name="Chats" Visibility="Collapsed">
                 <DockPanel Height="35" ToolTip="{local:Tr ModeNote}">
                     <ComboBox x:Name="ModePick" Width="196" Height="28" DockPanel.Dock="Right" AutomationProperties.Name="{local:Tr ModeLabel}"/>
+                    <Button x:Name="DiagnoseOpen" Click="OpenExtra" Tag="diagnostic" DockPanel.Dock="Right" Background="#252528" Margin="0,2,8,2" Padding="10,2" Content="{local:Tr DiagnoseTitle}"/>
                     <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{local:Tr ModeLabel}"/>
                 </DockPanel>
-                <TextBlock Style="{StaticResource Detail}" Text="{local:Tr ChatsSubtitle}" Margin="0,1,0,4"/>
+                <TextBlock x:Name="AppsIntro" Style="{StaticResource Detail}" Text="{local:Tr ChatsSubtitle}" Margin="0,1,0,4"/>
+                <DockPanel x:Name="Practice" Height="33" Margin="0,1,0,2" Visibility="Collapsed">
+                    <Button DockPanel.Dock="Right" Click="TryExample" Margin="6,0,0,0" Content="{local:Tr TryExample}" Background="#27272B"/>
+                    <TextBox x:Name="Trial" TextChanged="OnTrial" MaxLength="80" AutomationProperties.Name="{local:Tr TryExample}" VerticalScrollBarVisibility="Disabled"/>
+                </DockPanel>
                 <DockPanel Height="34">
                     <ComboBox x:Name="TelegramPick" Width="196" Height="28" DockPanel.Dock="Right" IsEnabled="{Binding IsChecked, ElementName=Telegram}" AutomationProperties.Name="{Binding Content, ElementName=Telegram}"/>
                     <local:ToggleSwitch x:Name="Telegram" Content="Telegram Desktop" Margin="0,0,16,0"/>
@@ -220,30 +282,89 @@
                     <ComboBox x:Name="AllAppsPick" Width="196" Height="28" DockPanel.Dock="Right" IsEnabled="{Binding IsChecked, ElementName=AllApps}" AutomationProperties.Name="{Binding Content, ElementName=AllApps}"/>
                     <local:ToggleSwitch x:Name="AllApps" Content="{local:Tr OptAllApps}" Margin="0,0,16,0"/>
                 </DockPanel>
-                <TextBlock x:Name="ScopeHint" Style="{StaticResource Detail}" Margin="0,3,0,0" Text="{local:Tr ChatsNote}"/>
+                <TextBlock x:Name="ScopeHint" Style="{StaticResource Detail}" Margin="0,3,0,0" Text="{local:Tr BrowserChoice}"/>
             </StackPanel>
-            <StackPanel x:Name="ToolsPage" Visibility="Collapsed">
-                <DockPanel Height="32">
-                    <Button DockPanel.Dock="Right" Click="DetectLanguageTool" Padding="10,3" Background="#252528" Content="{local:Tr RefreshLT}"/>
-                    <TextBlock Text="LanguageTool   ·   F7" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                </DockPanel>
-                <TextBlock x:Name="LTStatus" Style="{StaticResource Detail}" MinHeight="34" AutomationProperties.LiveSetting="Polite"/>
-                <Border Background="#27272A" Height="1" Margin="0,4,0,6"/>
-                <DockPanel Height="31">
-                    <Button DockPanel.Dock="Right" Click="ImportFile" Padding="10,3" Background="#252528" Content="{local:Tr ImportFile}"/>
-                    <Button DockPanel.Dock="Right" Click="ExportFile" Margin="0,0,8,0" Padding="10,3" Background="#252528" Content="{local:Tr ExportFile}"/>
-                    <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{local:Tr BackupTitle}"/>
-                </DockPanel>
-                <local:ToggleSwitch x:Name="IncludePersonal" Content="{local:Tr IncludePersonal}"/>
-                <TextBlock x:Name="PrivacyNote" Style="{StaticResource Detail}" Text="{local:Tr BackupPrivacy}"/>
-                <Border Background="#27272A" Height="1" Margin="0,9,0,7"/>
-                <TextBlock FontWeight="SemiBold" Text="{local:Tr Diagnostics}"/>
-                <DockPanel Margin="0,7,0,0" Height="30">
-                    <ComboBox x:Name="ReportApp" Width="155" AutomationProperties.Name="{local:Tr AppLabel}"/>
-                    <Button DockPanel.Dock="Right" Background="#252528" Click="SaveReport" Content="{local:Tr SaveReport}" Padding="11,3"/>
-                    <ComboBox x:Name="Problem" Margin="8,0" AutomationProperties.Name="{local:Tr ProblemLabel}"/>
-                </DockPanel>
-            </StackPanel>
+            <Grid x:Name="ToolsPage" Visibility="Collapsed">
+                <StackPanel x:Name="ServiceHome">
+                    <DockPanel Height="34">
+                        <Button DockPanel.Dock="Right" Click="OpenDetail" Tag="grammar" Padding="10,3" Background="#252528" Content="{local:Tr ModuleSettings}"/>
+                        <TextBlock Text="LanguageTool   ·   F7" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock x:Name="LTStatus" Style="{StaticResource Detail}" MinHeight="32" AutomationProperties.LiveSetting="Polite"/>
+                    <Border Background="#29292D" Height="1" Margin="0,4,0,6"/>
+                    <DockPanel Height="32">
+                        <Button DockPanel.Dock="Right" Click="ImportFile" Padding="10,3" Background="#252528" Content="{local:Tr ImportFile}"/>
+                        <Button DockPanel.Dock="Right" Click="ExportFile" Margin="0,0,8,0" Padding="10,3" Background="#252528" Content="{local:Tr ExportFile}"/>
+                        <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{local:Tr BackupTitle}"/>
+                    </DockPanel>
+                    <local:ToggleSwitch x:Name="IncludePersonal" Content="{local:Tr IncludePersonal}"/>
+                    <TextBlock x:Name="PrivacyNote" Style="{StaticResource Detail}" Text="{local:Tr BackupPrivacy}" MinHeight="34"/>
+                    <Border Background="#29292D" Height="1" Margin="0,4,0,7"/>
+                    <UniformGrid Rows="1" Columns="3" Height="35">
+                        <Button Click="OpenDetail" Tag="data" Background="#252528" Content="{local:Tr MyData}"/>
+                        <Button Click="OpenDetail" Tag="report" Background="#252528" Margin="6,0" Content="{local:Tr ReportTitle}"/>
+                        <Button Click="OpenDetail" Tag="about" Background="#252528" Content="{local:Tr AboutTitle}"/>
+                    </UniformGrid>
+                    <TextBlock Text="{local:Tr SelectionKeys}" Margin="0,8,0,0" Style="{StaticResource Detail}"/>
+                </StackPanel>
+                <StackPanel x:Name="DataPage" Visibility="Collapsed">
+                    <TextBlock Text="{local:Tr MyData}" FontWeight="SemiBold" Margin="0,6"/>
+                    <local:ToggleSwitch x:Name="Recent" Content="{local:Tr RecentOpt}"/>
+                    <TextBlock Text="{local:Tr RecentInfo}" Style="{StaticResource Detail}"/>
+                    <Border Height="1" Background="#29292D" Margin="0,10,0,6"/>
+                    <local:ToggleSwitch x:Name="SaveDraft" Content="{local:Tr SaveOwnDraft}"/>
+                    <local:ToggleSwitch x:Name="SaveClips" Content="{local:Tr SaveOwnPockets}"/>
+                    <TextBlock Text="{local:Tr DiskInfo}" Style="{StaticResource Detail}" Margin="0,5,0,8"/>
+                    <Button Click="ClearStorage" Content="{local:Tr ClearStorage}" Background="#252528" HorizontalAlignment="Left"/>
+                </StackPanel>
+                <StackPanel x:Name="GrammarPage" Visibility="Collapsed">
+                    <TextBlock Text="LanguageTool" FontWeight="SemiBold" Margin="0,5"/>
+                    <TextBlock Text="{local:Tr ModuleHow}" Style="{StaticResource Detail}" Margin="0,4,0,9"/>
+                    <DockPanel Height="34">
+                        <Button DockPanel.Dock="Right" Click="PickFolder" Background="#252528" Content="{local:Tr ChooseFolder}"/>
+                        <Button DockPanel.Dock="Right" Click="ResetFolder" Margin="0,0,6,0" Content="{local:Tr DefaultFolder}"/>
+                        <TextBox x:Name="ModulePath" Margin="0,0,5,0" VerticalScrollBarVisibility="Disabled" IsReadOnly="True" AutomationProperties.Name="{local:Tr ChooseFolder}"/>
+                    </DockPanel>
+                    <TextBlock x:Name="Available" TextWrapping="Wrap" Margin="0,12,0,8" AutomationProperties.LiveSetting="Polite"/>
+                    <Button x:Name="Probe" Click="DetectLanguageTool" Background="#252528" Content="{local:Tr ProbeLT}" HorizontalAlignment="Left"/>
+                </StackPanel>
+                <StackPanel x:Name="ReportPage" Visibility="Collapsed">
+                    <DockPanel Height="31" Margin="0,3,0,7">
+                        <ComboBox x:Name="ReportApp" Width="145" AutomationProperties.Name="{local:Tr AppLabel}"/>
+                        <Button DockPanel.Dock="Right" Background="#252528" Click="ShowIssues" Content="GitHub Issues" Padding="10,3"/>
+                        <ComboBox x:Name="Problem" Margin="7,0" AutomationProperties.Name="{local:Tr ProblemLabel}"/>
+                    </DockPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,4,0">
+                            <TextBlock Style="{StaticResource Detail}" Text="{local:Tr Example}"/>
+                            <TextBox x:Name="Sample" MaxLength="220" AutomationProperties.Name="{local:Tr Example}" VerticalScrollBarVisibility="Disabled"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="2,0">
+                            <TextBlock Style="{StaticResource Detail}" Text="{local:Tr Expected}"/>
+                            <TextBox x:Name="Wanted" MaxLength="220" AutomationProperties.Name="{local:Tr Expected}" VerticalScrollBarVisibility="Disabled"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Margin="4,0,0,0">
+                            <TextBlock Style="{StaticResource Detail}" Text="{local:Tr Actual}"/>
+                            <TextBox x:Name="Got" MaxLength="220" AutomationProperties.Name="{local:Tr Actual}" VerticalScrollBarVisibility="Disabled"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBox x:Name="ReportView" Margin="0,8" Height="113" FontFamily="Consolas" FontSize="12" IsReadOnly="True" TextWrapping="Wrap" AutomationProperties.Name="{local:Tr ReportTitle}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Click="CopyReport" Background="#252528" Content="{local:Tr CopyReport}"/>
+                        <Button Click="SaveReport" Margin="8,0,0,0" Content="{local:Tr SaveReport}"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel x:Name="AboutPage" Visibility="Collapsed">
+                    <TextBlock x:Name="BuildTitle" FontSize="18" FontWeight="SemiBold" Margin="0,6"/>
+                    <TextBlock Text="{local:Tr UpdateInfo}" Style="{StaticResource Detail}" Margin="0,0,0,8"/>
+                    <Button Background="#252528" Click="ManageBuild" Content="{local:Tr ManageBuild}" HorizontalAlignment="Left"/>
+                    <Border Height="1" Background="#29292D" Margin="0,13"/>
+                    <TextBlock Text="{local:Tr SupportTitle}" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                    <TextBlock Text="{local:Tr SupportInfo}" Style="{StaticResource Detail}"/>
+                    <Button Background="#252528" Click="ShowProject" Content="{local:Tr OpenProject}" HorizontalAlignment="Left" Margin="0,9,0,0"/>
+                </StackPanel>
+            </Grid>
             <Border x:Name="ModelMenu" Visibility="Collapsed" VerticalAlignment="Top" Margin="0,42,142,0" Background="#222225"
                     BorderBrush="#3A3A40" BorderThickness="1" CornerRadius="8" Padding="4">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="190">

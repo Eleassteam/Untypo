@@ -3,12 +3,19 @@ using Untypo.Rules;
 
 namespace Untypo.Desktop;
 
+internal enum ChatOutcome
+{
+    None, Unavailable, Changed, Unsupported, Waiting, Skipped, Suggested, Corrected, Unconfirmed, Undone,
+    Extension, Protected
+}
+
 internal interface IChatInput
 {
     long Now { get; }
     uint? Stamp { get; }
     bool Ready { get; }
     Rectangle Anchor => Rectangle.Empty;
+    ChatOutcome ReadFailure => ChatOutcome.Unsupported;
     bool Focused(ChatTarget target);
     ChatDraft? Read(ChatTarget target);
     bool Commit(ChatTarget target, uint stamp, ChatChange edit);
@@ -24,7 +31,8 @@ internal sealed class ChatMonitor(CorrectionEngine engine, IChatInput input, Act
     private uint? sampled;
     private int generation;
     private long undoUntil;
-    private bool reading, pending;
+    private bool reading, pending, confirming;
+    internal ChatOutcome LastOutcome { get; private set; }
     internal ChatChange? Suggestion => session.Suggestion;
     internal TextEdit? Feedback => session.Feedback;
     internal Rectangle Anchor => input.Anchor;
@@ -38,7 +46,8 @@ internal sealed class ChatMonitor(CorrectionEngine engine, IChatInput input, Act
         Dismiss();
         int ticket = ++generation;
         long start = input.Now;
-        if (input.Stamp is not { } stamp) return;
+        if (input.Stamp is not { } stamp) { LastOutcome=ChatOutcome.Unavailable; return; }
+        LastOutcome=ChatOutcome.Changed;
         bool Valid() => generation == ticket && input.Now - start < 250 &&
             input.Focused(target) && input.Ready && input.Stamp == stamp;
         for (int i=0; reading && i<10 && Valid(); i++) await Task.Delay(10);
@@ -49,15 +58,16 @@ internal sealed class ChatMonitor(CorrectionEngine engine, IChatInput input, Act
             var current = await Task.Run(() => input.Read(target));
             if (!Valid() || current != suggestion.Source) return;
             var edit = suggestion.Trim();
-            if (!input.Commit(target,stamp,edit)) { Reset(); return; }
-            session.Sent(edit);
-            sampled = null;
+            await Send(target, ticket, stamp, edit, false);
+            if (generation == ticket && LastOutcome == ChatOutcome.Corrected && undoUntil == 0)
+                Accepted?.Invoke(suggestion.Edit);
         }
         finally { reading = false; }
     }
 
-    internal void Reset()
+    internal void Reset(ChatOutcome outcome = ChatOutcome.None)
     {
+        LastOutcome = outcome;
         if (owner == null) return;
         generation++;
         owner = null;
@@ -71,20 +81,22 @@ internal sealed class ChatMonitor(CorrectionEngine engine, IChatInput input, Act
     {
         if (owner != target) return;
         Dismiss();
-        generation++;
+        // A key pressed during confirmation belongs to the edit already on screen.
+        if (!confirming) generation++;
         undoUntil = input.Now + 750;
     }
 
     internal async Task Poll(ChatTarget target, bool followLayout = false, bool hints = true, CorrectionMode? mode = null)
     {
         if (owner != target) { Reset(); owner = target; }
-        if (reading || input.Stamp is not { } stamp) return;
+        if (reading) return;
+        if (input.Stamp is not { } stamp) { Reset(ChatOutcome.Unavailable); return; }
         if (input.Now > undoUntil) undoUntil = 0;
         bool undo = undoUntil != 0;
         if (!pending && !undo && sampled == stamp) return;
         long start = input.Now;
         uint age = unchecked((uint)start - stamp);
-        if (age > 750) { Reset(); return; }
+        if (age > 750) { Reset(ChatOutcome.Unavailable); return; }
         int ticket = generation;
         bool Valid()
         {
@@ -92,61 +104,100 @@ internal sealed class ChatMonitor(CorrectionEngine engine, IChatInput input, Act
             long now = input.Now;
             if (now - start >= 250 || unchecked((uint)now - stamp) > 750 || !input.Focused(target))
             {
-                Reset();
+                Reset(ChatOutcome.Changed);
                 return false;
             }
-            return input.Stamp == stamp;
+            if (input.Stamp == stamp) return true;
+            LastOutcome=ChatOutcome.Changed;
+            return false;
         }
         reading = true;
         try
         {
             var draft = await Task.Run(() => input.Read(target));
             if (!Valid()) return;
-            if (draft == null) { sampled = stamp; session.Reset(); undoUntil = 0; pending = false; return; }
+            if (draft == null)
+            {
+                sampled = stamp;
+                session.Reset();
+                undoUntil = 0;
+                pending = false;
+                LastOutcome = input.ReadFailure;
+                return;
+            }
             // A slow editor may still expose the pre-keypress text a tick later.
             // Clearing sampled once permits a single retry without an idle read loop.
-            bool lagging = sampled.HasValue && sampled != stamp && !undo &&
-                age < 175 && session.Unchanged(draft);
+            bool unchanged = session.Unchanged(draft);
+            bool lagging = sampled.HasValue && sampled != stamp && !undo && age < 175 && unchanged;
             sampled = age < 35 || lagging ? null : stamp;
             ChatChange? change;
             var originalMode = engine.Mode;
             try
             {
                 engine.Mode = mode ?? originalMode;
-                change = undo ? session.Undo(draft) : session.Observe(draft, followLayout,hints);
+                change = undo ? session.Undo(draft,includeTyping:true) : session.Observe(draft, followLayout,hints);
             }
             finally { engine.Mode = originalMode; }
             pending = change != null;
-            if (change == null) { undoUntil = 0; return; }
+            if (change == null)
+            {
+                undoUntil = 0;
+                if (undo) { session.Reset(); LastOutcome = ChatOutcome.Changed; }
+                else if (!unchanged) LastOutcome = Suggestion != null ? ChatOutcome.Suggested : ChatOutcome.Skipped;
+                return;
+            }
             // Allow key release and the application's own edit processing first.
+            LastOutcome=ChatOutcome.Waiting;
             if (age < 35 || !input.Ready || !Valid()) return;
 
             var fresh = await Task.Run(() => input.Read(target));
             if (!Valid() || !input.Ready) return;
-            if (fresh != draft) { Reset(); return; }
+            if (fresh != draft) { Reset(ChatOutcome.Changed); return; }
             undoUntil = 0;
             pending = false;
-            if (!input.Commit(target, stamp, change)) { Reset(); return; }
-            session.Sent(change, undo);
-            if (change.Language == TypingLanguage.None) return;
-
-            // A successful SendInput only means the packets were queued. Require
-            // the actual result in the same editor before requesting its language.
-            long sentAt = input.Now;
-            for (int attempt = 0; attempt < 2; attempt++)
-            {
-                await Task.Delay(attempt == 0 ? 16 : 30);
-                if (generation != ticket || !input.Focused(target) || !input.Ready ||
-                    input.Now - sentAt > 150 || input.Stamp is not { } after) return;
-                var actual = await Task.Run(() => input.Read(target));
-                if (generation != ticket || !input.Focused(target) || !input.Ready ||
-                    input.Now - sentAt > 150 || input.Stamp != after) return;
-                if (actual == draft) continue;
-                if (actual == change.Result) input.SwitchLayout(target, change.Language);
-                return;
-            }
+            await Send(target, ticket, stamp, change, undo);
         }
         finally { reading = false; }
+    }
+
+    internal event Action<TextEdit>? Corrected;
+    internal event Action<TextEdit>? Accepted;
+
+    private async Task Send(ChatTarget target, int ticket, uint stamp, ChatChange edit, bool undo)
+    {
+        confirming = true;
+        try
+        {
+            if (!input.Commit(target, stamp, edit)) { Reset(ChatOutcome.Unconfirmed); return; }
+            await Confirm(target, ticket, edit, undo);
+        }
+        finally { confirming = false; }
+    }
+
+    // SendInput only queues input. Never learn, offer undo or retry a write
+    // when the provider cannot confirm the exact editor, result and caret.
+    private async Task Confirm(ChatTarget target, int ticket, ChatChange change, bool undo)
+    {
+        long start = input.Now;
+        bool Valid() => ticket == generation && input.Now - start < 150 &&
+            input.Focused(target) && (input.Ready || undoUntil != 0);
+        foreach (int delay in new[] { 16, 30 })
+        {
+            await Task.Delay(delay);
+            if (!Valid() || input.Stamp is not { } stamp) break;
+            var actual = await Task.Run(() => input.Read(target));
+            if (!Valid() || input.Stamp != stamp) break;
+            if (actual == change.Source) continue;
+            if (change.ConfirmedBy(actual) is not { } confirmed) break;
+            session.Sent(confirmed, undo);
+            sampled = stamp;
+            LastOutcome = undo ? ChatOutcome.Undone : ChatOutcome.Corrected;
+            if (!undo && change.Feedback is { } note) Corrected?.Invoke(note);
+            if (confirmed.Language != TypingLanguage.None && undoUntil == 0)
+                input.SwitchLayout(target, confirmed.Language);
+            return;
+        }
+        if (ticket == generation) Reset(ChatOutcome.Unconfirmed);
     }
 }
 
@@ -177,10 +228,12 @@ internal sealed class WindowsChatInput : IChatInput
     public bool Ready => !Modifiers.Any(key => GetAsyncKeyState((int)key) < 0);
     public bool Focused(ChatTarget target) => target.Focused;
     public Rectangle Anchor { get; private set; }
+    public ChatOutcome ReadFailure { get; private set; }
     public ChatDraft? Read(ChatTarget target)
     {
-        var draft = ChatReader.Read(target,out var anchor);
+        var draft = ChatReader.Read(target,out var anchor,out var reason);
         Anchor = anchor;
+        ReadFailure = reason;
         return draft;
     }
     public void SwitchLayout(ChatTarget target, TypingLanguage language) =>

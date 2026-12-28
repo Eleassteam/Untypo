@@ -61,10 +61,10 @@
   <data name="OptFollowTip" xml:space="preserve"><value>После ghbdtn → привет следующее слово можно печатать по-русски. Работает в обе стороны, если в Windows есть обе раскладки.</value></data>
   <data name="OptDrafts" xml:space="preserve"><value>Хранить версии черновика до выхода</value></data>
   <data name="OptHotkeys" xml:space="preserve"><value>Глобальные сочетания Ctrl + Alt</value></data>
-  <data name="OptHotkeysTip" xml:space="preserve"><value>Пробел открывает капсулу, B берёт текст из буфера, Z отменяет замену, J сохраняет выделение, P включает паузу.</value></data>
+  <data name="OptHotkeysTip" xml:space="preserve"><value>Пробел открывает капсулу, G проверяет выделение, B берёт текст из буфера, Z отменяет правку, J сохраняет фрагмент, P ставит на паузу.</value></data>
   <data name="OptExternal" xml:space="preserve"><value>Разрешить доступ к полям других приложений</value></data>
   <data name="AppsAutomation" xml:space="preserve"><value>Имена разрешённых программ</value></data>
-  <data name="AccessHint" xml:space="preserve"><value>Имена через запятую. Больше вариантов на вкладке «Приложения».</value></data>
+  <data name="AccessHint" xml:space="preserve"><value>Имена через запятую. Для чатов, браузеров и Codex используйте вкладку «Приложения».</value></data>
   <data name="WordsIgnored" xml:space="preserve"><value>Исключения</value></data>
   <data name="WordsSnippets" xml:space="preserve"><value>Свои замены и сокращения</value></data>
   <data name="WordsSnippetsHint" xml:space="preserve"><value>По одной замене в строке. Например, гитхаб=GitHub</value></data>
@@ -276,7 +276,7 @@
   <data name="InvalidFile" xml:space="preserve"><value>Проверьте формат файла и доступ к нему.</value></data>
   <data name="Diagnostics" xml:space="preserve"><value>Отчёт об ошибке</value></data>
   <data name="SaveReport" xml:space="preserve"><value>Сохранить отчёт</value></data>
-  <data name="ReportNotice" xml:space="preserve"><value>В отчёте только тестовый пример. Файл никуда не отправляется.</value></data>
+  <data name="ReportNotice" xml:space="preserve"><value>Пишите вымышленные примеры. Ничего не отправляется автоматически.</value></data>
   <data name="BadEdit" xml:space="preserve"><value>Лишняя правка</value></data>
   <data name="MissedEdit" xml:space="preserve"><value>Пропуск</value></data>
   <data name="BadLayout" xml:space="preserve"><value>Раскладка</value></data>
@@ -287,4 +287,96 @@
   <data name="UndoHint" xml:space="preserve"><value>Отменить замену</value></data>
   <data name="AppLabel" xml:space="preserve"><value>Приложение</value></data>
   <data name="ProblemLabel" xml:space="preserve"><value>Проблема</value></data>
+  <data name="RecentTitle" xml:space="preserve"><value>Последние исправления</value></data>
+  <data name="RecentOff" xml:space="preserve"><value>История выключена. Включить её можно в разделе «Сервис».</value></data>
+  <data name="RecentEmpty" xml:space="preserve"><value>Пока нет исправлений.</value></data>
+  <data name="RecentHint" xml:space="preserve"><value>Отменить можно последнюю правку в этом черновике.</value></data>
+  <data name="ReviewResult" xml:space="preserve"><value>После проверки</value></data>
+  <data name="AcceptChange" xml:space="preserve"><value>Принять</value></data>
+  <data name="SkipChange" xml:space="preserve"><value>Пропустить</value></data>
+  <data name="ReviewConfirm" xml:space="preserve"><value>Проверьте результат. Вставка заменит только исходное выделение.</value></data>
+  <data name="ReviewCopy" xml:space="preserve"><value>В этом редакторе доступно только копирование.</value></data>
+  <data name="RecoveryWarning" xml:space="preserve"><value>Часть данных не удалось восстановить. Остальное открыто.</value></data>
+  <data name="TryExample" xml:space="preserve"><value>Попробовать</value></data>
+  <data name="WelcomeKeys" xml:space="preserve"><value>Здесь проверяется только словарь. Для Ctrl + Alt + Z включите сочетания во «Вводе».</value></data>
+  <data name="BrowserChoice" xml:space="preserve"><value>С расширением выключите «Браузеры», чтобы избежать двойных правок.</value></data>
+  <data name="ToolsNotice" xml:space="preserve"><value>Всё хранится на этом компьютере.</value></data>
+  <data name="BackNotice" xml:space="preserve"><value>Esc вернёт в раздел «Сервис».</value></data>
+  <data name="ModuleSettings" xml:space="preserve"><value>Настроить</value></data>
+  <data name="MyData" xml:space="preserve"><value>Мои данные</value></data>
+  <data name="ReportTitle" xml:space="preserve"><value>Сообщить об ошибке</value></data>
+  <data name="AboutTitle" xml:space="preserve"><value>О программе</value></data>
+  <data name="SelectionKeys" xml:space="preserve"><value>Ctrl + Alt + G проверяет выделение, если включены горячие клавиши.</value></data>
+  <data name="RecentOpt" xml:space="preserve"><value>Показывать последние 20 автозамен</value></data>
+  <data name="RecentInfo" xml:space="preserve"><value>Только пары слов до выхода. Ctrl + H в черновике открывает историю.</value></data>
+  <data name="SaveOwnDraft" xml:space="preserve"><value>Восстанавливать черновик Untypo</value></data>
+  <data name="SaveOwnPockets" xml:space="preserve"><value>Сохранять карманы на этом компьютере</value></data>
+  <data name="DiskInfo" xml:space="preserve"><value>Текст сохраняется в профиле Windows. Выделения из других окон по Ctrl + Alt + J остаются только в памяти. Отключение удалит копию с диска.</value></data>
+  <data name="ClearStorage" xml:space="preserve"><value>Отключить оба и удалить копии</value></data>
+  <data name="ClearOnSave" xml:space="preserve"><value>Нажмите «Сохранить», чтобы удалить копии. Открытый текст останется.</value></data>
+  <data name="ModuleHow" xml:space="preserve"><value>Установите Java, задайте JAVA_HOME и перезапустите Untypo. Распакуйте LanguageTool 6.5 с официального сайта и выберите папку с languagetool-commandline.jar. Без модуля работают встроенные правила.</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>Выбрать папку</value></data>
+  <data name="DefaultFolder" xml:space="preserve"><value>По умолчанию</value></data>
+  <data name="Found" xml:space="preserve"><value>найден</value></data>
+  <data name="NotFound" xml:space="preserve"><value>не найден</value></data>
+  <data name="ProbeLT" xml:space="preserve"><value>Проверить запуск</value></data>
+  <data name="ModuleOK" xml:space="preserve"><value>Локальная проверка работает.</value></data>
+  <data name="ModuleFailed" xml:space="preserve"><value>Модуль не запустился. Проверьте совместимость Java и папку модуля. Встроенные правила доступны.</value></data>
+  <data name="Example" xml:space="preserve"><value>Тестовый пример</value></data>
+  <data name="Expected" xml:space="preserve"><value>Ожидалось</value></data>
+  <data name="Actual" xml:space="preserve"><value>Получилось</value></data>
+  <data name="CopyReport" xml:space="preserve"><value>Скопировать отчёт</value></data>
+  <data name="UpdateInfo" xml:space="preserve"><value>Установщик проверяет обновления по запросу. Для Portable откроются версии на GitHub.</value></data>
+  <data name="ManageBuild" xml:space="preserve"><value>Версии и обновления</value></data>
+  <data name="SupportTitle" xml:space="preserve"><value>Поддержать Untypo</value></data>
+  <data name="SupportInfo" xml:space="preserve"><value>Поставьте звезду на GitHub или пришлите пример неудачной замены без личных данных.</value></data>
+  <data name="OpenProject" xml:space="preserve"><value>Открыть GitHub</value></data>
+  <data name="OpenFailed" xml:space="preserve"><value>Не удалось открыть. Проверьте приложение по умолчанию.</value></data>
+  <data name="StatusClearFailed" xml:space="preserve"><value>Копии могли остаться. Повторите очистку данных.</value></data>
+  <data name="TopicTitle" xml:space="preserve"><value>Тематические словари</value></data>
+  <data name="ProfileTitle" xml:space="preserve"><value>Личные подсказки</value></data>
+  <data name="DiagnoseTitle" xml:space="preserve"><value>Почему пропущено?</value></data>
+  <data name="TopicHelp" xml:space="preserve"><value>Untypo сохранит эти термины при вводе. Можно выбрать несколько тем.</value></data>
+  <data name="PackGaming" xml:space="preserve"><value>Игры</value></data>
+  <data name="PackDev" xml:space="preserve"><value>Разработка</value></data>
+  <data name="PackAi" xml:space="preserve"><value>Нейросети</value></data>
+  <data name="PackWeb" xml:space="preserve"><value>Интернет</value></data>
+  <data name="PackCustom" xml:space="preserve"><value>Свой словарь</value></data>
+  <data name="PackName" xml:space="preserve"><value>Название словаря</value></data>
+  <data name="PackWords" xml:space="preserve"><value>Справа введите название, ниже — до 1 024 слов через пробел или запятую.</value></data>
+  <data name="PackCleared" xml:space="preserve"><value>Сохраните настройки, чтобы удалить свой словарь.</value></data>
+  <data name="InvalidTopic" xml:space="preserve"><value>Нужны название и слова по 2–40 символов. Допустимы буквы RU/EN, цифры, дефис и _.</value></data>
+  <data name="ProfileEnable" xml:space="preserve"><value>Учиться на принятых подсказках</value></data>
+  <data name="ProfileInfo" xml:space="preserve"><value>Untypo учитывает пропуски, лишние буквы, замены и перестановки. На компьютере остаются только счётчики по типу ошибки и буквам.</value></data>
+  <data name="ResetProfile" xml:space="preserve"><value>Сбросить обучение</value></data>
+  <data name="PatternCount" xml:space="preserve"><value>Учтено примеров</value></data>
+  <data name="TeachExample" xml:space="preserve"><value>Опечатка и правильное слово</value></data>
+  <data name="AddExample" xml:space="preserve"><value>Добавить</value></data>
+  <data name="BeforeWord" xml:space="preserve"><value>С опечаткой</value></data>
+  <data name="AfterWord" xml:space="preserve"><value>Без опечатки</value></data>
+  <data name="TeachHelp" xml:space="preserve"><value>Например, «проврею» → «проверю». После нескольких примеров похожие варианты получат приоритет в подсказках.</value></data>
+  <data name="ProfileNotice" xml:space="preserve"><value>Для обучения включите подсказки. Личные данные не влияют на автозамену.</value></data>
+  <data name="ProfileCleared" xml:space="preserve"><value>Сохраните настройки, чтобы сбросить счётчики.</value></data>
+  <data name="ExampleInvalid" xml:space="preserve"><value>Нужны два слова по 4–24 буквы с одной ошибкой. Проверьте пример.</value></data>
+  <data name="SurfaceBrowser" xml:space="preserve"><value>Браузеры в Windows</value></data>
+  <data name="SurfaceStandard" xml:space="preserve"><value>Стандартные поля Windows</value></data>
+  <data name="SurfaceOther" xml:space="preserve"><value>Другие редакторы</value></data>
+  <data name="SurfaceDraft" xml:space="preserve"><value>Черновик Untypo</value></data>
+  <data name="LastObservation" xml:space="preserve"><value>Последняя проверка в этом сеансе</value></data>
+  <data name="DiagnosticInfo" xml:space="preserve"><value>Наберите тестовое слово с пробелом и снова откройте настройки. Для сайтов с расширением проверьте его меню.</value></data>
+  <data name="DiagnosticNotice" xml:space="preserve"><value>Здесь виден результат последней проверки. Текст не хранится.</value></data>
+  <data name="DiagnosticOff" xml:space="preserve"><value>Автозамена выключена на вкладке «Ввод».</value></data>
+  <data name="DiagnosticDenied" xml:space="preserve"><value>В настройках нет разрешения для этого приложения. Проверьте вкладку «Приложения».</value></data>
+  <data name="DiagnosticNone" xml:space="preserve"><value>Данных пока нет. Проверьте, не включена ли пауза, и попробуйте ещё раз в поле для текста.</value></data>
+  <data name="DiagnosticUnsupported" xml:space="preserve"><value>Поле недоступно для правок. Возможны защита ввода, сложная разметка или управление через расширение.</value></data>
+  <data name="DiagnosticChanged" xml:space="preserve"><value>Во время проверки изменились текст, выделение или фокус. Правку остановили.</value></data>
+  <data name="DiagnosticUnavailable" xml:space="preserve"><value>Редактор не успел ответить или ввод устарел. Попробуйте снова.</value></data>
+  <data name="DiagnosticSkipped" xml:space="preserve"><value>Подходящей безопасной правки нет. Проверьте исключения, словари и режим ввода.</value></data>
+  <data name="DiagnosticSuggested" xml:space="preserve"><value>Есть вариант для подтверждения. Проверьте, включены ли подсказки.</value></data>
+  <data name="DiagnosticCorrected" xml:space="preserve"><value>Последняя правка подтверждена редактором.</value></data>
+  <data name="DiagnosticUnconfirmed" xml:space="preserve"><value>Редактор не подтвердил замену. Проверьте текст. Повторной вставки не было.</value></data>
+  <data name="DiagnosticUndone" xml:space="preserve"><value>Последняя замена отменена.</value></data>
+  <data name="DiagnosticExtension" xml:space="preserve"><value>Поле уже обслуживает расширение. Проверьте настройки сайта в его меню.</value></data>
+  <data name="DiagnosticProtected" xml:space="preserve"><value>В этом поле правки запрещены. Содержимое защищено.</value></data>
+  <data name="TranslitButton" xml:space="preserve"><value>Транслит на русский</value></data>
 </root>

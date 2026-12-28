@@ -56,16 +56,24 @@ internal static class LocalTools
 
     internal static readonly string[] Apps = ["Untypo", "Telegram", "Discord", "Codex / ChatGPT", "Firefox", "Chrome", "Edge", "Notepad"];
     internal static readonly string[] Categories = ["BadEdit", "MissedEdit", "BadLayout", "BadHint", "BadUndo", "Slow"];
-    // Diagnostics have no free text, process titles, paths, clipboard, personal rules or history.
-    internal static string Report(int app, int category)
+    // Only explicitly entered example text. Never inspect running windows or include paths.
+    internal static string BuildVersion => typeof(Workbench).Assembly.GetCustomAttributes(false)
+        .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().First().InformationalVersion.Split('+')[0];
+    internal static string Report(int app, int category, Preferences? prefs=null,
+        string? example=null, string? expected=null, string? actual=null)
     {
-        var status = LanguageReview.Detect();
+        prefs ??= new();
+        var status = LanguageReview.Detect(prefs.GrammarFolder);
+        var mode = (app switch { 1=>prefs.TelegramMode, 2=>prefs.DiscordMode, 3=>prefs.CodexMode,
+            4 or 5 or 6=>prefs.BrowserMode, 7=>prefs.EditorMode, _=>null }) ?? prefs.Mode;
         string[] examples = ["новая таска", "севодня → сегодня", "ghbdtn → привет",
             "she have → she has", "teh cat → the cat → teh cat", "превет мир"];
-        string version = typeof(Workbench).Assembly.GetCustomAttributes(false)
-            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().First().InformationalVersion.Split('+')[0];
+        string version=BuildVersion;
         return JsonSerializer.Serialize(new { Product = "Untypo", Version = version, App = Apps[app],
-            Category = Categories[category], Synthetic = examples[category], JavaFound = status.Java,
-            LanguageToolFound = status.Module, Language = Loc.Language }, Format);
+            Windows = Environment.OSVersion.Version.ToString(), Mode = mode, prefs.DictionaryOnly,
+            Category = Categories[category], Synthetic = example ?? examples[category],
+            Expected = expected ?? "", Actual = actual ?? "", JavaFound = status.Java,
+            LanguageToolFound = status.Module, Language = Loc.Language },
+            new JsonSerializerOptions(Format) { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
     }
 }

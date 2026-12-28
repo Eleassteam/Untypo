@@ -36,5 +36,12 @@ jobs:
           dotnet run -c Release --project tests/Rules -- --parity "$env:RUNNER_TEMP/messages.jsonl"
           node tests/browser/messages.cjs browser "$env:RUNNER_TEMP/holdout.jsonl" --holdout
           dotnet run -c Release --project tests/Rules -- --parity "$env:RUNNER_TEMP/holdout.jsonl"
+      - name: Verify final messages, untouched text and technical identifiers
+        run: |
+          node tests/browser/sequential.cjs browser "$env:RUNNER_TEMP/typed.jsonl"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet run -c Release --project tests/Rules -- --parity "$env:RUNNER_TEMP/typed.jsonl"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tests/browser/quality.cjs browser "$env:RUNNER_TEMP/quality.jsonl" --gate
       - name: Package both archives
         run: dotnet msbuild package.proj -t:Package

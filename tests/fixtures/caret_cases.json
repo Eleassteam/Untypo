@@ -9,10 +9,14 @@
   },
   {
     "text": "превет.",
+    "expected": null
+  },
+  {
+    "text": "превет. ",
     "expected": {
       "start": 0,
-      "before": "превет",
-      "after": "привет"
+      "before": "превет.",
+      "after": "привет."
     }
   },
   {
@@ -49,10 +53,14 @@
   },
   {
     "text": "превет:",
+    "expected": null
+  },
+  {
+    "text": "превет: ",
     "expected": {
       "start": 0,
-      "before": "превет",
-      "after": "привет"
+      "before": "превет:",
+      "after": "привет:"
     }
   },
   {

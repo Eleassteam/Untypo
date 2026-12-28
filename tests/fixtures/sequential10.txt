@@ -1,0 +1,160 @@
+short|я тбе напишу|я тебе напишу
+short|мы ужэ дома|мы уже дома
+short|они тожк здесь|они тоже здесь
+short|мне ндо идти|мне надо идти
+short|я приду позжк|я приду позже
+short|гле ты сейчас|где ты сейчас
+short|я оень устал|я очень устал
+short|подожди мня у входа|подожди меня у входа
+short|я скро буду|я скоро буду
+short|всё бдет хорошо|всё будет хорошо
+short|он бдует завтра|он будет завтра
+short|я смгу после пяти|я смогу после пяти
+short|кгда уже выйдет|когда уже выйдет
+short|хчешь чай|хочешь чай
+short|мы все здеьс|мы все здесь
+short|мне кажтся так|мне кажется так
+long|можешь отправиь ссылку|можешь отправить ссылку
+long|жду обновлние завтра|жду обновление завтра
+long|сохрани пожалуста файл|сохрани пожалуйста файл
+long|будем тестирвоать вечером|будем тестировать вечером
+long|открой настрйоки окна|открой настройки окна
+long|это очень интресно|это очень интересно
+long|написал сообшение другу|написал сообщение другу
+long|проверяю подключеине к сети|проверяю подключение к сети
+long|работает прекарсно|работает прекрасно
+long|я обязателньо зайду|я обязательно зайду
+long|потерял приглшение в чат|потерял приглашение в чат
+long|спасибо за поддеркжу|спасибо за поддержку
+long|тут сломалась автозамнеа|тут сломалась автозамена
+long|напомни про встерчу|напомни про встречу
+long|пропустил уведомелние|пропустил уведомление
+long|посмотри резултьат проверки|посмотри результат проверки
+multi|барт я ужэ тут|брат я уже тут
+multi|я тбе скину сылку|я тебе скину ссылку
+multi|превет как длеа|привет как дела
+multi|давай севодня провреим сборку|давай сегодня проверим сборку
+multi|завтрв мжно начать|завтра можно начать
+multi|мне нжно ещё вреям|мне нужно ещё время
+multi|обновлние буедт вечером|обновление будет вечером
+multi|я проврею и отпишусь позеж|я проверю и отпишусь позже
+multi|я нехочу жадть|я не хочу ждать
+multi|очнеь блгодарен за помощь|очень благодарен за помощь
+multi|кагда будеш дома|когда будешь дома
+multi|срочон скинь послденюю версию|срочно скинь последнюю версию
+multi|я щас заберу закащ и приду домй|я щас заберу заказ и приду домой
+multi|это рбаотает тольок у меня|это работает только у меня
+multi|пжоалуйста отвтеь мне|пожалуйста ответь мне
+multi|я непонял что случилсоь|я не понял что случилось
+english|can you sned it|can you send it
+english|I wnat to test it|I want to test it
+english|please reveiw this patch|please review this patch
+english|we can meet tomorow|we can meet tomorrow
+english|I am workign from home|I am working from home
+english|let me chek that|let me check that
+english|where is teh file|where is the file
+english|wait a secnod|wait a second
+english|please restart the applicaiton|please restart the application
+english|that is a differnet issue|that is a different issue
+english|I alraedy did it|I already did it
+english|it works on my machien|it works on my machine
+english|I will wrtie it again|I will write it again
+english|can you plese confirm|can you please confirm
+english|this is reallly helpful|this is really helpful
+english|just a quick updaet|just a quick update
+layout|ну что rfr ltkf|ну что как дела
+layout|ghbdtn как ты|привет как ты
+layout|буду ljvf|буду дома
+layout|ну всё gjrf|ну всё пока
+layout|ответь cgfcb,j|ответь спасибо
+layout|это vtyz касается|это меня касается
+layout|руддщ friend|hello friend
+layout|руддщ цщкдв|hello world
+layout|привeт как день|привет как день
+layout|заходи вeчером|заходи вечером
+layout|открой нaстройки|открой настройки
+layout|напиши мне gожалуйста|напиши мне пожалуйста
+layout|привет, rfr ты?|привет, как ты?
+layout|сейчас ghjdth. ещё раз|сейчас проверю ещё раз
+layout|так z yt pyf.|так я не знаю
+layout|посмотри ghtptynfwb.|посмотри презентацию
+clean|я с реддита, кстати|
+clean|видел это на редите|
+clean|погнали в дс|
+clean|скинь в тг плиз|
+clean|щас гляну комменты|
+clean|бро го в катку|
+clean|у меня инет лагает|
+clean|созвон в дискорде|
+clean|изи апдейт без багов|
+clean|пофиксил баг в ветке|
+clean|всё ок, спс|
+clean|пушни в репу|
+clean|в кодексе открыл тред|
+clean|залей на гитхаб|
+clean|я хочу кредиты в игре|
+clean|закинул скрин в ЛС|
+clean|мы с Даней в войсе|
+clean|позови Лёху и Саню|
+clean|вот тебе патч для стима|
+clean|это про мир, а не про май|
+clean|это мой любимый кот|
+clean|ты так и хотел?|
+clean|да тут всё как всегда|
+clean|спасибо, я уже дома!|
+clean|окно на втором мониторе|
+clean|код 123 456|
+clean|закинь в PR и пингани QA|
+clean|release 0.7.0-preview.9 ready|
+clean|git checkout -b fix/teh|
+clean|ping @ghbdtn and @teh|
+clean|mail teh@example.org or reply|
+clean|https://example.test/ghbdtn?q=teh|
+clean|npm run build --silent|
+clean|I use Steam and Discord|
+clean|let us ship it today|
+clean|idk tbh lol|
+clean|I love this repo|
+clean|can you fix my build?|
+clean|I will ping Tim later|
+clean|sounds good 👍|
+identifier|teh.org|
+identifier|открой teh.json|
+identifier|логин teh.smith@example.org|
+identifier|напиши в ghbdtn.ru|
+identifier|посмотри файл превет.txt|
+identifier|ping ghbdtn.com|
+identifier|порт teh:8080|
+identifier|отправь @ghbdtn и #teh|
+identifier|https://teh.org/ghbdtn|
+identifier|https://ghbdtn.test/teh.json|
+identifier|открой C:\temp\teh.json|
+identifier|npm install teh.js|
+identifier|тестируем teh()|
+identifier|вот мой ник teh.smith|
+identifier|мой логин ghbdtn_42|
+identifier|зайди на www.teh.org|
+identifier|вот команда /help ghbdtn|
+identifier|/help ghbdtn|
+identifier|пиши на teh@example.org|
+identifier|мой почтовый ящик test.teh@example.org|
+chat|это локалка, всё ок|
+chat|пусть редит сам решает|
+chat|я из редита|
+chat|скинул с реддита|
+chat|пробую билды на проде|
+chat|кидай таску в трекер|
+chat|ты пушил в мейн?|
+chat|захожу с мобилки|
+chat|стоит винда и линукс|
+chat|открой кодекс и глянь дифф|
+chat|а че там по фиксам|
+chat|щя чекну телегу|
+chat|блин я афк|
+chat|го созвон в тимсе|
+chat|это патч для юнити|
+chat|ты в варике или в доте?|
+chat|он щас стримит в дисе|
+chat|Миша на маке|
+chat|кинь пресет в личку|
+chat|я апнул лвл|

@@ -56,12 +56,14 @@ internal sealed partial class Workbench
         }
         Item("CheckGrammar", () => _ = ReviewDraft(), "F7");
         Item("PolishButton", () => EditDraft(ActionKind.Proofread));
+        Item("TranslitButton", PreviewTranslit);
         Item("LayoutButton", () => Transform(CorrectionEngine.SwitchLayout));
         Item("CaseButton", () => Transform(TextChecks.ToggleCase));
         Item("Action_Check", () => EditDraft(ActionKind.Check));
         editMenu.Items.Add(new ToolStripSeparator());
         Item("AddPocketButton", () => AddPocket(draft.SelectedText), "Ctrl + Alt + J");
         Item("ToDictionaryButton", IgnoreWord);
+        Item("RecentTitle", ShowRecent,"Ctrl + H");
         Resize += (_, _) => LayoutEditor();
         DpiChanged += (_, _) => LayoutEditor();
         pockets.TextChanged += (_, _) => LayoutEditor();

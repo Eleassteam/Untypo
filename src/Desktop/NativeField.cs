@@ -164,11 +164,15 @@ internal static class NativeField
             if (!ReferenceEquals(snapshot, expected) && (!Try(h, TextLimit, 0, 0, out limit) ||
                 (limit > 0 && snapshot.Text.Length - length + value.Length > limit))) return false;
             if (!Matches(snapshot)) return false;
-            if (!Try(h, SetSelection, start, start + length, out _)) return false;
-            if (!Matches(snapshot with { Start = start, End = start + length })) return false;
+            if (snapshot.Start!=start || snapshot.End!=start+length)
+            {
+                if (!Try(h, SetSelection, start, start + length, out _)) return false;
+                if (!Matches(snapshot with { Start = start, End = start + length })) return false;
+            }
             var data = Marshal.StringToHGlobalUni(value);
             try
             {
+                if (requireFocus && Focus().Control!=h) return false;
                 if (!Try(h, ReplaceSelection, 1, data, out _)) return false;
             }
             finally { Marshal.FreeHGlobal(data); }

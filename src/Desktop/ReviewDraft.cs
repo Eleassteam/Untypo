@@ -123,7 +123,11 @@ internal sealed partial class Workbench
         {
             bool saved = !invalidFile && options.Remember(edit.Before,
                 purpose == HintPurpose.Exception ? null : edit.After, () => options.Save());
-            if (saved) live.ApplyPreferences(options);
+            if (saved)
+            {
+                if (purpose==HintPurpose.Learn) LearnConfirmed(edit);
+                live.ApplyPreferences(options);
+            }
             StopHints();
             status.Text = Loc.T(saved ? "HintSaved" : "StatusSaveFailed");
             draft.Focus();
@@ -143,6 +147,7 @@ internal sealed partial class Workbench
                     !NativeField.Replace(field,edit.Start,edit.Before.Length,edit.After,caret))
                 { StopHints(); status.Text = Loc.T("StatusCantChange"); return; }
                 live.IgnoreNext(NativeField.Read(draft.Handle));
+                LearnConfirmed(edit);
                 shift += delta;
             }
             finally { reviewing = false; }
@@ -199,7 +204,7 @@ internal sealed partial class Workbench
         var items = engine.Hints(masked).Select(e => new ReviewItem(e, Loc.T("HintType"))).ToList();
         try
         {
-            var deep = await LanguageReview.Check(masked, source.Token);
+            var deep = await LanguageReview.Check(masked, source.Token, options.GrammarFolder);
             items.AddRange(deep);
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or InvalidDataException

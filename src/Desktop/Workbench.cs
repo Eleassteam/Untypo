@@ -29,13 +29,25 @@ internal sealed partial class Workbench : Form
     private DesktopInput? bridge;
     private bool paused, busy;
 
-    public Workbench(Preferences prefs, bool invalidFile = false)
+    private readonly Recovery disk;
+    private bool dirty;
+    private void SaveOwnDraft()
+    {
+        if (!dirty || !options.SaveDraft) return;
+        dirty = !disk.SaveDraft(draft.Text);
+        if (dirty) status.Text=Loc.T("StatusSaveFailed");
+    }
+
+    public Workbench(Preferences prefs, bool invalidFile = false, Recovery? storage = null)
     {
         options = prefs;
         this.invalidFile = invalidFile;
+        disk = storage ?? Recovery.Default();
         Graphite(this);
         live = new(engine);
         chat = new(engine, new WindowsChatInput(), live.Decline);
+        chat.Corrected += Record;
+        chat.Accepted += LearnConfirmed;
         live.ApplyPreferences(options);
         Text = Loc.T("DraftTitle");
         KeyPreview = true;
@@ -52,12 +64,18 @@ internal sealed partial class Workbench : Form
             if (e.Data?.GetData(DataFormats.UnicodeText) is string value) AddPocket(value);
         };
         draft.PlaceholderText = Loc.T("DraftPlaceholder");
+        bool recovered=disk.Load(options, clips, out var restored);
+        draft.Text=restored;
+        clips.Changed += () => {
+            if (options.SavePockets && !disk.SavePockets(clips.Local)) status.Text=Loc.T("StatusSaveFailed");
+        };
         draft.TextChanged += (_, _) =>
         {
             remember.Stop();
-            if (options.KeepDrafts && !paused) remember.Start();
+            if (options.SaveDraft) dirty=true;
+            if (dirty || options.KeepDrafts && !paused) remember.Start();
         };
-        remember.Tick += (_, _) => { remember.Stop(); history.Remember(draft.Text); };
+        remember.Tick += (_, _) => { remember.Stop(); SaveOwnDraft(); if (options.KeepDrafts && !paused) history.Remember(draft.Text); };
         tick.Tick += (_, _) => Poll();
         fromClipboardBtn = Tool("FromClipboard", ClipboardCapsule);
         capsuleBtn = Tool("Capsule", () => EditDraft(ActionKind.Thought));
@@ -88,6 +106,7 @@ internal sealed partial class Workbench : Form
         tray.ContextMenuStrip.Items.Add(menuPause);
         tray.ContextMenuStrip.Items.Add(menuExit);
         Localize();
+        if (!recovered) status.Text=Loc.T("RecoveryWarning");
         Loc.LanguageChanged += OnLanguageChanged;
         VisibleChanged += (_, _) => RefreshTimer();
         FormClosing += (_, e) =>
@@ -159,6 +178,7 @@ internal sealed partial class Workbench : Form
     {
         if (disposing)
         {
+            SaveOwnDraft();
             StopHints();
             chat.Reset();
             external.Dispose();
@@ -205,6 +225,7 @@ internal sealed partial class Workbench : Form
             if (current.Handle != draft.Handle)
                 engine.Mode = (Preferences.IsCodex(bridge!.Origin(current)) ? options.CodexMode : options.EditorMode) ?? options.Mode;
             changed = live.Observe(current,true);
+            TrackField(current,changed);
         }
         finally { engine.Mode = options.Mode; }
         if (current.Handle != draft.Handle && options.ShowHints && live.Suggestion is { } edit)
@@ -212,7 +233,8 @@ internal sealed partial class Workbench : Form
             external.Offer(origin.Window,NativeField.Caret(current.Handle),edit,() =>
             {
                 if (!paused && !busy && options.Automatic && options.ShowHints && NativeField.Focus() == origin &&
-                    bridge?.Current(options,origin) == current) live.Accept(current,true);
+                    bridge?.Current(options,origin) == current && live.Suggestion == edit && live.Accept(current,true))
+                    LearnConfirmed(edit);
             });
         }
         else if (current.Handle != draft.Handle && options.ShowHints && live.Feedback is { } note)
@@ -228,6 +250,8 @@ internal sealed partial class Workbench : Form
         else external.Clear();
         if (current.Handle == draft.Handle) UpdateHints(current, changed);
         if (!changed) return;
+        if (live.Feedback is { } item) Record(item);
+        else undoEntry=null;
         KeyboardLayout.Request(origin, live.Language);
         status.Text = current.Handle == draft.Handle && live.Feedback is { } feedback
             ? feedback.Before + " → " + feedback.After + "    ·    " + Loc.T("UndoButton")
@@ -249,6 +273,7 @@ internal sealed partial class Workbench : Form
     {
         await chat.Poll(target,options.FollowLayout,options.ShowHints,options.For(target));
         if (IsDisposed || Disposing || busy || paused || !target.Focused) return;
+        TrackChat(target,chat.LastOutcome);
         if (options.ShowHints && chat.Feedback is { } note)
         {
             external.Offer(target.Window,chat.Anchor,note,() =>
@@ -275,6 +300,7 @@ internal sealed partial class Workbench : Form
         paused = !paused;
         chat.Reset();
         RefreshTimer();
+        SaveOwnDraft();
         remember.Stop();
         live.Reset();
         pause.Text = paused ? Loc.T("ResumeButton") : Loc.T("PauseButton");
@@ -306,17 +332,29 @@ internal sealed partial class Workbench : Form
         TrayAction action;
         try
         {
+            TypingStatus.Publish();
             var panel = new TrayPanel(options, paused, System.Windows.SystemParameters.ClientAreaAnimation);
             action = panel.Open(settings,welcome);
             if (panel.Saved is { } changed)
             {
+                var previous = options;
                 options = changed;
+                if (!options.Recent) { recent.Clear(); undoEntry=null; }
                 Loc.ApplyPreference(options.Language);
                 Localize();
                 live.ApplyPreferences(options);
-                if (!options.KeepDrafts) { remember.Stop(); history.Clear(); }
+                if (!options.KeepDrafts) history.Clear();
                 var warning = bridge?.Configure(Handle, options.Hotkeys, paused);
                 status.Text = string.IsNullOrEmpty(warning) ? Mode() : warning;
+                var saved = disk.ApplySettings(previous,options,draft.Text,clips);
+                if (!options.SaveDraft) dirty=false;
+                else if (!saved.Draft) dirty=true;
+                if ((!saved.Draft && !options.SaveDraft) || (!saved.Pockets && !options.SavePockets))
+                {
+                    status.Text=Loc.T("StatusClearFailed");
+                    MessageBox.Show(status.Text,"untypo",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                }
+                else if (!saved.Draft || !saved.Pockets) status.Text=Loc.T("StatusSaveFailed");
             }
         }
         finally { busy = false; live.Reset(); RefreshTimer(); }
@@ -345,6 +383,7 @@ internal sealed partial class Workbench : Form
     private bool TryUndo(Field field)
     {
         if (!live.Undo(field, field.Handle != draft.Handle)) return false;
+        undoEntry=null;
         status.Text = live.Learned == null ? Loc.T("StatusAutoUndone") : Loc.T("StatusAutoLearned");
         if (field.Handle == draft.Handle) draft.Focus();
         if (field.Handle == draft.Handle && live.Learned is { } learned && options.ShowHints &&
@@ -401,19 +440,36 @@ internal sealed partial class Workbench : Form
         var writer = new Writer(options.Model) { Style = options.StyleFor(app ?? bridge?.Origin(target) ?? "untypo") };
         try
         {
+            string? staged=null;
+            var origin=NativeField.Focus();
+            bool Submit(string value)
+            {
+                if (target==null) return false;
+                if (target.Handle==draft.Handle) return Insert(target,range!,value);
+                staged=value;
+                return true;
+            }
             using var dialog = new Capsule(writer, engine, source ?? range?.Selection ?? "",
-                target == null ? null : value => Insert(target, range!, value), start, fromClipboard);
+                target == null ? null : Submit, start, fromClipboard);
             if (target?.Handle == draft.Handle) { dialog.ShowDialog(this); draft.Focus(); }
             else dialog.ShowDialog();
+            if (staged!=null && target!=null)
+            {
+                string value=target.Normalize(staged);
+                if (origin.Control!=target.Handle || NativeField.Focus()!=origin ||
+                    bridge?.Current(options,origin)!=target || !NativeField.Replace(target,range!.Start,
+                    range.End-range.Start,value,range.Start+value.Length,true))
+                    MessageBox.Show(Loc.T("StatusTextChangedRetry"),"untypo");
+            }
         }
         finally { live.Reset(); busy = false; }
     }
 
-    private void AddPocket(string text)
+    private void AddPocket(string text, bool local=true)
     {
         if (string.IsNullOrWhiteSpace(text) || text.Length > 65536)
         { status.Text = Loc.T("StatusSelectRange"); return; }
-        clips.Remember(text);
+        clips.Remember(text,local);
         pockets.Text = Loc.T("PocketsCount", clips.Items.Count);
         status.Text = Loc.T("StatusPocketAdded");
     }
@@ -444,6 +500,7 @@ internal sealed partial class Workbench : Form
         var key = (Keys)(int)message.WParam;
         if (key == Keys.P) { TogglePause(); return; }
         if (paused) return;
+        if (key == Keys.G) { _ = CheckSelection(); return; }
         if (key == Keys.B) { ClipboardCapsule(); return; }
         if (key == Keys.Z)
         {
@@ -475,11 +532,11 @@ internal sealed partial class Workbench : Form
         if (target == null && app != null && !NativeField.Standard(origin.Control, out _))
         {
             BeginBusy();
-            try { selection = await SelectionReader.FromFocus(origin); }
+            try { selection = await SelectionReader.FromFocus(origin,DesktopInput.ChatTargetFor(options,origin)?.App); }
             finally { busy = false; }
             if (IsDisposed || paused || origin != NativeField.Focus() || !options.Allows(app)) return;
         }
-        if (key == Keys.J) AddPocket(selection ?? "");
+        if (key == Keys.J) AddPocket(selection ?? "",origin.Control==draft.Handle);
         else OpenCapsule(target, SelectionAction(app, target != null, selection),
             source: selection, app: app);
     }
@@ -487,6 +544,7 @@ internal sealed partial class Workbench : Form
     protected override bool ProcessCmdKey(ref Message msg, Keys keys)
     {
         if (HandleHintKey(keys)) return true;
+        if (keys == (Keys.Control | Keys.H)) { ShowRecent(); return true; }
         if (keys == (Keys.Control | Keys.E)) { ShowEditMenu(); return true; }
         if (keys == Keys.Escape && (wheelSource != null || replyAnchor != null))
         {

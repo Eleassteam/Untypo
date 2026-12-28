@@ -1,0 +1,122 @@
+# Original fictional messages with expected edits at the word boundary.
+# Separate correct input from intentional mistakes with →, encode expected spaces using _.
+это пойдет в ночную сборку
+можешь залить пакеты на зеркало
+сегодня тестирую свой редактор
+давай обсудим после ужина
+оно сработало с первого раза
+покажи версию библиотеки
+почему страница перезагружается
+у меня вылетает приложение
+зайду через полчаса
+давай вместе в пати
+я уже на стриме
+сегодня забрал подарок
+спасибо за подсказку
+можете подключить экран
+работаю из дома
+откатил последний коммит
+собери новый дистрибутив
+ошибок в логах нет
+выгрузил в облако
+там были мои файлы
+вон там за поворотом
+у тебя же новая мышка
+оплатил подписку на месяц
+посмотри плиз на фотку
+вчера был дождь
+можно включить русский язык
+вызовем такси или пешком
+приехал в Сочи
+позвони Лёше
+новая игра от Remedy
+жду апрув от тимлида
+буду на дейлике
+больше никаких дедлайнов
+расскажи о триггерах
+подскажи по настройкам OBS
+открыл issue на GitHub
+починил сборку под Linux
+включи VPN перед входом
+прогнал тесты в CI
+файлик где-то в tmp
+слушай @madeup_hero
+добавь #кодревью пожалуйста
+ввел fake@example.org
+открой https://example.org/somethign
+проверь C:\fake\privet.txt
+git switch feat/no-typo
+npm install some-test-package
+добавил foo_bar в ignore
+зашел в лобби
+какой сегодня пинг
+запусти через лаунчер
+сохрани сейв на диске
+покажи ник в чате
+жду обнову для клиента
+сдвинул карточку в done
+отправил в саппорт
+everything is working now
+we are going to the beach
+let me know once you can
+check the cache folder
+hello from Amsterdam
+can we scope this down
+should I ask Quinn
+I brought my own lunch
+we can ship the preview
+we use React for this
+try the new plugin
+please avoid the old branch
+wireless mouse on my desk
+just a mockup for review
+почему оно снвоа→снова мигает
+нужен отчет за прошулю→прошлую неделю
+нужно обсудтиь→обсудить задачу
+я теб→тебе перезвоню
+ты сегоня→сегодня дома
+пока не успеваю закончиь→закончить
+мы уже подхидим→подходим
+покажи скиншот→скриншот ошибки
+собираюсь посмотерть→посмотреть фильм
+у меня криво работет→работает
+когда приедт→приедет автобус
+открою еще один доукмент→документ
+верни предыдушую→предыдущую версию
+поменял паследний→последний пункт
+можно сдлеать→сделать пораньше
+я хочукупить→хочу_купить наушники
+тыубрал→ты_убрал со стола
+ненадо→не_надо перезапускать
+новый проект назван случанйо→случайно
+поменял пордяок→порядок файлов
+прикрепил фотограифю→фотографию
+спроси про возмодность→возможность возврата
+приложение не отвечает на нажтаиe→нажатие
+надо провреитъ→проверить почту
+can you oduble→double check
+thanks for your mesage→message
+the address is corect→correct
+it was a beautfiul→beautiful evening
+please send a respnose→response
+one more updaet→update
+we need to udnerstnad→understand it
+the connecion→connection is gone
+we shouldmeet→should_meet tomorrow
+can yousend→you_send it
+this isnot→is_not the place
+could you explian→explain this
+there is anothr→another problem
+the devcie→device is charging
+remember to checl→check the dates
+our first release bulid→build
+выбрал ершы→this в меню
+I said cgjrjqyjq→спокойной ночи
+проверил цщкдв→world в профиле
+я сказал privet→привет всем
+spasibo→спасибо за ссылку
+напиши pozhaluysta→пожалуйста позже
+мне нужно бльше→больше примеров
+как там продвигаестя→продвигается проект
+вернусь в понеельник→понедельник утром
+открой фаил→файл с диска

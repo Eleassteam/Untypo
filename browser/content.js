@@ -4,6 +4,8 @@
   const { origin } = location;
   const { createEditor, typedBoundary, codeWidth } = untypoEngine;
   const { safeField, apply, canUndo, reverse } = untypoFields;
+  const countKey = "counts:"+origin;
+  let profile, latest = "none";
   let edit, undo, generation = 0, hintsEnabled = true, russian = false;
   let dismiss = () => {};
   // Only explicit undos contribute. Keep words in this document, never in site storage.
@@ -150,6 +152,7 @@
         if (fresh) suggest(fresh,saved,"exception");
       }
     }
+    if (restored) latest="undone";
     return restored;
   }
 
@@ -218,7 +221,14 @@
       if (!current) return;
       if (action === "undo" && undo === change) restore(state);
       else if (action === "exception") exclude(change.before).catch(() => {});
-      else if (action === "accept") undo = apply(state,change,patch => replace(state,patch));
+      else if (action === "accept") {
+        undo = apply(state,change,patch => replace(state,patch));
+        latest = undo ? "corrected" : "changed";
+        if (profile && undo && canUndo(snapshot(state.field),undo)) {
+          const code = untypoProfile.classify(change.before,change.after);
+          if (code) chrome.runtime.sendMessage({type:"learn",code}).catch(()=>{});
+        }
+      }
     }
     wrap.addEventListener("mousedown", e => e.preventDefault());
     wrap.addEventListener("click", e => {
@@ -244,6 +254,7 @@
 
   function onInput(e) {
     dismiss();
+    if (e.isTrusted) claim(e.target);
     const last = undo;
     undo = null;
     if (!chrome.runtime?.id || !edit || !supported(e.target)) return;
@@ -254,10 +265,12 @@
     }
     if (!typedBoundary(e)) return;
     const state = snapshot(e.target);
-    if (!state) return;
+    if (!state) { latest = "unsupported"; return; }
+    latest = "skipped";
     const change = edit(state.text, state.caret, state.previousWidth);
     if (change && declined.get(change.before.toLowerCase()) !== 2) {
       undo = apply(state, change, patch => replace(state, patch));
+      latest = undo ? "corrected" : "changed";
       receipt(undo);
       return;
     }
@@ -265,27 +278,47 @@
     const hint = edit.hint(state.text,state.caret,state.previousWidth);
     if (hint && declined.get(hint.before.toLowerCase()) !== 2 &&
         (state.maxLength < 0 || state.text.length + hint.after.length - hint.before.length <= state.maxLength))
-      suggest(state,hint);
+      {
+        latest = hintsEnabled ? "suggested" : "hidden";
+        suggest(state,hint);
+      }
   }
 
   chrome.runtime.onMessage.addListener((action, sender, reply) => {
     if (sender.id !== chrome.runtime.id || !["undo", "status"].includes(action)) return;
     const state = undo ? snapshot(undo.field) : null;
     if (action === "status") {
-      reply({ origin, active: !!edit, canUndo: canUndo(state, undo) });
+      reply({ origin, latest, active: !!edit, canUndo: canUndo(state, undo) });
       return;
     }
     reply(restore(state));
   });
 
+  // The Windows adapter reads this class via UI Automation. No site,
+  // origin, message or identifier needs to be shared between processes.
+  const marker = "untypo-extension-active";
+  let owner;
+  function release() {
+    owner?.classList?.remove(marker);
+    owner = null;
+  }
+  function claim(field) {
+    if (field !== owner) release();
+    if (!edit || !chrome.runtime?.id || !supported(field) || !field.isConnected) return;
+    owner = field;
+    if (!owner.classList?.contains?.(marker)) owner.classList?.add(marker);
+  }
   function onFocus(event) {
+    claim(event.target);
     if (undo && undo.field !== event.target) undo = null;
   }
 
   async function configure() {
     dismiss();
     const request = ++generation;
-    edit = undo = null;
+    edit = undo = profile = null;
+    release();
+    document.removeEventListener("focusout", release);
     document.removeEventListener("input", onInput);
     document.removeEventListener("focusin", onFocus);
     const settings = (await chrome.storage.local.get(origin))[origin];
@@ -294,14 +327,23 @@
     if (!dictionary || request !== generation) return;
     hintsEnabled = settings.hints !== false;
     russian = (settings.language || chrome.i18n?.getUILanguage?.() || "en").startsWith("ru");
-    edit = createEditor(dictionary, settings);
+    const protectedTerms = settings.topics
+      ? untypoTopics.words(dictionary.topics,settings.topics,settings.customTopic) : [];
+    const counts = settings.learn ? (await chrome.storage.local.get(countKey))[countKey] : null;
+    if (request !== generation) return;
+    profile = settings.learn ? untypoProfile.create(counts) : null;
+    edit = createEditor(dictionary, {...settings, protectedTerms, profile});
     document.addEventListener("input", onInput);
     document.addEventListener("focusin", onFocus);
+    document.addEventListener("focusout", release);
+    claim(document.activeElement);
   }
 
   globalThis.untypoReady = () => edit ? undefined : configure().catch(() => {});
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "local" || !changes[origin]) return;
+    if (area !== "local") return;
+    if (profile && changes[countKey]) profile.reload(changes[countKey].newValue);
+    if (!changes[origin]) return;
     if (!changes[origin].newValue) declined.clear();
     configure().catch(() => {});
   });

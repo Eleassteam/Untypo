@@ -55,6 +55,27 @@ test("a punctuation key inside a layout word is not committed prematurely", () =
   }
 });
 
+test("sequential input keeps identifiers intact and corrects prose once the separator is confirmed", () => {
+  for (const mode of ["cautious","balanced","aggressive"]) {
+    const correct = createEditor(shippedRules(), { mode });
+    for (const [raw, expected = raw] of [
+      ["teh.org"], ["GHBDTN.net"], ["открой превет.txt"], ["порт teh:8080"], ["логин teh.smith@example.org"],
+      ["запусти /help ghbdtn"], ["teh. превет: teh...", "the. привет: the..."], ["ghbdtn!", "привет!"]
+    ]) {
+      let text = "";
+      for (const c of raw + " ") {
+        text += c;
+        if (!typedBoundary({isTrusted:true,inputType:"insertText",data:c})) continue;
+        const edit = correct(text);
+        if (!edit) continue;
+        assert.equal(edit.start + edit.before.length, text.length - 1);
+        text = text.slice(0,edit.start) + edit.after + c;
+      }
+      assert.equal(text, expected + " ", mode + " " + raw);
+    }
+  }
+});
+
 test("shipped dictionary works with layouts and mistaken Caps Lock", () => {
   const correct = createEditor(shippedRules());
   for (const [value, expected] of [["пРИВЕТ", "Привет"], ["пРЕВЕТ", "Привет"], ["hELLO", "Hello"],

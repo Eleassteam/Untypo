@@ -23,12 +23,20 @@ internal static class ChatReader
         "api-key", "api_key", "apikey", "private-key", "recovery", "mnemonic", "card-number", "2fa",
         "pin_code", "секрет", "токен", "код подтверждения", "номер карты"];
 
+    internal static ChatOutcome BlockingReason(string type, string id, bool browser, bool password)
+    {
+        if (password || Sensitive.Any((type+" "+id).ToLowerInvariant().Contains)) return ChatOutcome.Protected;
+        // Chromium exposes the site's class list via UIA. Yield before requesting text.
+        if (browser && type.Split(' ').Contains("untypo-extension-active")) return ChatOutcome.Extension;
+        return ChatOutcome.None;
+    }
+
     internal static bool EligibleEditor(string framework, string type, string id, bool browser, bool inDocument,
         bool multiline = false)
     {
-        string tag = (type + " " + id).ToLowerInvariant();
-        if (Sensitive.Any(tag.Contains)) return false;
+        if (BlockingReason(type,id,browser,false)!=ChatOutcome.None) return false;
         if (browser && !inDocument) return false;
+        string tag = (type + " " + id).ToLowerInvariant();
         // Chromium also exposes single-line login and payment fields as Edit.
         // Only recognizable writing surfaces may use the desktop adapter.
         return multiline || !(browser || framework == "Chrome") ||
@@ -168,26 +176,33 @@ internal static class ChatReader
     }
 
     // Call from a worker. Late results cannot issue input themselves.
-    internal static ChatDraft? Read(ChatTarget target, out Rectangle anchor)
+    internal static ChatDraft? Read(ChatTarget target, out Rectangle anchor, out ChatOutcome reason)
     {
         anchor = Rectangle.Empty;
+        reason = ChatOutcome.Unavailable;
         try
         {
             if (!target.Focused) return null;
             var element = AutomationElement.FocusedElement;
-            if (element == null || !element.Current.HasKeyboardFocus) return null;
+            if (element == null || !element.Current.HasKeyboardFocus || element.Current.ProcessId != target.Pid) return null;
+            ChatOutcome Refusal()
+            {
+                var cause = BlockingReason(element.Current.ClassName,element.Current.AutomationId,
+                    target.App==Messenger.Browser,element.Current.IsPassword);
+                return cause == ChatOutcome.None ? ChatOutcome.Unsupported : cause;
+            }
+            reason = ChatOutcome.Unsupported;
             if (target.App == Messenger.Browser && element.Current.FrameworkId == "Gecko")
             {
                 if (element.Current.ControlType != ControlType.Edit || element.Current.IsOffscreen ||
                     !element.Current.IsKeyboardFocusable || !element.Current.IsEnabled ||
-                    element.Current.ProcessId != target.Pid ||
                     element.GetCurrentPropertyValue(AutomationElement.IsPasswordProperty,true) is not false ||
                     !EligibleEditor("Gecko",element.Current.ClassName,element.Current.AutomationId,
-                        true,InDocument(element,target.Pid),true)) return null;
+                        true,InDocument(element,target.Pid),true)) { reason=Refusal(); return null; }
                 var result = BrowserText.Read(element,target.Window,out anchor);
                 return element.Current.HasKeyboardFocus && target.Focused ? result : null;
             }
-            if (Editor(element, target.Pid, target.App) is not { } pattern) return null;
+            if (Editor(element, target.Pid, target.App) is not { } pattern) { reason=Refusal(); return null; }
             int[] id = element.GetRuntimeId();
             if (id.Length == 0 || AtCaret(pattern,string.Join(".",id),
                 target.App is Messenger.Editor or Messenger.Browser,out anchor,element) is not { } draft ||
@@ -196,6 +211,6 @@ internal static class ChatReader
         }
         catch (Exception e) when (e is ElementNotAvailableException or InvalidOperationException or
             UnauthorizedAccessException or ArgumentException or COMException or NotSupportedException or TimeoutException)
-        { return null; }
+        { reason=ChatOutcome.Unavailable; return null; }
     }
 }

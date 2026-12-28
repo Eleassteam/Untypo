@@ -50,6 +50,8 @@ public sealed partial class CorrectionEngine
     {
         private readonly GenericParams _p;
         private readonly GenericSide _ru, _en;
+        public bool EnglishWord(string word)=>_en.IsKnown(word,_bloomK);
+        public bool RussianWord(string word)=>_ru.Rank.ContainsKey(word.Replace('ё','е'));
         public IEnumerable<string> RussianLayout => _ru.LayoutSet;
         private readonly int _bloomK;
         private static readonly string[] EnSufs = { "es", "s", "ed", "ing" };
@@ -128,10 +130,10 @@ public sealed partial class CorrectionEngine
 
         // Also recover an extra adjacent key and a separate adjacent substitution.
         // Keep both ends, require a unique result and prefer common short targets.
-        private string? ExtraAndNeighbor(GenericSide side, string word, string? found)
+        private string? ExtraAndNeighbor(GenericSide side, string word, string? found, bool forHint = false)
         {
             if (word.Length < 7) return found;
-            int cap = word.Length == 7 ? Math.Min(5000,_p.CandCap) : _p.CandCap;
+            int cap = !forHint && word.Length == 7 ? Math.Min(10000,_p.CandCap) : _p.CandCap;
             string? match = null;
             for (int i=1; i<word.Length-1; i++)
             {
@@ -174,7 +176,8 @@ public sealed partial class CorrectionEngine
                 {
                     foreach (var candidate in longer)
                     {
-                        if (!MissingInside(chars,candidate)) continue;
+                        if (!MissingInside(chars,candidate) && !(candidate[^1]==candidate[^2] &&
+                            chars.AsSpan().SequenceEqual(candidate.AsSpan(0,chars.Length)))) continue;
                         if (found != null && found != candidate) return null;
                         found = candidate;
                     }
@@ -205,7 +208,12 @@ public sealed partial class CorrectionEngine
             return ExtraAndNeighbor(side,word,found);
         }
 
-        public string? Suggest(GenericSide side, string wIn, CorrectionMode mode, bool hintOnly = false)
+        private static int Repeat(string w)
+        {
+            for (int i=1;i<w.Length;i++) if(w[i]==w[i-1]) return i;
+            return -1;
+        }
+        public string? Suggest(GenericSide side, string wIn, CorrectionMode mode, bool hintOnly = false, TypoProfile? profile = null)
         {
             string w = wIn.Replace('ё', 'е');
             int n = w.Length;
@@ -292,7 +300,8 @@ public sealed partial class CorrectionEngine
                     bool contested = ExtraAndNeighbor(side,w,null) != null;
                     return (contested || cautious) == hintOnly ? rare : null;
                 }
-                return hintOnly == cautious ? TwoSlips(side, w) : null;
+                if (hintOnly == cautious) return TwoSlips(side,w);
+                return hintOnly && n == 7 ? ExtraAndNeighbor(side,w,null,true) : null;
             }
             var arr = new List<(int Score, int Rank, string Word)>(found.Count);
             foreach (var (c, ec) in found) arr.Add((ec, side.Rank.GetValueOrDefault(c, int.MaxValue), c));
@@ -312,9 +321,26 @@ public sealed partial class CorrectionEngine
                     x.Word.Length <= n && (x.Rank == arr[0].Rank || x.Rank >= 10000)))
                 return arr[0].Word;
             if (bestScore > _p.MaxScore) return null;
+            if (hintOnly && profile?.Choose(w,arr) is { } preferred) return preferred;
             if (secondScore - bestScore < _p.Margin)
             {
-                // One strong frequency lead can justify a hint, never an automatic tie-break.
+                // Strong evidence for a transposed ending competing with one deletion.
+                if (side.IsRu && n >= 5 && arr.Count == 2 && bestScore == _p.CTrans &&
+                    secondScore == _p.CDel && arr[0].Rank < 1500 && arr[0].Rank < arr[1].Rank &&
+                    arr[0].Word.StartsWith(w[..^2],StringComparison.Ordinal))
+                    return hintOnly == cautious ? arr[0].Word : null;
+                if (!hintOnly || n < 5) return null;
+                if (n >= 7)
+                {
+                    var interior = arr.Where(x => x.Word[0] == w[0] && x.Word[^1] == w[^1]).ToList();
+                    if (interior.Count > 0)
+                    {
+                        int dup = Repeat(w);
+                        return interior.Find(x=>x.Score==_p.CTrans).Word ??
+                            interior.Find(x=>x.Score==_p.CDel && dup>=0 && x.Word==w.Remove(dup,1)).Word ??
+                            interior.Find(x=>x.Word.Length>n).Word ?? interior[0].Word;
+                    }
+                }
                 return hintOnly && n >= 5 && arr[0].Rank < 3000 && arr[1].Rank > 4 * arr[0].Rank
                     ? arr[0].Word : null;
             }
@@ -338,13 +364,16 @@ public sealed partial class CorrectionEngine
                     }
             }
             else if (!repeated && n is >= 7 and <= 16 && TwoSlips(side,w) is { } alternative &&
-                alternative.Length != best.Length)
+                alternative != best)
             {
                 bool common = side.Rank.GetValueOrDefault(alternative,int.MaxValue) < arr[0].Rank;
+                if (alternative.Length==best.Length && !aggressive && common && Repeat(w)<0)
+                    return hintOnly ? alternative : null;
                 if (alternative.Length == n+1 && best.Length <= n && (common || !aggressive) ||
                     !aggressive && alternative.Length == n-1 && best.Length == n && common)
-                    return hintOnly ? (common ? alternative : best) : null;
+                    return hintOnly ? (alternative.Length > n ? alternative : best) : null;
             }
+            if (n==4 && bestScore==_p.CSubk && w[0]!=best[0]) return hintOnly ? best : null;
             bool medium = cautious && bestScore != _p.CTrans && !repeated;
             if (!aggressive && n <= 5 && bestScore == _p.CSubv) medium = true;
             return hintOnly == medium ? best : null;
@@ -363,12 +392,102 @@ public sealed partial class CorrectionEngine
             return CanStart(text,i) && text[i..gap].ToLowerInvariant() is "в" or "на" or "об" or "о" or "при";
         }
 
+        // Limit missing letters and adjacent swaps to the interior of a word.
+        // A preceding word must leave exactly one plausible continuation.
+        private string? MatchFollower(GenericSide side, string left, string word)
+        {
+            if (word.Length < (side.IsRu ? 3 : 4) || word.Length > 9 || !Followers.Contains(left) ||
+                side.IsKnown(word, _bloomK) || side.Never.Contains(word) ||
+                Words.Vocabulary.Contains(word) || Known.Contains(word)) return null;
+            string? found = null;
+            foreach (var candidate in Followers[left])
+            {
+                if (word[0] != candidate[0] || word[^1] != candidate[^1]) continue;
+                if (candidate.Length < word.Length || candidate.Length > word.Length + 1) continue;
+                int i = 1;
+                while (i < word.Length && candidate[i] == word[i]) i++;
+                if (candidate.Length == word.Length + 1)
+                {
+                    // Three-letter abbreviations are common. Permit only a missing vowel.
+                    if (i == word.Length || word.Length == 3 && !"аеёиоуыэюя".Contains(candidate[i]) ||
+                        !word.AsSpan(i).SequenceEqual(candidate.AsSpan(i + 1))) continue;
+                }
+                else if (i + 2 >= word.Length || word[i] != candidate[i + 1] || word[i + 1] != candidate[i] ||
+                    !word.AsSpan(i + 2).SequenceEqual(candidate.AsSpan(i + 2))) continue;
+                if (found != null && candidate != found) return null;
+                found = candidate;
+            }
+            return found;
+        }
+
+        // A lone foreign letter can be either a visually similar glyph or the
+        // same physical key. Require a single common, unambiguous reading.
+        private string? SingleForeignLetter(string word)
+        {
+            const string latin = "aceopxy", russian = "асеорху";
+            int ru = 0, en = 0, lastRu = 0, lastEn = 0;
+            for (int i = 0; i < word.Length; i++)
+            {
+                if (word[i] is >= 'a' and <= 'z') { en++; lastEn = i; }
+                else if (word[i] is >= 'а' and <= 'я' or 'ё') { ru++; lastRu = i; }
+                else return null;
+            }
+            if (en != 1 && ru != 1) return null;
+            bool toRu = en == 1;
+            int at = toRu ? lastEn : lastRu;
+            var side = toRu ? _ru : _en;
+            bool Common(string s) => side.Rank.GetValueOrDefault(s.Replace('ё','е'), int.MaxValue) < _p.CandCap;
+            string Replace(char ch) => word[..at] + ch + word[(at + 1)..];
+            string key = Replace(SwitchLayout(word[at].ToString())[0]);
+            string? found = Common(key) ? key : null;
+            int glyph = (toRu ? latin : russian).IndexOf(word[at]);
+            if (glyph < 0) return found;
+            string visual = Replace((toRu ? russian : latin)[glyph]);
+            return !Common(visual) ? found : found == null || found == visual ? visual : null;
+        }
+
         public TextEdit? TryEnding(CorrectionEngine owner, string text, int start, int end, HashSet<string> ignored, Func<int, string, string, TextEdit?> withCase)
         {
             string before = text[start..end];
             string lower = before.ToLowerInvariant();
             string lowerCanon = lower.Replace('ё', 'е');
             bool isRu = IsAllRuCanon(lowerCanon), isEn = IsAllLatin(lower);
+            if (!owner.DictionaryOnly && before == lower)
+            {
+                if (Joined.TryGetValue(lower,out var pair))
+                {
+                    string split = pair.Left+" "+pair.Right;
+                    return ignored.Contains(split) || ignored.Contains(pair.Left) || ignored.Contains(pair.Right)
+                        ? null : new(start,before,split);
+                }
+                if (Words.Translit.TryGetValue(lower,out var spoken))
+                {
+                    string verb = PrecedingWord(text,start);
+                    return !_en.Rank.ContainsKey(lower) && !ignored.Contains(spoken) && !ignored.Contains(verb)
+                        && !ignored.Contains(verb+" "+lower) && Words.SpeechVerbs.Contains(verb)
+                        ? new(start,before,spoken) : null;
+                }
+                if (owner.AutoLayout && lower.Length is >= 5 and <= 24 && !isRu && !isEn)
+                {
+                    if (owner.Mode != CorrectionMode.Cautious && SingleForeignLetter(lower) is { } restored)
+                        return ignored.Contains(restored) ? null : new(start, before, restored);
+                    bool latin = lower[0] <= 'z';
+                    int cut=1;
+                    while (cut<lower.Length && (lower[cut]<='z')==latin) cut++;
+                    if (cut>=2 && cut<=lower.Length-2)
+                    {
+                        string a=lower[..cut], b=lower[cut..];
+                        if (latin ? IsAllLatin(a) && IsAllRuCanon(b) : IsAllRuCanon(a) && IsAllLatin(b))
+                        {
+                            string first=a+SwitchLayout(b), last=SwitchLayout(a)+b;
+                            bool f=(latin?_en:_ru).Rank.GetValueOrDefault(first,int.MaxValue)<3000;
+                            bool l=(latin?_ru:_en).Rank.GetValueOrDefault(last,int.MaxValue)<3000;
+                            string result=f?first:last;
+                            return f==l || ignored.Contains(result) ? null : new(start,before,result);
+                        }
+                    }
+                }
+            }
             if (!isRu && !isEn) return null;
 
             // A layout slip can contain a dictionary typo. Only chain an explicit
@@ -407,18 +526,31 @@ public sealed partial class CorrectionEngine
             }
 
             if (owner.DictionaryOnly || (char.IsUpper(before[0]) && !AtSentenceStart(text, start))) return null;
+            string left=PrecedingWord(text,start);
+            if (owner.Mode != CorrectionMode.Cautious && before == lower && left.Length > 0 &&
+                !ignored.Contains(left) && !ignored.Contains(left+" "+lower) &&
+                MatchFollower(isRu ? _ru : _en,left,lower) is { } word)
+                return ignored.Contains(word) ? null : new(start, before, word);
+            if (isRu && !ignored.Contains(left) && !ignored.Contains(left+" "+lower) && Words.InfinitiveAfter.Contains(left))
+            {
+                string infinitive = lower.EndsWith('ч') ? lower+"ь" :
+                    lower.Length>=4 && lower.EndsWith("тся",StringComparison.Ordinal) && "аяеи".Contains(lower[^4])
+                        ? lower[..^2]+"ься" : "";
+                if (infinitive.Length>0 && (_ru.Rank.ContainsKey(infinitive) || Words.Vocabulary.Contains(infinitive)) &&
+                    !ignored.Contains(infinitive)) return withCase(start,before,infinitive);
+            }
             string? best = Suggest(isRu ? _ru : _en, isRu ? lowerCanon : lower,owner.Mode);
             if (best is null || ignored.Contains(best) || isRu && WeakForm(text,start,lower,best)) return null;
             return withCase(start, before, best);
         }
 
-        public TextEdit? SpellingHint(string text, int start, int end, string lower, CorrectionMode mode)
+        public TextEdit? SpellingHint(string text, int start, int end, string lower, CorrectionMode mode, TypoProfile? profile)
         {
             if (lower.Length is < 4 or > 24 || Words.Typos.ContainsKey(lower) || Words.Preserve.Contains(lower) ||
                 Words.Context.ContainsKey(lower) || char.IsUpper(text[start]) && !AtSentenceStart(text,start)) return null;
             var side = IsAllRuCanon(lower) ? _ru : IsAllLatin(lower) ? _en : null;
             if (side == null) return null;
-            string? after = Suggest(side,lower,mode,true);
+            string? after = Words.Translit.GetValueOrDefault(lower) ?? Suggest(side,lower,mode,true,profile);
             if (after == null && side.IsRu && lower.Length <= 6 && lower[^1] is 'е' or 'у' &&
                 Suggest(side,lower,mode) is { } auto && WeakForm(text,start,lower,auto)) after = auto;
             return after == null ? null : WithCase(start,text[start..end],after);

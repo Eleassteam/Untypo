@@ -82,10 +82,18 @@
   }
 
   const commandLine = /^(?:(?:[$>]\s*)?(?:git|gh|npm|npx|pnpm|yarn|bun|dotnet|docker|kubectl|pip3?|python3?|node|go\s+(?:run|mod|build|test)|cargo|rustup|curl|wget|ssh|sudo|chmod|echo|mkdir|powershell|pwsh|bash|cmd|winget|brew|apt|npmx|yarnpkg|cd|rm|cp|mv|\/[A-Za-zА-Яа-яЁё0-9_-]+)(?:\s|$)|(?:let|var|const|def|class|import|using|function|return|public|private|export|async|throw|SELECT|INSERT|UPDATE|DELETE)\s+[\w$]+(?:[ \t]*(?:[=({.;:]|from\s|=>)|\s+(?:FROM|INTO|SET|function)\s)|(?:[A-Za-z_$][\w$.]*(?:\(|[ \t]*=>|[ \t]*:=|[ \t]+=[ \t]*["'{\[]))|(?:[A-Za-z]:[\\\/]|\\\\|\.{1,2}[\\\/])|(?:~~~|\/\/|#!))/i;
+  function precedingWord(text,start) {
+    if (start < 2 || ![" ","\u00a0"].includes(text[start-1])) return "";
+    let i = start-1;
+    while (i && start-i <= 24 && letter.test(text[i-1])) i--;
+    return canStart(text,i) ? text.slice(i,start-1).toLowerCase() : "";
+  }
+
   function protectedContext(text, start, previousWidth) {
     const prefix = text.slice(0, start);
     const line = prefix.slice(Math.max(prefix.lastIndexOf("\r"),prefix.lastIndexOf("\n"))+1).trimStart();
-    if (commandLine.test(line) || line.lastIndexOf("](") > line.lastIndexOf(")")) return true;
+    if (["ник","никнейм","логин","юзернейм","никнеймом","никнейма","username","nickname","handle"].includes(precedingWord(text,start))) return true;
+    if (commandLine.test(line) || /\s\/[A-Za-zА-Яа-яЁё0-9_-]+[ \t]+$/.test(line) || line.lastIndexOf("](") > line.lastIndexOf(")")) return true;
     if (/\S[«“„"]$/u.test(prefix)) return true;
     const tag = prefix.lastIndexOf("<");
     if (tag > prefix.lastIndexOf(">") && /^<\/?[a-z!?]/i.test(prefix.slice(tag))) return true;
@@ -188,9 +196,9 @@
     const isAllLatin = s => { if (!s.length) return false; for (let i = 0; i < s.length; i++) if (s.charCodeAt(i) < 97 || s.charCodeAt(i) > 122) return false; return true; };
     const isAllRuCanon = s => { if (!s.length) return false; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if (c < 0x430 || c > 0x44F) return false; } return true; };
 
-    function extraAndNeighbor(side, word, found) {
+    function extraAndNeighbor(side, word, found, forHint = false) {
       if (word.length < 7) return found;
-      const cap = word.length === 7 ? Math.min(5000,p.candCap) : p.candCap;
+      const cap = !forHint && word.length === 7 ? Math.min(10000,p.candCap) : p.candCap;
       let match = null;
       for (let i = 1; i < word.length-1; i++) {
         const near = side.adj.get(word[i]);
@@ -230,7 +238,7 @@
           for (const candidate of longer) {
             let j = 1;
             while (j < chars.length && chars[j] === candidate[j]) j++;
-            if (j === chars.length) continue;
+            if (j === chars.length && candidate.at(-1) !== candidate.at(-2)) continue;
             while (j < chars.length && chars[j] === candidate[j+1]) j++;
             if (j !== chars.length) continue;
             if (found && found !== candidate) return null;
@@ -258,7 +266,7 @@
       return extraAndNeighbor(side,word,found);
     }
 
-    function suggest(side, wIn, vocabulary, hintOnly = false, mode) {
+    function suggest(side, wIn, vocabulary, hintOnly = false, mode, profile) {
       const cautious = mode === "cautious", aggressive = mode === "aggressive";
       const w = wIn.replaceAll("ё", "е");
       const n = w.length;
@@ -317,7 +325,8 @@
           const contested = extraAndNeighbor(side,w,null) !== null;
           return (contested || cautious) === hintOnly ? rare : null;
         }
-        return hintOnly === cautious ? twoSlips(side, w, vocabulary) : null;
+        if (hintOnly === cautious) return twoSlips(side, w, vocabulary);
+        return hintOnly && n === 7 ? extraAndNeighbor(side,w,null,true) : null;
       }
       const arr = [];
       for (const [c, ec] of found) arr.push([ec, side.rank.get(c) ?? 2147483647, c]);
@@ -327,8 +336,28 @@
           arr[0][1] < 1000 && arr.every(([,rank,c]) => c.startsWith(w.slice(0,-1)) &&
             c.length <= n && (rank === arr[0][1] || rank >= 10000))) return arr[0][2];
       if (bestScore > p.maxScore) return null;
-      if (secondScore - bestScore < p.margin)
-        return hintOnly && n >= 5 && arr[0][1] < 3000 && arr[1][1] > 4 * arr[0][1] ? arr[0][2] : null;
+      const preferred = hintOnly && profile?.choose(w,arr);
+      if (preferred) return preferred;
+      if (secondScore - bestScore < p.margin) {
+        // A transposed ending can also look like a shorter word plus one stray key.
+        // Require a single competing deletion and a more frequent target.
+        if (side.isRu && n >= 5 && arr.length === 2 && bestScore === p.cTrans &&
+            secondScore === p.cDel && arr[0][1] < 1500 && arr[0][1] < arr[1][1] &&
+            arr[0][2].startsWith(w.slice(0,-2)))
+          return hintOnly === cautious ? arr[0][2] : null;
+        if (!hintOnly || n < 5) return null;
+        if (n >= 7) {
+          // For suggestions favour an interior repair, avoiding an arbitrary
+          // new prefix or suffix and keeping a doubled key as a plausible slip.
+          const interior = arr.filter(([, , c]) => c[0] === w[0] && c.at(-1) === w.at(-1));
+          const pick = interior.find(([score]) => score === p.cTrans)
+            ?? interior.find(([score, , c]) => score === p.cDel && /(.)\1/.test(w) && c === w.replace(/(.)\1/, "$1"))
+            ?? interior.find(([, , c]) => c.length > n)
+            ?? interior[0];
+          if (pick) return pick[2];
+        }
+        return arr[0][1] < 3000 && arr[1][1] > 4 * arr[0][1] ? arr[0][2] : null;
+      }
       // An intact name with an extra prefix/suffix is a weak spelling signal.
       const best = arr[0][2];
       const repeated = n >= 9 && w[0] === w[1] && w[1] !== w[2] && w.slice(1) === best;
@@ -344,13 +373,17 @@
         }
       } else if (!repeated && n >= 7 && n <= 16) {
         const alt = twoSlips(side,w,vocabulary);
-        if (alt && alt.length !== best.length) {
+        if (alt && alt !== best) {
+          if (alt.length === best.length && !aggressive && side.rank.get(alt) < arr[0][1] && !/(.)\1/.test(w))
+            return hintOnly ? alt : null;
           const common = side.rank.get(alt) < arr[0][1];
           if (alt.length === n+1 && best.length <= n && (common || !aggressive) ||
               !aggressive && alt.length === n-1 && best.length === n && common)
-            return hintOnly ? (common ? alt : best) : null;
+            return hintOnly ? (alt.length > n ? alt : best) : null;
         }
       }
+      // A changed initial on a four-letter word often points to a different name or noun.
+      if (n === 4 && bestScore === p.cSubk && w[0] !== best[0]) return hintOnly ? best : null;
       const medium = cautious && bestScore !== p.cTrans && !repeated || !aggressive && n <= 5 && bestScore === p.cSubv;
       return hintOnly === medium ? best : null;
     }
@@ -363,7 +396,46 @@
       return sw;
     }
 
-    function tryEnding(text, start, end, layoutEnabled, ignored, dictionaryOnly, vocabulary, typos, preserve, mode) {
+    // Only a unique interior omission or swap in a familiar phrase is safe.
+    function matchFollower(side, candidates, word, vocabulary, known) {
+      if (!candidates || word.length < (side.isRu ? 3 : 4) || word.length > 9 ||
+          isKnown(side,word) || side.never.has(word) || vocabulary.has(word) || known.has(word)) return null;
+      let found = null;
+      for (const candidate of candidates) {
+        if (word[0] !== candidate[0] || word.at(-1) !== candidate.at(-1)) continue;
+        let i = 1;
+        while (i < word.length && word[i] === candidate[i]) i++;
+        if (candidate.length === word.length + 1) {
+          if (i === word.length || (word.length === 3 && !"аеёиоуыэюя".includes(candidate[i])) ||
+              word.slice(i) !== candidate.slice(i+1)) continue;
+        } else if (candidate.length !== word.length || i+2 >= word.length ||
+            word[i] !== candidate[i+1] || word[i+1] !== candidate[i] ||
+            word.slice(i+2) !== candidate.slice(i+2)) continue;
+        if (found && found !== candidate) return null;
+        found = candidate;
+      }
+      return found;
+    }
+
+    // A lone foreign letter may be a lookalike or a keyboard slip.
+    function singleForeignLetter(word) {
+      if (!/^[a-zа-яё]+$/.test(word)) return null;
+      const count = word.match(/[a-z]/g)?.length || 0;
+      if (count !== 1 && count !== word.length - 1) return null;
+      const toRu = count === 1, at = word.search(toRu ? /[a-z]/ : /[а-яё]/);
+      const side = toRu ? ru : en;
+      const latin = "aceopxy", russian = "асеорху";
+      const replace = ch => word.slice(0,at) + ch + word.slice(at+1);
+      const common = w => side.rank.get(w.replaceAll("ё","е")) < p.candCap;
+      const key = replace(switchLayout(word[at]));
+      const found = common(key) ? key : null;
+      const glyph = (toRu ? latin : russian).indexOf(word[at]);
+      if (glyph < 0) return found;
+      const visual = replace((toRu ? russian : latin)[glyph]);
+      return !common(visual) ? found : !found || found === visual ? visual : null;
+    }
+
+    function tryEnding(text, start, end, layoutEnabled, ignored, dictionaryOnly, vocabulary, typos, preserve, mode, infinitiveAfter, followers, known) {
       const before = text.slice(start, end);
       const lower = before.toLowerCase();
       const lowerCanon = lower.replaceAll("ё", "е");
@@ -399,12 +471,27 @@
       while (j > 0 && (text[j - 1] === " " || text[j - 1] === "\t")) j--;
       const atSentenceStart = j === 0 || text[j - 1] === "\n" || text[j - 1] === "\r" || text[j - 1] === "." || text[j - 1] === "!" || text[j - 1] === "?";
       if (dictionaryOnly || (lu.test(before[0]) && !atSentenceStart)) return null;
+      const side = isRu ? ru : en;
+      const left = precedingWord(text,start);
+      if (mode !== "cautious" && before === lower && left &&
+          !ignored.has(left) && !ignored.has(left+" "+lower)) {
+        const word = matchFollower(side,followers.get(left),lower,vocabulary,known);
+        if (word) return ignored.has(word) ? null : {start,before,after:word};
+      }
+      if (isRu && !ignored.has(left) && !ignored.has(left+" "+lower) &&
+          infinitiveAfter?.includes(left)) {
+        const infinitive = lower.endsWith("ч") ? lower+"ь" :
+          /[аяеи]тся$/.test(lower) ? lower.slice(0,-2)+"ься" : "";
+        if (infinitive && (ru.rank.has(infinitive) || vocabulary.has(infinitive)) && !ignored.has(infinitive))
+          return withCase(start,before,infinitive);
+      }
+
       const best = suggest(isRu ? ru : en, isRu ? lowerCanon : lower, vocabulary,false,mode);
       if (!best || ignored.has(best) || (isRu && weakForm(text,start,lower,best))) return null;
       return withCase(start, before, best);
     }
 
-    const built = { ru, en, suggest, tryLayoutFull, tryEnding, prefixes: layoutPrefixes(ru.layoutSet) };
+    const built = { ru, en, suggest, tryLayoutFull, tryEnding, singleForeignLetter, prefixes: layoutPrefixes(ru.layoutSet) };
     if (genericCache) genericCache.set(lexData, built);
     return built;
   }
@@ -416,6 +503,16 @@
     const context = new Map(Object.entries(rules.context || {}));
     const vocabulary = new Set(rules.vocabulary || []);
     const preserve = new Set(rules.preserve || []);
+    const joined = new Map();
+    for (const group of rules.joined || [])
+      for (const left of group.left)
+        for (const right of group.right)
+          joined.set(left + right, [left, right]);
+    const followers = new Map();
+    for (const group of [...(rules.joined || []), ...(rules.collocations || [])])
+      for (const left of group.left)
+        followers.set(left,[...(followers.get(left) || []), ...group.right]);
+    const translit = new Map(Object.entries(rules.translit || {}));
     const known = new Set([...(rules.layout || []), ...typos.values()]);
     const phraseEnds = new Set([...typos.keys()].filter(k => k.includes(" ")).map(k => k.slice(k.lastIndexOf(" ") + 1)));
     const wrongLayout = new Map();
@@ -427,6 +524,7 @@
     const personal = new Map(), commands = new Map();
     for (const [key, value] of parsed)
       (key.startsWith("/") ? commands : personal).set(key, value);
+    const protectedTerms = new Set((settings.protectedTerms || []).map(term => term.toLowerCase()));
 
     function matchWord(text, end, copied) {
       if (end <= copied) return null;
@@ -474,7 +572,7 @@
         return null;
       }
 
-      if (preserve.has(lower)) return null;
+      if (preserve.has(lower) || protectedTerms.has(lower)) return null;
       if (before.length >= 4 && ll.test(before[0]) && lu.test(before[1]) && Array.from(before.slice(1)).every(ch => lu.test(ch))) {
         const normalized = (layoutEnabled && wrongLayout.get(lower)) || typos.get(lower) || lower;
         if (known.has(normalized) || generic?.ru.rank.get(normalized) < 3000 || generic?.en.rank.get(normalized) < 3000) return { start, before, after: normalized[0].toUpperCase() + normalized.slice(1) };
@@ -484,8 +582,9 @@
         let prev = start - 1;
         while (prev > copied && start - prev < 48 && letter.test(text[prev - 1])) prev--;
         const phraseLower = text.slice(prev, end).toLowerCase();
+        const first = text.slice(prev, start - 1).toLowerCase();
         if (prev < start - 1 && canStart(text, prev) && typos.has(phraseLower) &&
-            !ignored.has(text.slice(prev, start - 1).toLowerCase()) && !ignored.has(phraseLower))
+            !protectedTerms.has(first) && !ignored.has(first) && !ignored.has(phraseLower))
           return withCase(prev, text.slice(prev, end), typos.get(phraseLower));
       }
 
@@ -505,26 +604,62 @@
         const value = pairs[left] ?? (initial ? pairs["^" + left] : null);
         return typeof value === "string" && !ignored.has(value) ? { start, before, after: value } : null;
       }
-      return generic ? generic.tryEnding(text, start, end, layoutEnabled, ignored, settings.dictionaryOnly, vocabulary, typos, preserve,settings.mode) : null;
+      if (generic && !settings.dictionaryOnly && before === lower) {
+        const pair = joined.get(lower);
+        if (pair) {
+          const result = pair.join(" ");
+          return ignored.has(result) || pair.some(w => ignored.has(w)) ? null : {start,before,after:result};
+        }
+        // Keep ambiguous transliterations as hints unless preceded by a speech verb.
+        const spoken = translit.get(lower);
+        if (spoken) {
+          const left = precedingWord(text,start);
+          return !generic.en.rank.has(lower) && !ignored.has(spoken) && !ignored.has(left) && !ignored.has(left+" "+lower) &&
+            rules.speechVerbs?.includes(left)
+            ? {start,before,after:spoken} : null;
+        }
+        // A single mid-word layout change, with at least two letters on either side.
+        if (layoutEnabled && lower.length >= 5 && lower.length <= 24) {
+          if (settings.mode !== "cautious" && /[a-z]/.test(lower) && /[а-яё]/.test(lower)) {
+            const restored = generic.singleForeignLetter(lower);
+            if (restored) return ignored.has(restored) ? null : {start,before,after:restored};
+          }
+          const mixed = /^([a-z]{2,})([а-я]{2,})$|^([а-я]{2,})([a-z]{2,})$/.exec(lower);
+          if (mixed) {
+            const a = mixed[1] || mixed[3], b = mixed[2] || mixed[4];
+            const keepFirst = a + switchLayout(b), keepLast = switchLayout(a) + b;
+            const firstKnown = (mixed[1] ? generic.en : generic.ru).rank.get(keepFirst) < 3000;
+            const lastKnown = (mixed[1] ? generic.ru : generic.en).rank.get(keepLast) < 3000;
+            const result = firstKnown ? keepFirst : keepLast;
+            return firstKnown === lastKnown || ignored.has(result) ? null : {start,before,after:result};
+          }
+        }
+      }
+      return generic ? generic.tryEnding(text, start, end, layoutEnabled, ignored, settings.dictionaryOnly, vocabulary, typos, preserve,settings.mode,rules.infinitiveAfter,followers,known) : null;
     }
 
     // Comma, period, semicolon and ] can still be letters in a Russian word.
     function pending(item, mark) {
-      if (!layoutBoundaries.has(mark) || personal.has(item.before.toLowerCase())) return false;
+      if (mark === "." || mark === ":") return true;
+      if (!layoutEnabled || !layoutBoundaries.has(mark) || personal.has(item.before.toLowerCase())) return false;
       const keys = item.before.toLowerCase() + mark;
       return prefixes.has(keys) || generic?.prefixes.has(keys);
     }
 
     function endingAt(text, end) {
+      // The next keystroke disambiguates prose from domains, filenames and ports.
+      if (end <= 0 || text[end] === "." || text[end] === ":") return null;
       const edit = matchWord(text, end, 0);
-      if (!layoutEnabled || end <= 0) return edit;
       if (edit) return pending(edit, text[end]) ? null : edit;
       const previous = text[end - 1];
-      if (!layoutBoundaries.has(previous) ||
+      if ((previous !== ":" && !layoutBoundaries.has(previous)) ||
           (end < text.length && !isWs(text[end]) && !closing.has(text[end]))) return null;
-      const shorter = matchWord(text, end - 1, 0);
-      if (!shorter || !pending(shorter, previous) || ignored.has(shorter.before.toLowerCase() + previous)) return null;
-      return { start: shorter.start, before: shorter.before + previous, after: shorter.after + previous };
+      let cut = end - 1;
+      if (previous === ".") while (cut && end - cut < 3 && text[cut - 1] === ".") cut--;
+      const shorter = matchWord(text, cut, 0);
+      const marks = text.slice(cut,end);
+      if (!shorter || !pending(shorter, previous) || ignored.has(shorter.before.toLowerCase() + marks)) return null;
+      return { start: shorter.start, before: shorter.before + marks, after: shorter.after + marks };
     }
 
     function edit(text, caret = text.length, previousWidth = 0) {
@@ -545,9 +680,15 @@
       for (let count = 1; count <= 4; count++) {
         const finish = pos;
         while (pos > 0 && finish - pos < 40 && letter.test(text[pos-1])) pos--;
+        if (count === 1 && finish-pos === 1 && pos >= 2 && /[tT]/.test(text[pos]) &&
+            /['’]/.test(text[pos-1]) && /[nN]/.test(text[pos-2])) {
+          pos--;
+          while (pos > 0 && finish-pos < 40 && letter.test(text[pos-1])) pos--;
+        }
         if (finish === pos || !canStart(text,pos)) break;
         const word = text.slice(pos,finish).toLowerCase();
-        if (ignored.has(word) || personal.has(word)) break;
+        if (protectedTerms.has(word) || ignored.has(word) ||
+            ignored.has(word.replaceAll("’","'")) || personal.has(word)) break;
         if (count === 1) {
           right = word;
           if (generic && word.length >= 4 && word.length <= 24 && !typos.has(word) &&
@@ -556,7 +697,7 @@
             let j = pos;
             while (j && (text[j-1] === " " || text[j-1] === "\t")) j--;
             if (side && (!lu.test(text[pos]) || j === 0 || "\n\r.!?".includes(text[j-1]))) {
-              let value = generic.suggest(side,word,vocabulary,true,settings.mode);
+              let value = translit.get(word) ?? generic.suggest(side,word,vocabulary,true,settings.mode,settings.profile);
               if (!value && side.isRu && word.length <= 6 && /[еу]$/.test(word)) {
                 const auto = generic.suggest(side,word,vocabulary,false,settings.mode);
                 if (auto && weakForm(text,pos,word,auto)) value = auto;
@@ -567,7 +708,8 @@
         }
         else {
           const phrase = text.slice(pos,end);
-          let value = rules.review?.[phrase.replaceAll("\u00a0"," ").toLowerCase()];
+          let value = rules.review?.[phrase.replaceAll("\u00a0"," ").replaceAll("’","'").toLowerCase()];
+          if (typeof value === "string" && phrase.includes("’")) value = value.replaceAll("'","’");
           if (typeof value === "string" && phrase.includes("\u00a0")) {
             const spaces = phrase.match(/[ \u00a0]/g);
             value = value.replaceAll(" ", () => spaces.shift() ?? " ");

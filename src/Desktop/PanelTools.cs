@@ -8,13 +8,29 @@ namespace Untypo.Desktop;
 
 internal partial class PanelOptions
 {
-    private bool first;
+    private bool first, clearStored;
     private C.ComboBox[] AppPickers => [TelegramPick,DiscordPick,CodexPick,BrowsersPick,AllAppsPick];
 
-    private string Demo()
+    private string grammarFolder="";
+    private bool trying;
+    private const string Repo="https://github.com/Eleassteam/Untypo";
+    private void TryExample(object sender,W.RoutedEventArgs e)
     {
-        var demo = new CorrectionEngine { AutoLayout = Layout.IsChecked == true };
-        return Loc.T("WelcomeExample", demo.Correct(Loc.Language == "ru" ? "превет" : "teh"), demo.Correct("ghbdtn"));
+        Trial.Text=Loc.Language=="ru" ? "превет ghbdtn " : "teh ghbdtn ";
+        Trial.Focus();
+        Trial.CaretIndex=Trial.Text.Length;
+    }
+
+    private void OnTrial(object sender,C.TextChangedEventArgs e)
+    {
+        if (!first || trying || Trial.Text.Length<2 || !char.IsWhiteSpace(Trial.Text[^1])) return;
+        var demo=new CorrectionEngine { AutoLayout=Layout.IsChecked==true,
+            Mode=(CorrectionMode)Math.Max(0,ModePick.SelectedIndex),DictionaryOnly=DictionaryOnly.IsChecked==true };
+        string result=demo.Correct(Trial.Text);
+        if (result==Trial.Text) return;
+        trying=true;
+        try { Trial.Text=result; Trial.CaretIndex=result.Length; }
+        finally { trying=false; }
     }
 
     internal void Welcome()
@@ -22,7 +38,10 @@ internal partial class PanelOptions
         first = true;
         SettingsHeading.Text = Loc.T("WelcomeTitle");
         SelectPage(3);
-        ModePick.Focus();
+        Practice.Visibility=W.Visibility.Visible;
+        AppsIntro.Visibility=W.Visibility.Collapsed;
+        Trial.Text=Loc.Language=="ru" ? "превет ghbdtn" : "teh ghbdtn";
+        Trial.Focus(); Trial.CaretIndex=Trial.Text.Length;
     }
 
     private void SetUpTools()
@@ -39,6 +58,9 @@ internal partial class PanelOptions
         ReportApp.SelectedIndex = 0;
         IncludePersonal.Checked += (_,_) => PrivacyNote.Text = Loc.T("BackupRisk");
         IncludePersonal.Unchecked += (_,_) => PrivacyNote.Text = Loc.T("BackupPrivacy");
+        ReportApp.SelectionChanged+=(_,_)=>RenderReport();
+        Problem.SelectionChanged+=(_,_)=>RenderReport();
+        foreach (var field in new[]{Sample,Wanted,Got}) field.TextChanged+=(_,_)=>RenderReport();
         RefreshTools();
     }
 
@@ -58,11 +80,20 @@ internal partial class PanelOptions
         Populate(Problem,LocalTools.Categories.Select(key => Loc.T(key)).ToArray());
         PrivacyNote.Text = Loc.T(IncludePersonal.IsChecked == true ? "BackupRisk" : "BackupPrivacy");
         if (Active == 4) Detect();
+        if (ReportPage.Visibility==W.Visibility.Visible) RenderReport();
     }
 
     private void LoadTools(Preferences values, bool motion)
     {
-        first = false;
+        first = clearStored = false;
+        Practice.Visibility=W.Visibility.Collapsed;
+        AppsIntro.Visibility=W.Visibility.Visible;
+        Recent.Load(values.Recent,motion);
+        SaveDraft.Load(values.SaveDraft,motion);
+        SaveClips.Load(values.SavePockets,motion);
+        grammarFolder=values.GrammarFolder;
+        Trial.Clear();
+        Detail(null);
         SettingsHeading.Text = Loc.T("SettingsTitle");
         Codex.Load(values.CodexTyping,motion);
         ModePick.SelectedIndex = (int)values.Mode;
@@ -74,10 +105,65 @@ internal partial class PanelOptions
     private static CorrectionMode? Choice(C.ComboBox box) =>
         box.SelectedIndex <= 0 ? null : (CorrectionMode)(box.SelectedIndex-1);
 
-    private void DetectLanguageTool(object sender, W.RoutedEventArgs e) => Detect();
+    private void OpenDetail(object sender,W.RoutedEventArgs e) => Detail((string)((C.Button)sender).Tag);
+
+    internal void Detail(string? name)
+    {
+        ServiceHome.Visibility=name==null ? W.Visibility.Visible : W.Visibility.Collapsed;
+        DataPage.Visibility=name=="data" ? W.Visibility.Visible : W.Visibility.Collapsed;
+        AboutPage.Visibility=name=="about" ? W.Visibility.Visible : W.Visibility.Collapsed;
+        ReportPage.Visibility=name=="report" ? W.Visibility.Visible : W.Visibility.Collapsed;
+        GrammarPage.Visibility=name=="grammar" ? W.Visibility.Visible : W.Visibility.Collapsed;
+        if (name=="grammar") Detect();
+        if (name=="report") RenderReport();
+        if (name=="about") BuildTitle.Text="Untypo   "+LocalTools.BuildVersion;
+        if (Active==4) Notice.Text=Loc.T(name=="report" ? "ReportNotice" : name==null ? "ToolsNotice" : "BackNotice");
+    }
+    internal bool BackDetail()
+    {
+        if (BackExtra()) return true;
+        if (Active!=4 || ServiceHome.Visibility==W.Visibility.Visible) return false;
+        Detail(null); ToolsTab.Focus(); return true;
+    }
+    private void ClearStorage(object sender,W.RoutedEventArgs e)
+    {
+        clearStored=true;
+        SaveDraft.IsChecked=SaveClips.IsChecked=false;
+        Notice.Text=Loc.T("ClearOnSave");
+    }
+    private void ResetFolder(object sender,W.RoutedEventArgs e) { grammarFolder=""; Detect(); }
+    private void PickFolder(object sender,W.RoutedEventArgs e)
+    {
+        var picker=new Microsoft.Win32.OpenFolderDialog { Title=Loc.T("ChooseFolder") };
+        if (picker.ShowDialog(W.Window.GetWindow(this))!=true) return;
+        grammarFolder=picker.FolderName;
+        Detect();
+    }
+    private async void DetectLanguageTool(object sender, W.RoutedEventArgs e)
+    {
+        Detect();
+        string folder=grammarFolder;
+        if (LanguageReview.Detect(folder) is not (true,true)) return;
+        Probe.IsEnabled=false;
+        Available.Text=Loc.T("CheckWorking");
+        using var timer=new CancellationTokenSource(TimeSpan.FromSeconds(25));
+        try
+        {
+            await LanguageReview.Check("I has a test.",timer.Token,folder);
+            if (folder==grammarFolder) Available.Text=Loc.T("ModuleOK");
+        }
+        catch (Exception ex) when (LanguageReview.Unavailable(ex))
+        {
+            if (folder==grammarFolder) Available.Text=Loc.T("ModuleFailed");
+        }
+        finally { Probe.IsEnabled=true; }
+    }
     private void Detect()
     {
-        var (java,module) = LanguageReview.Detect();
+        ModulePath.Text=grammarFolder.Length==0 ? Loc.T("DefaultFolder") : grammarFolder;
+        ModulePath.ToolTip=grammarFolder;
+        var (java,module)=LanguageReview.Detect(grammarFolder);
+        Available.Text="Java  "+Loc.T(java?"Found":"NotFound")+"    ·    LanguageTool  "+Loc.T(module?"Found":"NotFound");
         LTStatus.Text = java && module ? Loc.T("LTReady") :
             string.Join(" ", new[]{ Loc.T("LTBasic"), java ? "" : Loc.T("LTJava"), module ? "" : Loc.T("LTJar") }
                 .Where(x => x.Length != 0));
@@ -88,10 +174,36 @@ internal partial class PanelOptions
         if (Collect() is { } p) Write("Untypo-settings",LocalTools.Export(p,IncludePersonal.IsChecked == true));
     }
 
+    private void RenderReport()
+    {
+        if (ReportPage.Visibility!=W.Visibility.Visible || ReportApp.SelectedIndex<0 || Problem.SelectedIndex<0) return;
+        var prefs=new Preferences { Mode=(CorrectionMode)Math.Max(0,ModePick.SelectedIndex),
+            CodexMode=Choice(CodexPick), EditorMode=Choice(AllAppsPick), TelegramMode=Choice(TelegramPick),
+            DiscordMode=Choice(DiscordPick), BrowserMode=Choice(BrowsersPick), GrammarFolder=grammarFolder,
+            DictionaryOnly=DictionaryOnly.IsChecked==true };
+        ReportView.Text=LocalTools.Report(ReportApp.SelectedIndex,Problem.SelectedIndex,prefs,
+            Sample.Text.Length==0 ? null : Sample.Text,Wanted.Text,Got.Text);
+    }
+
     private void SaveReport(object sender, W.RoutedEventArgs e)
     {
-        if (ReportApp.SelectedIndex >= 0 && Problem.SelectedIndex >= 0)
-            Write("Untypo-report",LocalTools.Report(ReportApp.SelectedIndex,Problem.SelectedIndex));
+        if (ReportView.Text.Length>0) Write("Untypo-report",ReportView.Text);
+    }
+    private void CopyReport(object sender,W.RoutedEventArgs e) =>
+        Notice.Text=Loc.T(Ui.Copy(ReportView.Text)?"CopiedShort":"CopyFailed");
+    private void ShowIssues(object sender,W.RoutedEventArgs e)=>Open(Repo+"/issues/new/choose");
+    private void ShowProject(object sender,W.RoutedEventArgs e)=>Open(Repo);
+    private void ManageBuild(object sender,W.RoutedEventArgs e)
+    {
+        string path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Programs","Untypo","UntypoSetup.exe");
+        Open(File.Exists(path) ? path : Repo+"/releases");
+    }
+    private void Open(string target)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(target){UseShellExecute=true}); }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+        { Notice.Text=Loc.T("OpenFailed"); }
     }
 
     private void Write(string name, string json)

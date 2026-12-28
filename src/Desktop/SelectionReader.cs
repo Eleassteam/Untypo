@@ -23,16 +23,19 @@ internal static class SelectionReader
         return text;
     }
 
-    internal static string? Read(AutomationElement? element, uint pid)
+    internal static string? Read(AutomationElement? element, uint pid, Messenger? app = null)
     {
-        if (Available(element, pid) is not { } text) return null;
+        // Only the matching, explicitly enabled adapter may admit a ProseMirror group.
+        var text = element != null && element.Current.ControlType == ControlType.Group && app is { } adapter
+            ? ChatReader.Editor(element,pid,adapter) : Available(element,pid);
+        if (text == null) return null;
         var ranges = text.GetSelection();
         if (ranges?.Length != 1) return null;
         var selection = ranges[0].GetText(6001);
         return string.IsNullOrWhiteSpace(selection) || selection.Length > 6000 ? null : selection;
     }
 
-    public static async Task<string?> FromFocus((nint Window, nint Control, uint Pid) origin)
+    public static async Task<string?> FromFocus((nint Window, nint Control, uint Pid) origin, Messenger? app = null)
     {
         if (origin.Pid == 0 || !pending.Wait(0)) return null;
         var query = Task.Run(() =>
@@ -42,7 +45,7 @@ internal static class SelectionReader
                 if (NativeField.Focus() != origin) return null;
                 var element = AutomationElement.FocusedElement;
                 if (element == null || !element.Current.HasKeyboardFocus) return null;
-                var text = Read(element, origin.Pid);
+                var text = Read(element, origin.Pid, app);
                 return element.Current.HasKeyboardFocus && NativeField.Focus() == origin ? text : null;
             }
             catch (Exception e) when (e is ElementNotAvailableException or InvalidOperationException or

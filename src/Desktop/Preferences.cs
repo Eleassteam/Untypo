@@ -7,6 +7,10 @@ namespace Untypo.Desktop;
 
 internal sealed class Preferences
 {
+    public bool LearnPatterns { get; set; }
+    public Dictionary<string,int> PatternCounts { get; set; } = new();
+    public string Topics { get; set; } = "";
+    public string CustomTopic { get; set; } = "";
     public bool Automatic { get; set; } = true;
     public bool AutoLayout { get; set; } = true;
     public bool FollowLayout { get; set; }
@@ -46,6 +50,11 @@ internal sealed class Preferences
         return null;
     }
     public bool Hotkeys { get; set; }
+    internal bool ClearStored { get; set; }
+    public bool SaveDraft { get; set; }
+    public bool SavePockets { get; set; }
+    public bool Recent { get; set; } = true;
+    public string GrammarFolder { get; set; } = "";
     public bool KeepDrafts { get; set; }
     public string Applications { get; set; } = "notepad";
     public string Model { get; set; } = "";
@@ -93,10 +102,11 @@ internal sealed class Preferences
     {
         string name = process.ToLowerInvariant();
         if (Excluded(name)) return false;
+        if (IsCodex(name)) return CodexTyping;
+        if (Browser(name) || name is "telegram" or "discord") return false;
         if (External && Words(Applications).Any(app => app.Equals(process, StringComparison.OrdinalIgnoreCase)
             || app.Equals(process + ".exe", StringComparison.OrdinalIgnoreCase))) return true;
-        if (IsCodex(name)) return CodexTyping;
-        return AllApps && !Browser(name) && name is not ("telegram" or "discord");
+        return AllApps;
     }
 
     private static string[] Words(string list) => list.Split([' ', ',', ';', '\t', '\n', '\r'],
@@ -116,6 +126,7 @@ internal sealed class Preferences
 
     public void Apply(CorrectionEngine engine)
     {
+        engine.Profile = LearnPatterns ? new TypoProfile(PatternCounts) : null;
         engine.Mode = Mode;
         engine.AutoLayout = AutoLayout;
         engine.DictionaryOnly = DictionaryOnly;
@@ -128,6 +139,8 @@ internal sealed class Preferences
             var destination = word.StartsWith('/') ? engine.Snippets : engine.Personal;
             destination.Add(word, replacement);
         }
+        engine.ProtectedTerms.Clear();
+        engine.ProtectedTerms.UnionWith(TopicPacks.Words(Topics,CustomTopic));
     }
 
     public static Preferences Load(out bool error)
@@ -137,11 +150,14 @@ internal sealed class Preferences
         {
             if (!File.Exists(PathName)) return new();
             var data = JsonSerializer.Deserialize<Preferences>(File.ReadAllText(PathName));
-            if (data is not { Model: not null, Applications: not null, Style: not null, Styles: not null, Ignored: not null,
+            if (data is not { GrammarFolder: not null, Model: not null, Applications: not null, Style: not null, Styles: not null, Ignored: not null,
                 Snippets: not null } || !TrySnippets(data.Snippets, out _)) throw new JsonException();
+            if (data.Topics==null || data.CustomTopic==null || data.Topics.Length>128) throw new JsonException();
+            if (data.CustomTopic.Length>0) TopicPacks.Parse(data.CustomTopic);
+            data.PatternCounts=new TypoProfile(data.PatternCounts).Snapshot();
             return data;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or FormatException)
         {
             error = true;
             return new();

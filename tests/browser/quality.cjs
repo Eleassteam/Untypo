@@ -5,7 +5,9 @@ const path = require("node:path");
 const dir = path.resolve(process.argv[2] || path.join(__dirname, "../../browser"));
 const lexicon = JSON.parse(require("node:zlib").gunzipSync(fs.readFileSync(path.join(dir,"lexicon.json.gz"))));
 const rules = require(path.join(dir, "rules.json"));
-const edit = require(path.join(dir, "engine.js")).createEditor({...rules, lexicon});
+const mode = process.env.UNTYPO_MODE || "balanced";
+const edit = require(path.join(dir, "engine.js")).createEditor({...rules, lexicon}, {mode});
+const parity = process.argv[3] ? [] : null;
 
 const protectedWords = `
 редита реддита редите реддиту редитом реддиты редиты иишка иишки иишке иишку иишкой иишек промт
@@ -31,7 +33,10 @@ function rand(n) {
 const stats = {};
 function evaluate(group, input, expected) {
   const counts = stats[group] ??= { correct: 0, skipped: 0, wrong: 0, hints: 0, matchingHints: 0 };
-  const guess = edit(input + " ")?.after;
+  const text = input + " ";
+  const change = edit(text) || null;
+  const guess = change?.after;
+  if (parity) parity.push(JSON.stringify({mode,text,change,hint:change ? null : edit.hint(text) || null}));
   if (!guess && expected) {
     const hint = edit.hint?.(input + " ");
     if (hint) counts.hints++;
@@ -84,6 +89,7 @@ for (const lang of ["Ru", "En"]) {
     evaluate(lang + " adjacent+extra", chars.join(""), word);
   }
 }
+if (parity) fs.writeFileSync(process.argv[3],parity.join("\n")+"\n");
 console.table(stats);
 const totals = {correct:0,skipped:0,wrong:0,hints:0,matchingHints:0};
 for (const [group, result] of Object.entries(stats)) {
@@ -91,5 +97,10 @@ for (const [group, result] of Object.entries(stats)) {
   for (const key of Object.keys(totals)) totals[key] += result[key];
 }
 console.log(JSON.stringify(totals));
+// Frozen balanced benchmark. Other seeds and modes have different baselines.
+if (process.argv.includes("--gate") && (mode!=="balanced" ||
+    Number(process.env.UNTYPO_TEST_SEED||4545331)!==4545331 || totals.correct<15158 ||
+    totals.wrong>8 || totals.matchingHints<491 || totals.hints-totals.matchingHints>88))
+  process.exitCode=1;
 if (stats.protected.wrong || stats["Ru unchanged"].wrong || stats["En unchanged"].wrong)
   process.exitCode = 1;

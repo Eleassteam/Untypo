@@ -1,0 +1,21 @@
+<Project>
+  <!-- Compile against the framework shipped by Windows, so the installer can
+       explain how to get Desktop Runtime even on a machine lacking .NET 8. -->
+  <PropertyGroup>
+    <FrameworkDir>$(WINDIR)\Microsoft.NET\Framework64\v4.0.30319</FrameworkDir>
+    <PortableZip>$(PackageRoot)\Untypo-Portable-$(Version)-x64.zip</PortableZip>
+    <SetupExe>$(PackageRoot)\Untypo-Setup-$(Version)-x64.exe</SetupExe>
+    <Compiler>dotnet "$(MSBuildToolsPath)\Roslyn\bincore\csc.dll" /nologo /noconfig /nostdlib+ /deterministic /platform:x64 /optimize+ /utf8output /lib:"$(FrameworkDir)" /r:mscorlib.dll,System.dll,System.Core.dll,System.Drawing.dll,System.Windows.Forms.dll,System.IO.Compression.dll,System.Net.Http.dll,System.Web.Extensions.dll,Microsoft.CSharp.dll /resource:"$(PortableZip)",portable /resource:"$(PackageRoot)\setup.info",build /win32icon:src\Desktop\untypo.ico src\Setup\*.cs</Compiler>
+  </PropertyGroup>
+  <Target Name="Setup" DependsOnTargets="Archives">
+    <GetFileHash Files="$(PortableZip)" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="PortableSha" />
+    </GetFileHash>
+    <WriteLinesToFile File="$(PackageRoot)\setup.info" Lines="$(Version);$(PortableSha)" Overwrite="true" />
+    <Exec Command="$(Compiler) /target:winexe /out:&quot;$(SetupExe)&quot;" />
+  </Target>
+  <Target Name="TestSetup" DependsOnTargets="Setup">
+    <Exec Command="$(Compiler) /target:exe /main:SetupTests tests\Setup\SetupTests.cs /out:&quot;$(PackageRoot)\Setup.Tests.exe&quot;" />
+    <Exec WorkingDirectory="$(PackageRoot)" Command="Setup.Tests.exe $(SetupTestArgs)" />
+  </Target>
+</Project>

@@ -16,19 +16,28 @@ public sealed partial class CorrectionEngine
         {
             int finish = pos;
             while (pos > 0 && finish - pos < 40 && char.IsLetter(text[pos-1])) pos--;
+            // Treat an apostrophe inside a final contraction as part of the word.
+            if (count == 1 && finish-pos == 1 && pos >= 2 && text[pos] is 't' or 'T' &&
+                text[pos-1] is '\u0027' or '’' && text[pos-2] is 'n' or 'N')
+            {
+                pos--;
+                while (pos > 0 && finish-pos < 40 && char.IsLetter(text[pos-1])) pos--;
+            }
             if (finish == pos || !CanStart(text, pos)) break;
             string word = text[pos..finish].ToLowerInvariant();
-            if (Ignored.Contains(word) || Personal.ContainsKey(word)) break;
+            if (ProtectedTerms.Contains(word) || Ignored.Contains(word) ||
+                Ignored.Contains(word.Replace('’','\u0027')) || Personal.ContainsKey(word)) break;
             if (count == 1)
             {
                 right = word;
-                if (Generic?.SpellingHint(text,pos,end,word,Mode) is { } hint && !Ignored.Contains(hint.After))
+                if (Generic?.SpellingHint(text,pos,end,word,Mode,Profile) is { } hint && !Ignored.Contains(hint.After))
                     result = hint;
             }
             else
             {
                 string phrase = text[pos..end];
-                string? value = Words.Review.GetValueOrDefault(phrase.Replace('\u00a0',' ').ToLowerInvariant());
+                string? value = Words.Review.GetValueOrDefault(phrase.Replace('\u00a0',' ').Replace('’','\u0027').ToLowerInvariant());
+                if (value != null && phrase.Contains('’')) value = value.Replace('\u0027','’');
                 if (value != null && phrase.Contains('\u00a0'))
                 {
                     var chars = value.ToCharArray();
@@ -61,7 +70,8 @@ public sealed partial class CorrectionEngine
         foreach (var m in Prose.Matches(text).Cast<System.Text.RegularExpressions.Match>())
         {
             if (m.Groups["keep"].Success || (m.Groups["word"].Success &&
-                (Ignored.Contains(m.Value) || Personal.ContainsKey(m.Value) || m.Value.Contains('_'))))
+                (ProtectedTerms.Contains(m.Value) || Ignored.Contains(m.Value) ||
+                    Personal.ContainsKey(m.Value) || m.Value.Contains('_'))))
                 chars.AsSpan(m.Index, m.Length).Fill('\ufffc');
         }
         return new string(chars);

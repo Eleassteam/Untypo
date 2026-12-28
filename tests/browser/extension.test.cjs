@@ -85,7 +85,7 @@ test("browser revocation forgets all ports of the affected host but preserves ot
     },
     scripting:{getRegisteredContentScripts:async()=>[], unregisterContentScripts:async()=>{}}
   };
-  new Script(read("worker.js")).runInNewContext({chrome, importScripts(){}, untypoEngine:{siteInfo}});
+  new Script(read("background.js")).runInNewContext({chrome, importScripts(){}, untypoEngine:{siteInfo}});
   await listeners.removed({origins:["*://*.example.org/*"]});
   assert.deepEqual(Object.keys(settings), ["https://keep.org"]);
 });
@@ -122,15 +122,46 @@ test("worker serves full dictionary with lexicon once and caches it across tabs"
     chrome, importScripts() {}, untypoEngine: { siteInfo }, DecompressionStream, Response,
     fetch: async url => {
       fetchCalls.push(String(url));
+      if (String(url).endsWith("topics.json")) return {json:async()=>({gaming:["катка"]})};
       if (String(url).endsWith("rules.json")) return { json: async () => ({ typos: { teh: "the" }, layout: [] }) };
       return { body: new Response(gz).body };
     }
   };
-  new Script(read("worker.js")).runInNewContext(context);
+  new Script(read("background.js")).runInNewContext(context);
   const ask = () => new Promise(resolve => listeners.message("dictionary", { id: "ext", frameId: 0 }, resolve));
   const first = await ask(), second = await ask();
   assert.equal(first.typos.teh, "the");
   assert.equal(first.lexicon.candEn, "hello");
   assert.deepEqual(JSON.parse(JSON.stringify(second)), JSON.parse(JSON.stringify(first)));
-  assert.equal(fetchCalls.length, 2);
+  assert.equal(first.topics.gaming[0],"катка");
+  assert.equal(fetchCalls.length, 3);
+});
+
+test("a restart restores enabled origins with current modules, not revoked grants or training keys",async()=>{
+ const settings={"https://example.org":{learn:true},"https://denied.org":{},"https://other.org":{},"counts:https://old.org":{rt:1}};
+ const listeners={}, added=[], updated=[];
+ const chrome={runtime:{id:"ext",onMessage:{addListener(){}},onInstalled:{addListener(f){listeners.update=f}},onStartup:{addListener(f){listeners.start=f}}},
+   commands:{onCommand:{addListener(){}}},permissions:{onRemoved:{addListener(){}},contains:async q=>!q.origins[0].includes("denied")},
+   storage:{local:{get:async()=>settings}},
+   scripting:{getRegisteredContentScripts:async()=>[{id:siteInfo("https://example.org").id,js:["content.js"]}],
+     updateContentScripts:async rows=>updated.push(...rows),registerContentScripts:async rows=>added.push(...rows)}};
+ new Script(read("background.js")).runInNewContext({chrome,importScripts(){},untypoEngine:{siteInfo}});
+ await Promise.all([listeners.start(),listeners.update()]);
+ assert.equal(added.length,1);
+ assert.equal(added[0].matches[0],"https://other.org/*");
+ assert.equal(updated.length,1);
+ assert.deepEqual([...updated[0].js],["engine.js","fields.js","topics.js","profile.js","content.js"]);
+});
+test("training is scoped to confirmed slips and matching opted-in origin",async()=>{
+ const data={"https://example.org":{learn:true},"https://denied.org":{learn:false}};
+ let message;
+ const chrome={runtime:{id:"ext",onMessage:{addListener(f){message=f}}},commands:{onCommand:{addListener(){}}},
+   permissions:{onRemoved:{addListener(){}}},storage:{local:{get:async()=>data,set:async rows=>Object.assign(data,rows)}}};
+ new Script(read("background.js")).runInNewContext({chrome,importScripts(){},untypoEngine:{siteInfo},untypoProfile:require("../../browser/profile.js")});
+ const learn=(code,url="https://example.org/chat")=>new Promise(r=>message({type:"learn",code},{id:"ext",frameId:0,url},r));
+ assert.equal(await learn("приватный текст"),false);
+ assert.equal(await learn("rtре","https://denied.org/page"),false);
+ await Promise.all([learn("rtре"),learn("rtре")]);
+ assert.equal(data["counts:https://example.org"]["rtре"],2);
+ assert.equal(data["counts:https://denied.org"],undefined);
 });

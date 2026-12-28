@@ -5,7 +5,7 @@ const dir = path.resolve(process.argv[2] || path.join(__dirname, "../../browser"
 const rules = require(path.join(dir, "rules.json"));
 const lexicon = JSON.parse(require("node:zlib").gunzipSync(fs.readFileSync(path.join(dir,"lexicon.json.gz"))));
 const {createEditor} = require(path.join(dir, "engine.js"));
-const corpus = process.argv.includes("--holdout") ? "holdout.txt" : "messages.tsv";
+const corpus = process.argv.includes("--independent") ? "independent9.txt" : process.argv.includes("--holdout") ? "holdout.txt" : "messages.tsv";
 const messages = fs.readFileSync(path.join(__dirname,"../fixtures",corpus),"utf8")
   .split(/\r?\n/).filter(l => l && !l.startsWith("# "));
 const rows = [];
@@ -15,7 +15,8 @@ for (const mode of ["cautious","balanced","aggressive"]) {
   for (const message of messages) {
     let text = "";
     for (const token of message.split(" ")) {
-      const [input,expected] = token.split("→");
+      const [input,encoded] = token.split("→");
+      const expected = encoded?.replaceAll("_"," ");
       const start = text.length;
       text += input + " ";
       const change = edit(text), hint = !change && edit.hint(text) || null;

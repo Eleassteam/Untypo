@@ -23,7 +23,7 @@ internal sealed class DesktopInput(nint local)
         registered.Clear();
         if (!enabled) return "";
         List<Keys> unavailable = [];
-        foreach (Keys key in new[] { Keys.Space, Keys.Z, Keys.J, Keys.P, Keys.B })
+        foreach (Keys key in new[] { Keys.Space, Keys.G, Keys.Z, Keys.J, Keys.P, Keys.B })
         {
             if (paused && key != Keys.P) continue;
             if (RegisterHotKey(window, (int)key, 0x4003, (uint)key)) registered.Add((int)key);

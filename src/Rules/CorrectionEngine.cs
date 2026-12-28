@@ -9,10 +9,18 @@ public sealed record TextEdit(int Start, string Before, string After);
 
 public sealed partial class CorrectionEngine
 {
+    private sealed record JoinGroup(string[] Left,string[] Right);
     private sealed record Lexicon(Dictionary<string, string> Typos, string[] Layout,
         Dictionary<string, Dictionary<string, string>> Context, HashSet<string> Vocabulary,
-        Dictionary<string,string> Review, HashSet<string> Preserve);
+        Dictionary<string,string> Review, HashSet<string> Preserve, JoinGroup[] Joined, JoinGroup[] Collocations,
+        Dictionary<string,string> Translit, HashSet<string> SpeechVerbs, HashSet<string> InfinitiveAfter);
     private static readonly Lexicon Words = LoadWords();
+    private static readonly Dictionary<string,(string Left,string Right)> Joined =
+        (from pair in Words.Joined from a in pair.Left from b in pair.Right select (a,b))
+            .ToDictionary(p => p.a + p.b);
+    private static readonly ILookup<string, string> Followers =
+        (from pair in Words.Joined.Concat(Words.Collocations) from left in pair.Left from right in pair.Right
+         select (left, right)).ToLookup(p => p.left, p => p.right);
     private static readonly Dictionary<string, string> WrongLayout =
         Words.Layout.ToDictionary(SwitchLayout, StringComparer.Ordinal);
     private static readonly HashSet<string> Known = new(Words.Layout.Concat(Words.Typos.Values));
@@ -30,6 +38,8 @@ public sealed partial class CorrectionEngine
         return keys;
     });
 
+    // A topic term is a valid correction target, even when we protect it as typed.
+    public HashSet<string> ProtectedTerms { get; } = new(StringComparer.OrdinalIgnoreCase);
     private HashSet<string> ignored = new(StringComparer.OrdinalIgnoreCase);
     public HashSet<string> Ignored
     {
@@ -81,7 +91,8 @@ public sealed partial class CorrectionEngine
         TextEdit? last = null;
         for (int end = 0; end <= text.Length; end++)
         {
-            if (EndingAt(scan, end, copied, last) is not { } edit || ProtectedContext(scan, edit.Start)) continue;
+            if (EndingAt(scan, end, copied, last) is not { } edit || ProtectedContext(scan, edit.Start) ||
+                !ReferenceEquals(scan,text) && InlineArgument.IsMatch(text.AsSpan(0, edit.Start))) continue;
             result.Append(text, copied, edit.Start - copied).Append(edit.After);
             last = edit;
             copied = end;
@@ -91,22 +102,28 @@ public sealed partial class CorrectionEngine
 
     private TextEdit? EndingAt(string text, int end, int copied, TextEdit? last = null)
     {
+        // A period or colon may start an extension, domain or port. Resolve the
+        // whole token at the next separator (or EOF in manual correction).
+        if (end <= copied || end < text.Length && text[end] is '.' or ':') return null;
         var edit = MatchWord(text, end, copied, last);
-        if (!AutoLayout || end <= copied) return edit;
 
         // Wait until the next boundary if punctuation can still be part of the
         // Russian word (cgfcb,j). Personal rules always take precedence.
-        bool Pending(TextEdit item, char mark) => LayoutBoundaries.Contains(mark) &&
+        bool Pending(TextEdit item, char mark) => mark is '.' or ':' || AutoLayout && LayoutBoundaries.Contains(mark) &&
             !Personal.ContainsKey(item.Before) && LayoutPrefixes.Value.Contains(item.Before + mark);
 
         if (edit != null) return end < text.Length && Pending(edit, text[end]) ? null : edit;
         char previous = text[end - 1];
-        if (!LayoutBoundaries.Contains(previous) ||
-            (end < text.Length && !char.IsWhiteSpace(text[end]) && !Closing.Contains(text[end]))) return null;
-        // No full match. Keep the real punctuation in both the edit and its undo.
-        var shorter = MatchWord(text, end - 1, copied, last);
-        if (shorter == null || !Pending(shorter, previous) || ignored.Contains(shorter.Before + previous)) return null;
-        return new(shorter.Start, shorter.Before + previous, shorter.After + previous);
+        if (previous != ':' && !LayoutBoundaries.Contains(previous) ||
+            end < text.Length && !char.IsWhiteSpace(text[end]) && !Closing.Contains(text[end])) return null;
+        // Keep punctuation inside the edit so undo restores exactly what was typed.
+        int cut = end - 1;
+        if (previous == '.') while (cut > copied && end - cut < 3 && text[cut-1] == '.') cut--;
+        var shorter = MatchWord(text, cut, copied, last);
+        if (shorter == null || !Pending(shorter, previous)) return null;
+        string marks = text[cut..end];
+        return ignored.Contains(shorter.Before + marks) ? null :
+            new(shorter.Start, shorter.Before + marks, shorter.After + marks);
     }
 
     private TextEdit? MatchWord(string text, int end, int copied, TextEdit? last)
@@ -158,7 +175,7 @@ public sealed partial class CorrectionEngine
         }
 
         var lower = before.ToLowerInvariant();
-        if (Words.Preserve.Contains(lower)) return null;
+        if (Words.Preserve.Contains(lower) || ProtectedTerms.Contains(lower)) return null;
         if (before.Length >= 4 && char.IsLower(before[0]) && char.IsUpper(before[1]) && before[1..].All(char.IsUpper))
         {
             var normalized = Words.Typos.GetValueOrDefault(lower, lower);
@@ -173,6 +190,7 @@ public sealed partial class CorrectionEngine
             while (prev > copied && start - prev < 48 && char.IsLetter(text[prev - 1])) prev--;
             if (prev < start - 1 && CanStart(text, prev) &&
                 Words.Typos.TryGetValue(text[prev..end].ToLowerInvariant(), out var pair) &&
+                !ProtectedTerms.Contains(text[prev..(start - 1)]) &&
                 !ignored.Contains(text[prev..(start - 1)]) && !ignored.Contains(text[prev..end]))
                 return WithCase(prev, text[prev..end], pair);
         }
@@ -201,6 +219,14 @@ public sealed partial class CorrectionEngine
             if (genericEdit != null) return genericEdit;
         }
         return null;
+    }
+
+    private static string PrecedingWord(string text,int start)
+    {
+        if (start < 2 || text[start-1] is not (' ' or '\u00a0')) return "";
+        int i = start-1;
+        while (i > 0 && start-i <= 24 && char.IsLetter(text[i-1])) i--;
+        return CanStart(text,i) ? text[i..(start-1)].ToLowerInvariant() : "";
     }
 
     private static bool CanStart(string text, int start) =>
@@ -262,12 +288,17 @@ public sealed partial class CorrectionEngine
         System.Text.RegularExpressions.RegexOptions.IgnoreCase |
         System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
+    private static readonly System.Text.RegularExpressions.Regex InlineArgument = new(
+        @"\s/[A-Za-zА-Яа-яЁё0-9_-]+[ \t]+$", System.Text.RegularExpressions.RegexOptions.NonBacktracking);
+
     internal static bool ProtectedContext(string text, int start, int width = 0)
     {
         if (start < 0 || start > text.Length) return false;
+        if (PrecedingWord(text,start) is "ник" or "никнейм" or "логин" or "юзернейм" or
+            "никнеймом" or "никнейма" or "username" or "nickname" or "handle") return true;
         ReadOnlySpan<char> prefix = text.AsSpan(0, start);
         var line = prefix[(prefix.LastIndexOfAny('\r','\n') + 1)..].TrimStart();
-        if (CommandLine.IsMatch(line) || (!line.Contains('\ufffc') && line.LastIndexOf("](".AsSpan()) > line.LastIndexOf(')'))) return true;
+        if (CommandLine.IsMatch(line) || InlineArgument.IsMatch(line) || (!line.Contains('\ufffc') && line.LastIndexOf("](".AsSpan()) > line.LastIndexOf(')'))) return true;
         if (start >= 2 && prefix[^1] is '«' or '“' or '„' or '"' && !char.IsWhiteSpace(prefix[^2]))
             return true;
         if (start > 0)

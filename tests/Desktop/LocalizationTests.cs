@@ -497,6 +497,13 @@ internal static class LocalizationTests
             Layout(panel);
             SaveWpf(panel, Path.Combine(dir, "settings-tools" + suffix + ".png"));
             panel.Options.LoadValues(new Preferences { Language = lang },false);
+            panel.Options.SelectPage(4);
+            foreach(var page in new[]{"data","report","about","grammar"})
+            {
+                panel.Options.Detail(page);
+                Layout(panel);
+                SaveWpf(panel,Path.Combine(dir,page+suffix+".png"));
+            }
             panel.Options.Welcome();
             Layout(panel);
             SaveWpf(panel, Path.Combine(dir, "welcome" + suffix + ".png"));

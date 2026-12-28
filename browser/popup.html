@@ -24,13 +24,21 @@
   textarea { resize: vertical; }
   label { display:block; margin-top: 8px; }
   #site { overflow-wrap:anywhere; }
+  details { border-block-start:1px solid #343436; margin:10px 0; padding-top:8px; }
+  summary { cursor:pointer; font-weight:600; padding:4px 0; }
+  .topics { display:grid;grid-template-columns:1fr 1fr;gap:0 8px; }
+  .pair { display:flex;gap:8px; }
+  #lastCheck { font-size:13px; color:#c4c4cd; padding-left:10px; border-left:2px solid #555562; }
+  :focus-visible { outline:2px solid #d6d6e0;outline-offset:2px }
   #feedback { min-height: 1.5em; }
 </style>
 <select id="language" aria-label="Language / Язык"><option value="ru">Русский</option><option value="en">English</option></select>
 <h1>untypo</h1>
 <p id="site">Определяю сайт…</p>
 <button id="toggle" disabled>Включить на этом сайте</button>
+<p id="ownership"></p>
 <section id="controls" hidden>
+  <p id="lastCheck"></p>
   <button id="undo" disabled>Отменить правку</button>
   <form id="options">
     <label><span id="modeTitle"></span> <select id="mode">
@@ -40,6 +48,33 @@
     <label><input type="checkbox" id="dictionaryOnly"> <span id="dictTitle"></span></label>
     <label><input type="checkbox" id="hints" checked> <span id="hintsTitle"></span></label>
     <small id="help"></small>
+    <details id="topicsPanel">
+      <summary id="topicsTitle"></summary>
+      <small id="topicsHelp"></small>
+      <div class="topics">
+        <label><input id="gaming" type="checkbox"> <span id="gamingTitle"></span></label>
+        <label><input id="development" type="checkbox"> <span id="developmentTitle"></span></label>
+        <label><input id="ai" type="checkbox"> <span id="aiTitle"></span></label>
+        <label><input id="internet" type="checkbox"> <span id="internetTitle"></span></label>
+      </div>
+      <label><input id="custom" type="checkbox"> <span id="customTitle"></span></label>
+      <input id="packName" type="text" maxlength="48" aria-labelledby="customTitle">
+      <textarea id="packWords" rows="3" maxlength="65536" aria-labelledby="topicsHelp"></textarea>
+      <div class="pair">
+        <button type="button" id="importPack"></button>
+        <button type="button" id="exportPack"></button>
+        <button type="button" id="clearPack"></button>
+      </div>
+      <input type="file" accept=".json" id="openPack" hidden>
+      <small id="packStatus" role="status"></small>
+    </details>
+    <details>
+      <summary id="learnTitle"></summary>
+      <label><input id="learn" type="checkbox"> <span id="learnEnable"></span></label>
+      <small id="learnInfo"></small>
+      <p id="patternCount"></p>
+      <button type="button" id="resetLearn"></button>
+    </details>
     <label><span id="exceptions"></span>
       <input id="ignored" type="text" maxlength="2500" placeholder="Через запятую или пробел">
     </label>
@@ -52,5 +87,7 @@
 </section>
 <p id="feedback" role="status"></p>
 <script src="engine.js"></script>
+<script src="topics.js"></script>
+<script src="profile.js"></script>
 <script src="popup.js"></script>
 </html>

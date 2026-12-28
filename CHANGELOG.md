@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.7.0-preview.10](https://github.com/Eleassteam/Untypo/releases/tag/v0.7.0-preview.10)
+
+- Learn edit patterns from confirmed suggestions, with opt-in storage and reset. Add four topic dictionaries and one shareable custom dictionary.
+- Use preceding words for short slips, fix isolated alphabet mix-ups and defer ambiguous punctuation. Test complete messages before packaging.
+- Keep undo through early typing, improve selection review in supported ProseMirror controls, explain skipped edits and retry failed local cleanup.
+- Preview Russian transliteration in the draft. Update Chromium extension to 0.2.8.
+
+## 0.7.0-preview.9 · local
+
+- Verify external results before offering undo or learning. Skip unseen whole-word inserts in external native controls.
+- Improve ending swaps, adjacent keys, mixed layout, joined words, slang, English contractions and bilingual grammar suggestions.
+- Add a selection review, session history, optional Windows-protected draft and pocket recovery, a local LanguageTool setup test and an editable issue preview.
+- Add a per-user installer with verified updates and rollback. Keep the portable ZIP. Signal browser ownership between extension 0.2.7 and the Windows adapter.
+- See [QA and remaining limitations](docs/QA-preview.9.md).
+
 ## [0.7.0-preview.8](https://github.com/Eleassteam/Untypo/releases/tag/v0.7.0-preview.8)
 
 - Added cautious, balanced and aggressive modes per app and site, separate Codex access and first-run setup.

@@ -12,7 +12,7 @@ async function page(enabled = true, options = {}) {
   const settings = enabled ? { [origin]: options } : {};
   const listeners = {};
   const field = {
-    isConnected: true, localName: "input", type: "text", maxLength: -1,
+    classList: Object.assign(new Set(), { remove: Set.prototype.delete }), isConnected: true, localName: "input", type: "text", maxLength: -1,
     closest: selector => field.role === "code" && selector.includes("role") ? field : null,
     getAttribute: key => field[key] ?? null, dispatchEvent: () => true,
     setRangeText(text, start, end) { this.value = this.value.slice(0,start) + text + this.value.slice(end); },
@@ -68,6 +68,19 @@ async function page(enabled = true, options = {}) {
     }
   };
 }
+
+test("browser ownership tracks only an enabled focused field and disappears on revoke", async () => {
+  const p = await page(false), marker = "untypo-extension-active";
+  assert(!p.field.classList.has(marker));
+  await p.enable();
+  assert(p.field.classList.has(marker));
+  p.focus({});
+  assert(!p.field.classList.has(marker));
+  p.focus(p.field);
+  assert(p.field.classList.has(marker));
+  p.revoke();
+  assert(!p.field.classList.has(marker));
+});
 
 test("undo after a new typed letter retains the letter, suffix and caret", async () => {
   const p = await page();

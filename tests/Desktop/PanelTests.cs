@@ -30,7 +30,7 @@ internal static class PanelTests
 
     internal static void Run(Action<string, bool> check)
     {
-        var prefs = new Preferences();
+        var prefs = new Preferences { Language = "ru" };
         using var host = new Workbench(prefs);
         host.StartTray(false);
         check("start hidden with no timer or visible editor", host.IsHandleCreated && !host.Visible && !host.Polling);
@@ -102,6 +102,10 @@ internal static class PanelTests
             chats.Model == "" && chats.Automatic);
         check("manual mode overrides chat settings", !Workbench.ShouldPoll(new Preferences { TelegramTyping = true,
             Automatic = false }, false, false) && !Workbench.ShouldPoll(chats, false, true));
+        chats.Language = "en";
+        check("English tray reflects enabled chat scope", new TrayPanel(chats, false, false).Status.Text == "Telegram and Discord");
+        check("English pause overrides chat scope", new TrayPanel(chats, true, false).Status.Text == "Paused");
+        chats.Language = "ru";
         var enabled = new TrayPanel(chats, false, false);
         check("tray reflects enabled chat scope", enabled.Status.Text == "Telegram и Discord");
         check("pause overrides chat scope", new TrayPanel(chats, true, false).Status.Text == "На паузе");
@@ -141,7 +145,7 @@ internal static class PanelTests
         check("paused mode offers resume", paused.Selected == TrayAction.Pause);
         var full = new Preferences
         {
-            AllApps = true, Browsers = true, DictionaryOnly = true, ShowHints = false,
+            Language = "ru", AllApps = true, Browsers = true, DictionaryOnly = true, ShowHints = false,
             FollowLayout = true,
             TelegramTyping = true, DiscordTyping = true,
             Applications = "notepad, Telegram.exe, Discord, SampleEditorWithAnUnusuallyLongProcessName, Writer",
@@ -190,6 +194,7 @@ internal static class PanelTests
         panel.PointTo(5);
         check("reduced motion moves instantly", !panel.Track.HasAnimatedProperties);
         TestMotion(check);
+        Untypo.Localization.Loc.SetLanguage("ru");
         TestStartup(check);
     }
 

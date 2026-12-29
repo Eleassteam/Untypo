@@ -1,0 +1,29 @@
+name: Verify 0.9.0 downloads
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Read the published source at the release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 167b7b756dbd7f1524d9ca8613aafa689a43321f
+          path: tagged
+          persist-credentials: false
+      - name: Download public assets without credentials
+        run: |
+          mkdir downloads
+          for file in SHA256SUMS.txt Untypo-{Browser-0.9.0.zip,Portable-0.9.0-x64.zip,Setup-0.9.0-x64.exe}; do
+            curl -fsSL --retry 2 --proto '=https' --output "downloads/$file" "https://github.com/Eleassteam/Untypo/releases/download/v0.9.0/$file"
+          done
+      - name: Check hashes, embedded Portable payload and browser source
+        run: python3 scripts/verify-0.9.0.py downloads --source tagged

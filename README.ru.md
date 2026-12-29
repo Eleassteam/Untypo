@@ -17,6 +17,7 @@
   <a href="https://github.com/Eleassteam/Untypo/releases/download/v0.9.0/Untypo-Browser-0.9.0.zip">Chrome / Edge</a> &nbsp;·&nbsp;
   <a href="#установка">Установка</a> &nbsp;·&nbsp;
   <a href="https://github.com/Eleassteam/Untypo/releases/tag/v0.9.0">Что нового</a> &nbsp;·&nbsp;
+  <a href="#проверка-сборки">Проверка сборки</a> &nbsp;·&nbsp;
   <a href="#поддержать-untypo">Поддержать</a> &nbsp;·&nbsp;
   <a href="README.md">English</a>
 </p>
@@ -90,6 +91,8 @@ Untypo исправляет раскладку и опечатки при наб
 
 **Только браузер** · Распакуйте отдельный архив расширения. Откройте `chrome://extensions` или `edge://extensions`, включите режим разработчика и нажмите **Загрузить распакованное расширение**. Выберите папку с `manifest.json`. На доверенном сайте нажмите значок расширения, выберите **Включить на этом сайте**, разрешите доступ и обновите вкладку. У расширения отдельные настройки и меню на русском и английском.
 
+Если Setup не может создать ярлык из-за символов в пути к профилю Windows, скачайте [Portable](https://github.com/Eleassteam/Untypo/releases/download/v0.9.0/Untypo-Portable-0.9.0-x64.zip) и распакуйте архив в отдельную папку.
+
 ## Быстрый старт
 
 Наберите `ghbdtn` и пробел. Появится `привет`. Если включены глобальные сочетания, нажмите **Ctrl + Alt + Z**, чтобы вернуть исходное слово. Теперь попробуйте `севодня` с пробелом. Если Untypo меняет нужное слово, добавьте его в **Настройки → Словарь → Исключения**.
@@ -110,6 +113,20 @@ Untypo исправляет раскладку и опечатки при наб
 
 Для работы вне черновика включите **Настройки → Ввод → Глобальные сочетания Ctrl + Alt**. Другая программа может уже использовать нужное сочетание.
 
+## Проверка сборки
+
+[Проверка файлов на GitHub](https://github.com/Eleassteam/Untypo/actions/workflows/downloads.yml) · [Тесты Windows и расширения](https://github.com/Eleassteam/Untypo/actions/runs/52463792340) · [Какие данные доступны Untypo](docs/SECURITY.ru.md)
+
+Перед запуском **Setup 0.9.0 x64** откройте PowerShell в папке загрузки и выполните команду.
+
+```powershell
+(Get-FileHash .\Untypo-Setup-0.9.0-x64.exe -Algorithm SHA256).Hash -eq '3c75336e06e2ba873f1a7c0ef8a0d2188ab35c8166e6d9097b2ce8c52ccca2a3'
+```
+
+`True` означает, что SHA-256 совпал с опубликованным для 0.9.0. При `False` не запускайте файл. [Суммы для Portable и расширения](https://github.com/Eleassteam/Untypo/releases/download/v0.9.0/SHA256SUMS.txt).
+
+**Установщик и приложение без цифровой подписи.** Совпадение хеша подтверждает целостность файла. Оно не гарантирует отсутствие вредоносного кода.
+
 ## Данные и ограничения
 
 - При включённой автозамене Untypo периодически читает активное разрешённое поле. Распознанные поля пароля пропускаются. Перед вводом секретов в обычные поля ставьте программу на паузу.
@@ -124,7 +141,7 @@ Untypo исправляет раскладку и опечатки при наб
 
 В Windows x64 с .NET 8 SDK выполните `dotnet msbuild package.proj -t:Package` из корня репозитория. Результат появится в `artifacts/0.9.0/`. Словарь уже входит в проект.
 
-[Сборка и тесты](docs/BUILD.md) · [Код проекта](docs/DEVELOPMENT.md) · [Участие](CONTRIBUTING.md) · [Сообщить об ошибке](https://github.com/Eleassteam/Untypo/issues/new/choose) · [Безопасность](SECURITY.md) · [История версий](CHANGELOG.md)
+[Сборка и тесты](docs/BUILD.md) · [Код проекта](docs/DEVELOPMENT.md) · [Участие](CONTRIBUTING.md) · [Сообщить об ошибке](https://github.com/Eleassteam/Untypo/issues/new/choose) · [Безопасность](docs/SECURITY.ru.md) · [История версий](CHANGELOG.md)
 
 ## Поддержать Untypo
 

@@ -17,6 +17,7 @@
   <a href="https://github.com/Eleassteam/Untypo/releases/download/v0.9.0/Untypo-Browser-0.9.0.zip">Chrome / Edge</a> &nbsp;·&nbsp;
   <a href="#installation">Installation</a> &nbsp;·&nbsp;
   <a href="https://github.com/Eleassteam/Untypo/releases/tag/v0.9.0">What’s new</a> &nbsp;·&nbsp;
+  <a href="#verify-your-download">Verify your download</a> &nbsp;·&nbsp;
   <a href="#support-untypo">Support</a> &nbsp;·&nbsp;
   <a href="README.ru.md">Русский</a>
 </p>
@@ -90,6 +91,8 @@ Start with the narrowest access you need. The browser switch covers compatible e
 
 **Browser only** · Extract the separate extension archive. Open `chrome://extensions` or `edge://extensions`, enable Developer mode, choose **Load unpacked** and select the folder containing `manifest.json`. Open the extension on a trusted site, choose **Enable on this site** and grant access. Reload the tab. Choose English or Russian in the popup. Settings are separate from Windows.
 
+If Windows cannot create a shortcut because of characters in your profile path, extract [Portable](https://github.com/Eleassteam/Untypo/releases/download/v0.9.0/Untypo-Portable-0.9.0-x64.zip) to a separate folder.
+
 ## Try it
 
 Type `ghbdtn` followed by a space. You should see `привет`. With global shortcuts enabled, press **Ctrl + Alt + Z** to restore the original. Now try `teh` and a space. If you regularly use a word that looks like a typo, add it to **Settings → Dictionary → Exceptions**.
@@ -109,6 +112,20 @@ Type `ghbdtn` followed by a space. You should see `привет`. With global sh
 | `Alt + Shift + Z` | Undo in the separate browser extension |
 
 Enable **Settings → Input → Global Ctrl + Alt shortcuts** to use these commands outside the draft. Another application may already own a shortcut.
+
+## Verify your download
+
+[Release file checks](https://github.com/Eleassteam/Untypo/actions/workflows/downloads.yml) · [Windows and browser tests](https://github.com/Eleassteam/Untypo/actions/runs/52463792340) · [What Untypo can access](SECURITY.md)
+
+Before opening **Setup 0.9.0 x64**, run this in PowerShell from your downloads folder.
+
+```powershell
+(Get-FileHash .\Untypo-Setup-0.9.0-x64.exe -Algorithm SHA256).Hash -eq '3c75336e06e2ba873f1a7c0ef8a0d2188ab35c8166e6d9097b2ce8c52ccca2a3'
+```
+
+`True` means the file matches the published SHA-256 for 0.9.0. If you see `False`, don't run it. [Hashes for Portable and the extension](https://github.com/Eleassteam/Untypo/releases/download/v0.9.0/SHA256SUMS.txt).
+
+**The installer and app are unsigned.** A matching hash checks file integrity. It cannot establish that the software is free of malware.
 
 ## Privacy and limits
 

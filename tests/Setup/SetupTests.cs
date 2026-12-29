@@ -26,7 +26,12 @@ static class SetupTests
 
     [STAThread] static int Main(string[] args)
     {
-        string test = Path.Combine(Path.GetTempPath(), "Untypo setup тест " + Guid.NewGuid().ToString("N"));
+        // WScript.Shell.CreateShortcut needs a path representable in the Windows ANSI code page.
+        // Keep exercising Cyrillic paths on machines that support them, and Unicode for Portable below.
+        var ansi = System.Text.Encoding.Default;
+        string sample = ansi.GetString(ansi.GetBytes("тест")) == "тест" ? "тест" : "test";
+        string test = Path.Combine(Path.GetTempPath(), "Untypo setup " + sample + " " + Guid.NewGuid().ToString("N"));
+        Console.WriteLine("Windows shortcut fixture code page: " + ansi.CodePage);
         try
         {
             Directory.CreateDirectory(test);

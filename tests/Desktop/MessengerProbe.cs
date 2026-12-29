@@ -15,7 +15,7 @@ internal static class MessengerProbe
 
     internal static int Run()
     {
-        foreach (var name in new[] { "Telegram", "Discord" })
+        foreach (var name in new[] { "Telegram", "Discord", "Codex", "ChatGPT" })
         {
             var owners = new HashSet<uint>();
             foreach (var process in Process.GetProcessesByName(name))
@@ -40,11 +40,13 @@ internal static class MessengerProbe
                 var options = new Preferences();
                 options.EnableChats();
                 // Validate the same window and PID filter used during typing, without requesting focus.
-                bool allowed = DesktopInput.ChatTargetFor(options, (window, window, pid))?.App.ToString() == name;
+                options.CodexTyping = true;
+                var adapter = Preferences.IsCodex(name) ? Messenger.Editor : Enum.Parse<Messenger>(name);
+                bool allowed = DesktopInput.ChatTargetFor(options, (window, window, pid))?.App == adapter;
                 Console.Write($"{name} {NativeField.ClassName(window)}: match={allowed}, native={standard}, ");
                 try
                 {
-                    var result = Task.Run(() => Candidates(window, pid, Enum.Parse<Messenger>(name)))
+                    var result = Task.Run(() => Candidates(window, pid, adapter))
                         .WaitAsync(TimeSpan.FromSeconds(3)).GetAwaiter().GetResult();
                     Console.WriteLine(result);
                 }
@@ -61,11 +63,19 @@ internal static class MessengerProbe
         var root = AutomationElement.FromHandle(window);
         if (root.Current.ProcessId != pid) return "UIA unavailable (owner changed)";
         var types = new OrCondition(new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Edit),
-            new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Document));
+            new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Document),
+            new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Group));
         int edit = 0, document = 0, supportedEdits = 0, supportedDocuments = 0;
         int composers = 0;
         foreach (AutomationElement element in root.FindAll(TreeScope.Subtree, types))
         {
+            if(element.Current.ControlType==ControlType.Group)
+            {
+                if(app==Messenger.Editor && ChatReader.RichEditor(app,element.Current.FrameworkId,
+                    element.Current.ClassName,ControlType.Group) &&
+                    SelectionReader.Available(element,pid,true)!=null) composers++;
+                continue;
+            }
             bool supportsSelection = SelectionReader.Available(element, pid) != null;
             if (element.Current.ControlType == ControlType.Edit)
             {

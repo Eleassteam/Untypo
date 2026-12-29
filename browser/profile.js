@@ -50,7 +50,11 @@
       counts.clear();
       for(const [key,n] of Object.entries(clean))counts.set(key,n);
     }
-    return {add,choose,reload,learn:(a,b)=>add(classify(a,b)),snapshot:()=>Object.fromEntries(counts),
+    function frequentSwap(before,after) {
+      const key = classify(before,after);
+      return key?.[1] === "t" && counts.get(key) >= 6;
+    }
+    return {add,choose,reload,frequentSwap,learn:(a,b)=>add(classify(a,b)),snapshot:()=>Object.fromEntries(counts),
       count:()=>Array.from(counts.values()).reduce((a,b)=>a+b,0)};
   }
   const api={create,classify};

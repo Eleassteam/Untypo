@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "untypo",
-  "version": "0.2.8",
-  "version_name": "0.2.8-preview.10",
+  "version": "0.3.0",
+  "version_name": "0.3.0-Untypo.0.9.0",
   "description": "Исправляет опечатки и неверную раскладку на выбранных сайтах. Работает локально.",
   "minimum_chrome_version": "102",
   "permissions": [
@@ -22,6 +22,12 @@
     "service_worker": "background.js"
   },
   "commands": {
+    "review": {
+      "suggested_key": {
+        "default": "Alt+Shift+G"
+      },
+      "description": "Проверить всё сообщение в untypo"
+    },
     "undo": {
       "suggested_key": {
         "default": "Alt+Shift+Z"

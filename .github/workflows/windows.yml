@@ -43,5 +43,18 @@ jobs:
           dotnet run -c Release --project tests/Rules -- --parity "$env:RUNNER_TEMP/typed.jsonl"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node tests/browser/quality.cjs browser "$env:RUNNER_TEMP/quality.jsonl" --gate
-      - name: Package both archives
-        run: dotnet msbuild package.proj -t:Package
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet run -c Release --project tests/Rules -- --parity "$env:RUNNER_TEMP/quality.jsonl"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($suite in 'open','unseen','check','validation') {
+            $flags = @('--gate')
+            if ($suite -ne 'open') { $flags += "--$suite" }
+            node tests/browser/blind90.cjs browser "$env:RUNNER_TEMP/$suite.jsonl" @flags
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            dotnet run -c Release --project tests/Rules -- --parity "$env:RUNNER_TEMP/$suite.jsonl"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Check colloquial speech and technical messages
+        run: node tests/browser/preserve90.cjs browser
+      - name: Package and test installation and recovery
+        run: dotnet msbuild package.proj -t:TestSetup

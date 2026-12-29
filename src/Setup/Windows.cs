@@ -23,8 +23,9 @@ internal static class Runtime
         Has(root, "Microsoft.WindowsDesktop.App", "System.Windows.Forms.dll") &&
         Has(root, "Microsoft.NETCore.App", "System.Private.CoreLib.dll");
 
-    internal static bool Ready()
+    internal static bool Ready(string version)
     {
+        if (Deployment.Bundled(version)) return true;
         using var local = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32);
         using var key = local.OpenSubKey(@"SOFTWARE\dotnet\Setup\InstalledVersions\x64");
         return FoundAt((string)key?.GetValue("InstallLocation")) ||

@@ -21,6 +21,7 @@ internal sealed class Feed
     {
         public string tag_name { get; set; }
         public bool draft { get; set; }
+        public bool prerelease { get; set; }
         public List<Asset> assets { get; set; }
     }
 
@@ -40,11 +41,13 @@ internal sealed class Feed
 
     internal static Feed Select(string json, string current)
     {
+        bool previews = current.Contains("-preview.");
         Feed best = null;
         foreach (var release in new JavaScriptSerializer().Deserialize<Release[]>(json))
         {
             if (release.draft || release.tag_name?.StartsWith("v", StringComparison.Ordinal) != true) continue;
             string v = release.tag_name.Substring(1);
+            if (!previews && (release.prerelease || v.Contains("-preview."))) continue;
             if (!Valid(v) || !Newer(v, best?.Version ?? current)) continue;
             var asset = release.assets?.FirstOrDefault(a => a.name == FileName(v));
             if (asset?.digest != null && Regex.IsMatch(asset.digest, @"\Asha256:[0-9a-fA-F]{64}\z"))
@@ -53,23 +56,23 @@ internal sealed class Feed
         return best;
     }
 
-    static HttpClient Client()
+    static HttpClient Client(int maxMiB)
     {
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-        var client = new HttpClient { Timeout = TimeSpan.FromSeconds(40), MaxResponseContentBufferSize = 24 * 1024 * 1024 };
+        var client = new HttpClient { Timeout = TimeSpan.FromMinutes(5), MaxResponseContentBufferSize = maxMiB * 1024 * 1024 };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("UntypoSetup/1");
         return client;
     }
     internal static async Task<Feed> FindAsync(string current)
     {
-        using var client = Client();
+        using var client = Client(2);
         string json = await client.GetStringAsync("https://api.github.com/repos/" + Project + "/releases?per_page=30").ConfigureAwait(false);
         return Select(json, current);
     }
     internal async Task<Payload> DownloadAsync()
     {
         // Ignore supplied asset URLs. The tag and file name have a fixed grammar.
-        using var client = Client();
+        using var client = Client(128);
         string link = "https://github.com/" + Project + "/releases/download/v" + Version + "/" + FileName(Version);
         return new Payload(Version, await client.GetByteArrayAsync(link).ConfigureAwait(false), Sha);
     }

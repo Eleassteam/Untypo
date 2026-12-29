@@ -4,7 +4,7 @@ const toggle = get("toggle");
 const files = ["engine.js", "fields.js", "topics.js", "profile.js", "content.js"];
 const packs = ["gaming", "development", "ai", "internet", "custom"];
 let latest="none", count=0, resetting=false;
-let site, tabId, enabled, shortcut = "";
+let site, tabId, enabled, shortcut = "", reviewShortcut = "";
 const ui = get("language");
 ui.value = (chrome.i18n?.getUILanguage?.() || "ru").startsWith("ru") ? "ru" : "en";
 const tr = (ru,en) => ui.value === "ru" ? ru : en;
@@ -12,8 +12,10 @@ const tr = (ru,en) => ui.value === "ru" ? ru : en;
 function translate() {
   if (document.documentElement) document.documentElement.lang = ui.value;
   const labels = {
-    ownership:["На этом сайте правит расширение. Если используешь только его, выключи «Браузеры» в Untypo для Windows. Две старые версии могут исправить слово дважды.",
-      "The extension handles enabled sites. If you only use it, turn off Browsers in Untypo for Windows. Older versions can apply a correction twice."],
+    ownership:["Если пользуешься только расширением, выключи «Браузеры» в Untypo для Windows, чтобы избежать двойных правок.",
+      "If you only use the extension, turn off Browsers in Untypo for Windows to avoid duplicate edits."],
+    reviewTitle:reviewShortcut ? ["Проверить всё сообщение","Review entire message"] :
+      ["Назначь сочетание для проверки сообщения в настройках расширений браузера.","Set a message review shortcut in your browser’s extension settings."],
     modeTitle:["Режим","Mode"],cautious:["Осторожный","Cautious"],balanced:["Сбалансированный","Balanced"],
     aggressive:["Агрессивный","Aggressive"],layoutTitle:["Исправлять раскладку","Correct keyboard layout"],
     dictTitle:["Опечатки только по словарю","Dictionary corrections only"],
@@ -28,11 +30,15 @@ function translate() {
     importPack:["Импорт","Import"],exportPack:["Экспорт","Export"],clearPack:["Очистить","Clear"],
     learnTitle:["Личные подсказки","Personal suggestions"],
     learnEnable:["Учиться на принятых подсказках","Learn from accepted suggestions"],
-    learnInfo:["На этом сайте сохраняются локально только счётчики по буквам и типам опечаток. Они влияют на подсказки.","Only counts by letter and typo type are saved locally for this site. They affect suggestions only."],
+    learnInfo:["Для этого сайта храним только счётчики по буквам и типам опечаток.","Only counts by letter and typo type are saved locally for this site."],
+    autoEnable:["Автоматически исправлять перестановки","Automatically fix swapped letters"],
+    autoInfo:["После 6 подтверждений одной перестановки в словах от 6 строчных букв. Нужны обучение и режим «Сбалансированный» или «Агрессивный» без ограничения по словарю.",
+      "After 6 confirmations of the same swap, fix words of 6 or more lowercase letters. Requires learning and Balanced or Aggressive mode with dictionary-only corrections off."],
     resetLearn:["Сбросить обучение","Reset learning"],
     save:["Сохранить настройки","Save settings"],exceptions:["Исключения","Exceptions"]
   };
   for (const [id,pair] of Object.entries(labels)) get(id).textContent = tr(...pair);
+  get("reviewShortcut").textContent = reviewShortcut;
   get("packName").placeholder=tr("Название словаря","Dictionary name");
   get("packWords").placeholder=tr("Слова через пробел или запятую","Words separated by spaces or commas");
   get("patternCount").textContent=resetting?tr("Сохраните для сброса.","Save to reset.") : tr("Учтено примеров · ","Examples learned · ")+count;
@@ -42,6 +48,8 @@ function translate() {
     unsupported:["Поле защищено или содержит сложную разметку.","Protected field or unsupported formatting."],
     changed:["Редактор отклонил правку или текст изменился.","The editor rejected the edit or the text changed."],
     corrected:["Последняя правка применена.","Last correction applied."],
+    reviewed:["Выбранные правки применены.","Selected changes applied."],
+    tooLong:["Можно проверить до 6 000 символов за раз.","Review up to 6,000 characters at a time."],
     hidden:["Есть вариант, но подсказки выключены.","A suggestion was available. Suggestions are off."],
     suggested:["Найден вариант для подтверждения.","Suggestion ready for review."],
     undone:["Правка отменена.","Correction undone."]
@@ -56,6 +64,13 @@ function translate() {
 ui.onchange = () => { translate(); notify(""); };
 translate();
 
+function syncPersonalAuto() {
+  const auto = get("personalAuto");
+  auto.disabled = resetting || !get("learn").checked || get("dictionaryOnly").checked || get("mode").value === "cautious";
+  if (auto.disabled) auto.checked = false;
+}
+for (const id of ["learn","dictionaryOnly","mode"]) get(id).onchange = syncPersonalAuto;
+
 function render(settings) {
   enabled = !!settings;
   get("controls").hidden = !enabled;
@@ -68,6 +83,8 @@ function render(settings) {
   translate();
   get("layout").checked = settings?.layout !== false;
   get("dictionaryOnly").checked = settings?.dictionaryOnly === true;
+  get("personalAuto").checked = settings?.personalAuto === true;
+  syncPersonalAuto();
   get("hints").checked = settings?.hints !== false;
   get("ignored").value = settings?.ignored || "";
   get("snippets").value = settings?.snippets || "";
@@ -145,7 +162,7 @@ function invalidPack(){
   get("packStatus").textContent=tr("Проверьте название и слова по 2–40 символов. Нужен словарь Untypo JSON до 128 КиБ.","Check the name and terms of 2–40 characters. Use an Untypo JSON file up to 128 KiB.");
 }
 get("clearPack").onclick=()=>{ showPack(null);get("custom").checked=false;get("packStatus").textContent=""; };
-get("resetLearn").onclick=()=>{resetting=true;translate();};
+get("resetLearn").onclick=()=>{resetting=true;syncPersonalAuto();translate();};
 get("importPack").onclick=()=>get("openPack").click();
 get("openPack").onchange=async e=>{
   const file=e.target.files[0];
@@ -170,8 +187,9 @@ get("exportPack").onclick=()=>{
 
 get("options").onsubmit = async event => {
   event.preventDefault();
+  syncPersonalAuto();
   const settings = { mode:get("mode").value, language:ui.value, layout: get("layout").checked, dictionaryOnly: get("dictionaryOnly").checked,
-    hints: get("hints").checked, learn:get("learn").checked,
+    hints: get("hints").checked, learn:get("learn").checked, personalAuto:get("personalAuto").checked,
     topics:packs.filter(key=>get(key).checked).join(" "),
     ignored: get("ignored").value, snippets: get("snippets").value };
   try {
@@ -191,7 +209,7 @@ get("options").onsubmit = async event => {
     await chrome.storage.local.set({ [site.origin]: settings });
     if (resetting){
       await chrome.storage.local.remove("counts:"+site.origin);
-      resetting=false;count=0;translate();
+      resetting=false;count=0;syncPersonalAuto();translate();
     }
     get("packStatus").textContent="";
     get("undo").disabled = true;
@@ -216,7 +234,9 @@ async function init() {
   }
   tabId = tab.id;
   get("site").textContent = site.origin;
-  const command = (await chrome.commands.getAll()).find(c => c.name === "undo");
+  const commands = await chrome.commands.getAll();
+  reviewShortcut = commands.find(c => c.name === "review")?.shortcut || "";
+  const command = commands.find(c => c.name === "undo");
   if (command?.shortcut) shortcut = " · " + command.shortcut;
   const settings = (await chrome.storage.local.get(site.origin))[site.origin];
   if (settings && !await chrome.permissions.contains({ origins: [site.pattern] })) {

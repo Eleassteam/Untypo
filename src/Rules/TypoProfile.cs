@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace Untypo.Rules;
 
 // Learn one edit at a time. Only a language, an edit class and one or two letters
-// are retained. A profile never changes the threshold for a silent edit.
+// are retained. Automatic transpositions require a separate opt-in.
 public sealed class TypoProfile
 {
     private readonly Dictionary<string,int> counts = new(StringComparer.Ordinal);
@@ -50,6 +50,11 @@ public sealed class TypoProfile
         return true;
     }
 
+    // No stored words. Restrict automatic transfers to the exact transposition,
+    // never to a related letter, insertion, deletion or a weaker category match.
+    internal bool FrequentSwap(string typed,string suggested) =>
+        Classify(typed,suggested) is { Length: 4 } key && key[1]=='t' && counts.GetValueOrDefault(key)>=6;
+
     public string? Choose(string typed,IReadOnlyList<(int Score,int Rank,string Word)> sorted)
     {
         if(counts.Count==0 || sorted.Count==0) return null;
@@ -73,5 +78,6 @@ public sealed class TypoProfile
 
 public sealed partial class CorrectionEngine
 {
+    public bool PersonalAuto { get; set; }
     public TypoProfile? Profile { get; set; }
 }

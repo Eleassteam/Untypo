@@ -45,7 +45,7 @@ internal sealed partial class Workbench
         var token = checking;
         checking = null;
         token?.Cancel();
-        if (!card.IsDisposed) card.Visible = false;
+        if (!card.IsDisposed) { card.Visible = false; card.Forget(); }
         proposed = null;
         snapshot = null;
         typed = false;
@@ -87,7 +87,8 @@ internal sealed partial class Workbench
         var anchor = draft.GetPositionFromCharIndex(kind == HintPurpose.Review ? field.Start : Math.Max(0,field.End-1));
         anchor.Offset(draft.Left,draft.Top);
         string label = kind == HintPurpose.Learn ? edit.Before + " → " + edit.After : edit.After;
-        card.Present(draft.Bounds, anchor, draft.Font.Height, label, reason, kind == HintPurpose.Review && index + 1 < queue.Count);
+        card.Present(draft.Bounds, anchor, draft.Font.Height, label, reason, kind == HintPurpose.Review && index + 1 < queue.Count,
+            kind is HintPurpose.Review or HintPurpose.Live ? edit.Before : null);
         tips.SetToolTip(status, reason);
     }
 
@@ -201,7 +202,8 @@ internal sealed partial class Workbench
         checking = source;
         basic = false;
         string masked = engine.ReviewText(field.Text).Substring(range.Start,text.Length);
-        var items = engine.Hints(masked).Select(e => new ReviewItem(e, Loc.T("HintType"))).ToList();
+        var items = PhraseReview.ReviewGrammar(masked).Concat(engine.Hints(masked)).Concat(engine.Punctuation(masked))
+            .Select(e => new ReviewItem(e, Loc.T("HintType"))).ToList();
         try
         {
             var deep = await LanguageReview.Check(masked, source.Token, options.GrammarFolder);
@@ -218,7 +220,7 @@ internal sealed partial class Workbench
         checking = null;
         if (!draft.Focused || NativeField.Read(draft.Handle) != field)
         { status.Text = Loc.T("StatusTextChangedRetry"); return; }
-        StartReview(items.Where(x => !x.Edit.Before.Contains('\ufffc') &&
+        StartReview(items.Where(x => CorrectionEngine.ReviewAllowed(field.Text,range.Start+x.Edit.Start) && !x.Edit.Before.Contains('\ufffc') &&
             text.AsSpan(x.Edit.Start, x.Edit.Before.Length).SequenceEqual(x.Edit.Before))
             .Select(x => x with { Edit = x.Edit with { Start = x.Edit.Start + range.Start } }));
     }

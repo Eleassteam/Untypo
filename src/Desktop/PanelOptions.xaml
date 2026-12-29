@@ -204,7 +204,8 @@
             </Grid>
             <StackPanel x:Name="ProfilePage" Visibility="Collapsed">
                 <local:ToggleSwitch x:Name="LearnPatterns" Content="{local:Tr ProfileEnable}"/>
-                <TextBlock Style="{StaticResource Detail}" Text="{local:Tr ProfileInfo}" Margin="0,3,0,10"/>
+                <local:ToggleSwitch x:Name="AutoPatterns" Content="{local:Tr AutoPatterns}" IsEnabled="{Binding IsChecked, ElementName=LearnPatterns}"/>
+                <TextBlock Style="{StaticResource Detail}" Text="{local:Tr ProfileInfo}" Margin="0,2,0,5"/>
                 <Border Height="1" Background="#303034"/>
                 <DockPanel Height="40" Margin="0,5">
                     <Button DockPanel.Dock="Right" x:Name="ResetExampleButton" Click="ResetProfile" Background="#252528" Content="{local:Tr ResetProfile}" Margin="0,4"/>
@@ -259,7 +260,7 @@
                 </DockPanel>
                 <TextBlock x:Name="AppsIntro" Style="{StaticResource Detail}" Text="{local:Tr ChatsSubtitle}" Margin="0,1,0,4"/>
                 <DockPanel x:Name="Practice" Height="33" Margin="0,1,0,2" Visibility="Collapsed">
-                    <Button DockPanel.Dock="Right" Click="TryExample" Margin="6,0,0,0" Content="{local:Tr TryExample}" Background="#27272B"/>
+                    <Button DockPanel.Dock="Right" x:Name="TryMessage" Click="TryExample" Margin="6,0,0,0" Content="{local:Tr TryExample}" Background="#27272B"/>
                     <TextBox x:Name="Trial" TextChanged="OnTrial" MaxLength="80" AutomationProperties.Name="{local:Tr TryExample}" VerticalScrollBarVisibility="Disabled"/>
                 </DockPanel>
                 <DockPanel Height="34">
@@ -358,11 +359,22 @@
                 <StackPanel x:Name="AboutPage" Visibility="Collapsed">
                     <TextBlock x:Name="BuildTitle" FontSize="18" FontWeight="SemiBold" Margin="0,6"/>
                     <TextBlock Text="{local:Tr UpdateInfo}" Style="{StaticResource Detail}" Margin="0,0,0,8"/>
-                    <Button Background="#252528" Click="ManageBuild" Content="{local:Tr ManageBuild}" HorizontalAlignment="Left"/>
-                    <Border Height="1" Background="#29292D" Margin="0,13"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Background="#252528" Click="ManageBuild" Content="{local:Tr ManageBuild}"/>
+                        <Button Margin="8,0,0,0" Click="ShowProject" Content="{local:Tr OpenProject}"/>
+                    </StackPanel>
+                    <Border Height="1" Background="#29292D" Margin="0,15"/>
                     <TextBlock Text="{local:Tr SupportTitle}" FontWeight="SemiBold" Margin="0,0,0,5"/>
                     <TextBlock Text="{local:Tr SupportInfo}" Style="{StaticResource Detail}"/>
-                    <Button Background="#252528" Click="ShowProject" Content="{local:Tr OpenProject}" HorizontalAlignment="Left" Margin="0,9,0,0"/>
+                    <Button x:Name="SupportButton" Style="{DynamicResource SupportButtonStyle}" Click="ShowSupport" Margin="0,10,0,0" HorizontalAlignment="Left"
+                            AutomationProperties.Name="{local:Tr SupportAction}" ToolTip="{local:Tr SupportLinkHint}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,8,0"
+                                  Data="M8 14 C6.8 13 1 9.3 1 5.9 A3.7 3.7 0 0 1 8 4.3 A3.7 3.7 0 0 1 15 5.9 C15 9.3 9.2 13 8 14 Z"
+                                  Stroke="{Binding Foreground, ElementName=SupportButton}" StrokeThickness="1.35" StrokeLineJoin="Round"/>
+                            <TextBlock Text="{local:Tr SupportAction}"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
             <Border x:Name="ModelMenu" Visibility="Collapsed" VerticalAlignment="Top" Margin="0,42,142,0" Background="#222225"

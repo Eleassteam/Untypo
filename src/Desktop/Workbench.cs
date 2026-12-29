@@ -206,8 +206,8 @@ internal sealed partial class Workbench : Form
     private void Poll()
     {
         if (busy || paused || !options.Automatic || wheelSource != null || replyAnchor != null)
-        { external.Clear(); chat.Reset(); return; }
-        if (!options.External && !options.ChatTyping && !options.GeneralTyping && !draft.Focused) { external.Clear(); live.Reset(); chat.Reset(); return; }
+        { tick.Interval=95; external.Clear(); chat.Reset(); return; }
+        if (!options.External && !options.ChatTyping && !options.GeneralTyping && !draft.Focused) { tick.Interval=95; external.Clear(); live.Reset(); chat.Reset(); return; }
         var origin = NativeField.Focus();
         if (origin != lastFocus) { external.Clear(); lastFocus = origin; }
         if (DesktopInput.ChatTargetFor(options, origin) is { } target)
@@ -218,13 +218,14 @@ internal sealed partial class Workbench : Form
         }
         chat.Reset();
         var current = bridge?.Current(options, origin);
-        if (current == null) { external.Clear(); live.Reset(); return; }
+        if (current == null) { tick.Interval=95; external.Clear(); live.Reset(); return; }
         bool changed;
         try
         {
             if (current.Handle != draft.Handle)
                 engine.Mode = (Preferences.IsCodex(bridge!.Origin(current)) ? options.CodexMode : options.EditorMode) ?? options.Mode;
             changed = live.Observe(current,true);
+            tick.Interval=live.SuggestedInterval;
             TrackField(current,changed);
         }
         finally { engine.Mode = options.Mode; }
@@ -273,6 +274,7 @@ internal sealed partial class Workbench : Form
     {
         await chat.Poll(target,options.FollowLayout,options.ShowHints,options.For(target));
         if (IsDisposed || Disposing || busy || paused || !target.Focused) return;
+        tick.Interval=chat.SuggestedInterval;
         TrackChat(target,chat.LastOutcome);
         if (options.ShowHints && chat.Feedback is { } note)
         {
@@ -543,6 +545,7 @@ internal sealed partial class Workbench : Form
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keys)
     {
+        if (keys == (Keys.Control | Keys.Alt | Keys.G)) { _ = CheckSelection(); return true; }
         if (HandleHintKey(keys)) return true;
         if (keys == (Keys.Control | Keys.H)) { ShowRecent(); return true; }
         if (keys == (Keys.Control | Keys.E)) { ShowEditMenu(); return true; }

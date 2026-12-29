@@ -138,6 +138,7 @@ internal static class ChatTypingTests
         LayoutTests(check);
         MonitorTests(check);
         StorageChangeTests.Run(check);
+        ChatBurstTests.Run(check);
     }
 
     private static void PunctuationTests(Action<string,bool> check)
@@ -259,6 +260,7 @@ internal static class ChatTypingTests
         public int Reads, Writes;
         public ChatOutcome ReadFailure { get; init; } = ChatOutcome.Unsupported;
         public Action? OnVerify;
+        public Action? OnRead;
         public Action? OnConfirm;
         public Action? AfterFirstWrite;
         public List<TypingLanguage> Languages = [];
@@ -267,6 +269,7 @@ internal static class ChatTypingTests
         public bool Ready => !Held;
         public ChatDraft? Read(ChatTarget target)
         {
+            OnRead?.Invoke();
             if (++Reads == 3) OnVerify?.Invoke();
             if (Reads == 4) OnConfirm?.Invoke();
             return Draft;
@@ -291,6 +294,68 @@ internal static class ChatTypingTests
             while (!task.IsCompleted && time.ElapsedMilliseconds < 3000) { Application.DoEvents(); Thread.Sleep(1); }
             if (!task.IsCompleted) throw new TimeoutException();
             task.GetAwaiter().GetResult();
+        }
+        foreach (var app in new[] { Messenger.Telegram, Messenger.Discord, Messenger.Editor, Messenger.Browser })
+        {
+            var target = field with { App=app, Codex=app==Messenger.Editor };
+            var input = new FakeInput { Draft=new("composer","","дальше") };
+            var engine = new CorrectionEngine { Personal={["abc"]="apple",["xyz"]="it"} };
+            var monitor = new ChatMonitor(engine,input);
+            Wait(monitor.Poll(target));
+            foreach (string text in new[] { "ab", "abc ", "abc xy", "abc xyz " })
+            {
+                input.Now += 22;
+                input.Stamp = (uint)input.Now - 5;
+                input.Draft = input.Draft! with { Text=text };
+                Wait(monitor.Poll(target));
+            }
+            check("active typing samples without writing " + app, input.Writes==0);
+            check("increase polling only during activity " + app, monitor.SuggestedInterval==22);
+            input.Now += 55;
+            Wait(monitor.Poll(target));
+            Wait(monitor.Poll(target));
+            check("middle of composer verifies both corrections " + app,
+                input.Writes==2 && input.Draft==new ChatDraft("composer","apple it ","дальше"));
+            monitor.RequestUndo(target);
+            Wait(monitor.Poll(target));
+            Wait(monitor.Poll(target));
+            check("undo latest correction and preserve suffix " + app,
+                input.Writes==3 && input.Draft==new ChatDraft("composer","apple xyz ","дальше"));
+            input.Now += 351;
+            check("return to idle interval " + app, monitor.SuggestedInterval==95);
+        }
+        {
+            var live = new LiveSession(new CorrectionEngine());
+            var fieldBefore = new Field(0,"",0,0,(uint)Environment.ProcessId+1,false);
+            live.Observe(fieldBefore,true);
+            live.Observe(fieldBefore with { Text="ab",Start=2,End=2 },true);
+            check("native input accelerates on matching insertion",live.SuggestedInterval==22);
+            live.Reset();
+            check("native input stops accelerating on reset",live.SuggestedInterval==95);
+        }
+        foreach (string mode in new[] {"continued","deletion","other field","suffix","paste","different prefix","reset"})
+        {
+            var input = new FakeInput { Draft = new("one",mode=="deletion" ? "превет " : "") };
+            var monitor = new ChatMonitor(new CorrectionEngine(),input);
+            Wait(monitor.Poll(field));
+            input.Draft = mode switch
+            {
+                "other field" => new("two","прев"),
+                "suffix" => new("one","прев","etc"),
+                "paste" => new("one","превет "),
+                "different prefix" => new("one","прив"),
+                _ => new("one","прев")
+            };
+            input.Stamp++;
+            input.OnRead = () => input.Stamp++;
+            Wait(monitor.Poll(field));
+            check("read interrupted by typing never writes "+mode,input.Writes==0);
+            if (mode=="reset") monitor.Reset();
+            input.OnRead = null;
+            input.Draft = new("one","превет ");
+            Wait(monitor.Poll(field));
+            check("revalidate intermediate prefix "+mode, mode=="continued"
+                ? input.Writes==1 && input.Draft.Text=="привет " : input.Writes==0);
         }
         foreach (string mode in new[] { "early", "early undo", "late", "before poll", "next word", "other field", "suffix", "caret",
                                         "unsafe", "too long", "no focus", "pause", "changed word" })
@@ -504,6 +569,7 @@ internal static class ChatTypingTests
             Wait(monitor.Poll(field));
             check("no repeated UIA reads in an idle search field", input.Reads == 1 && input.Writes == 0);
             check("report skipped editor without content "+reason, monitor.LastOutcome==reason);
+            check("blocked provider stays at idle rate "+reason,monitor.SuggestedInterval==95);
         }
         {
             var input = new FakeInput();

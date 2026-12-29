@@ -145,12 +145,15 @@ internal static class ChatReader
         var document = pattern.DocumentRange;
         if (caret.CompareEndpoints(start, document, start) < 0) return null;
         int relative = caret.CompareEndpoints(end,document,end);
-        if (relative != 0 && editor != null && VisualEnd(editor,caret,document)) relative = 0;
+        if (relative > 0 && editor != null && VisualEnd(editor,caret,document)) relative = 0;
         if (relative > 0) return null;
         string suffix = "";
+        string? whole = null;
         if (relative < 0)
         {
             if (!split) return null;
+            whole = document.GetText(ChatSession.MaxLength + 1);
+            if (whole.Length > ChatSession.MaxLength) return null;
             var right = document.Clone();
             right.MoveEndpointByRange(start,caret,end);
             suffix = right.GetText(ChatSession.MaxLength + 1);
@@ -159,6 +162,8 @@ internal static class ChatReader
         }
         string text = document.GetText(ChatSession.MaxLength + 1);
         if (text.Length + suffix.Length > ChatSession.MaxLength) return null;
+        // Decline inconsistent ranges, including providers that drop embedded objects.
+        if (whole != null && whole != text + suffix) return null;
         try
         {
             var rects = caret.GetBoundingRectangles();
@@ -204,8 +209,7 @@ internal static class ChatReader
             }
             if (Editor(element, target.Pid, target.App) is not { } pattern) { reason=Refusal(); return null; }
             int[] id = element.GetRuntimeId();
-            if (id.Length == 0 || AtCaret(pattern,string.Join(".",id),
-                target.App is Messenger.Editor or Messenger.Browser,out anchor,element) is not { } draft ||
+            if (id.Length == 0 || AtCaret(pattern,string.Join(".",id),true,out anchor,element) is not { } draft ||
                 !element.Current.HasKeyboardFocus || !target.Focused) return null;
             return draft;
         }

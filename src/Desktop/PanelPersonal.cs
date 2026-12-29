@@ -16,6 +16,7 @@ internal partial class PanelOptions
     private void LoadPersonal(Preferences p,bool motion)
     {
         LearnPatterns.Load(p.LearnPatterns,motion);
+        AutoPatterns.Load(p.PersonalAuto,motion);
         patterns=new TypoProfile(p.PatternCounts);
         var selected = p.Topics.Split([' ', ','],StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
         foreach(var (name,toggle) in Topics) toggle.Load(selected.Contains(name),motion);
@@ -70,6 +71,7 @@ internal partial class PanelOptions
     private void SelectSurface(object sender,C.SelectionChangedEventArgs e)=>UpdateReason();
     private void ResetProfile(object sender,W.RoutedEventArgs e)
     {
+        AutoPatterns.IsChecked=false;
         patterns=new(); BeforeWord.Clear();AfterWord.Clear();RefreshPersonal();
         Notice.Text=Loc.T("ProfileCleared");
     }

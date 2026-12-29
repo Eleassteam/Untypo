@@ -54,6 +54,7 @@ internal sealed partial class Workbench
             item.Click += (_, _) => apply();
             editMenu.Items.Add(item);
         }
+        Item("SmartTitle", () => { draft.Focus(); _ = CheckSelection(); }, "Ctrl + Alt + G");
         Item("CheckGrammar", () => _ = ReviewDraft(), "F7");
         Item("PolishButton", () => EditDraft(ActionKind.Proofread));
         Item("TranslitButton", PreviewTranslit);

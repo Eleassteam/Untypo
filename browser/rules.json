@@ -182,6 +182,32 @@
     "i is": "i am",
     "i has": "i have"
   },
+  "shortWords": [
+    "а","в","и","к","о","с","у","я","за","на","по","от","до","из","со","во",
+    "об","ко","то","же","но","не","ни","ли","бы","да","мы","он","ты","вы","ну","ой",
+    "ай","эх","ах","ей","им","их","ее","её","уж","ок","нас","вам","нам","вас","вся","всё",
+    "все","его","она","они","оно","мой","моя","мои","мне","ему","про","без","для","над","под","при",
+    "или","это","кто","что","где","чем","чей","как","так","тут","там","эти","тот","уже","ещё","еще",
+    "дал","был","нет","раз","год","дня","два","три","наш","ваш","сам","рад","дом","час","лес","чай",
+    "мир","иду","жду","дай","иди","вот","вне","вон","пью","имя","сын","дед","муж","еда","сок","кот",
+    "пёс","мяч","зал","май","суд","вид","ход","нос","душ","сил",
+    "a","i","of","to","on","as","at","or","by","in","an","am","it","is","if","be",
+    "we","me","do","so","up","he","us","my","go","no","ok","hi","oh","the","you","can",
+    "did","for","not","are","was","out","and","why","how","our","her","has","his","had","all","who",
+    "may","she","him","its","one","two","ten","six","too","any","way","but","yet","nor","off","now",
+    "ago","let","ask","say","try","get","got","eat","see","saw","set","run","own","put","use","buy",
+    "pay","add","new","bad","low","big","red","yes","old","far","day","end","job","man","boy","dog",
+    "cat","car","bus","bag","bed","air","hat","tea","sun","fun","lot","bit","top","kid","key","tax",
+    "cup","box","map","pen","arm","leg","ear","eye","egg","sky","wow","hey"
+  ],
+  "wordStarts": [
+    "где","кто","что","когда","куда","откуда","почему","зачем","сколько","сегодня","завтра","вчера","сейчас","потом","опять","уже","снова","скоро","тоже","только","тогда","очень","это","давай","хочу","нужно","надо","можно","буду","будем","они","она","оно","мы","ты",
+    "the","this","that","these","those","your","their","our","some","any","what","where","when","which","how","why","will","would","can","could","should","must","have","has","are","does","did","we","they","you","she","please","just","very","really","from","with","for","into","near","after","before"
+  ],
+  "wordEnds": [
+    "меня","тебя","его","вас","нас","ты","мы","вы","она","они","это","ему","нам","вам","мне","тебе","уже","тоже","сегодня","завтра",
+    "the","your","their","my","our","you","him","her","them","me","us","it","not","now","please"
+  ],
   "speechVerbs": ["скажи","сказал","сказала","говорю","передай","пишу","написал","написала","напиши","отвечаю"],
   "infinitiveAfter": [
     "надо","нужно","можно","должно","должна","должен","должны","буду","будет","будем","будут","будешь","будете",
@@ -209,6 +235,8 @@
     { "left": ["could","would","should","please"], "right": ["send","meet","make","open","share","check","help","call","wait","tell","review","confirm","update","reply","take","explain","remove"] }
   ],
   "collocations": [
+    { "left": ["пора","приду","приеду","иду","еду","идём","идем","едем","уйду","вернусь","вернулся","вернулась","вернулись","пошёл","пошел","пошла","пойдём","пойдем","поедем","поеду","пойду","добрался","добралась"], "right": ["домой","обратно","пешком","вместе","вечером","завтра","позже"] },
+    { "left": ["please","let","must","can","could","would","should","will","to","just","might","may"], "right": ["confirm","explain","install","restart","reopen","recover","change","save","start","download","close","cancel","schedule","report","upload","attach","return","remind","remove","build","search","compare","verify","reply","publish"] },
     { "left": ["я"], "right": ["хочу","могу","буду","смогу","приду","проверю","думаю","хотел","хотела","увидел","увидела","напишу","позвоню"] },
     { "left": ["я","ты","он","она","мы","вы","они","это","тебя","меня","было","будет","буду","мне","нам"], "right": ["скоро","очень","сейчас","тоже","тогда","всегда","сегодня","завтра","потом","просто","точно","вчера"] },
     { "left": ["он","она","всё","все","это","когда","скоро","завтра","сегодня","там","тут","где"], "right": ["будет","было","стало","должно","может","снова"] },
@@ -216,10 +244,73 @@
     { "left": ["i","we","they","you"], "right": ["want","need","have","should","could","would","think","know","like","will","must","feel","believe","agree","prefer","expect","send","share","check","look"] },
     { "left": ["please","you","could","would","should","can","will","just","must","to"], "right": ["send","make","check","share","give","take","wait","tell","write","review","answer","update","finish","open","work","look"] }
   ],
+  "cues": [
+    {"left": "i we you they it she he who everyone someone nobody everybody already just finally recently even always still really", "right": "have made went said gave read told came left found heard thought called took kept knew sent wrote seen tried done bought woke want need will should would could might must look think work feel like check know understand"},
+    {"left": "could would will should must please might shall may can cannot gotta wanna gonna to lets just", "right": "work take make help look send hear wait vote open join close stop leave pick drop pass text write keep move live call feel have give show plan stay come find know play like want need mean save watch read walk talk meet start share finish learn check tell hold speak clean bring drive reply follow wear lend order turn"},
+    {"left": "after until before every during first this last next since each whole late early another same", "right": "time hour week month year night season winter summer morning evening class party dinner lunch work school meeting break game weekend"},
+    {"left": "see saw get got check find found need tell give bring show send like call read with from over into for under through near beside behind keep left take using have lost off love miss shared ordered took follow share on", "right": "your their some more them mine this that these those"},
+    {"left": "a another the new latest that this your our his her their these those many some more after before one two three every", "right": "name size time work game house home file page link team site form text book word note task seat desk room rain gift news trash train ticket photo money food plan store story call email mail letter day keys week idea copy problem picture place computer"},
+    {"left": "how", "right": "much long many often fast soon late sure old tall early far hard"},
+    {"left": "that this she he everyone someone something everything nobody who", "right": "seems looks feels sounds knows wants needs makes does takes comes works goes starts ends"},
+    {"left": "is am been were are getting feel feels was very too pretty look seems sounds still quite looks", "right": "good great nice fine warm hot cold ready busy safe clean fast slow late early okay tired closed happy sure sorry able easy hard online free right available hungry"},
+    {"left": "work working stay stayed getting going running arrived coming here come went write home start open morning hello thanks hey hi that sorry back", "right": "late soon again today tomorrow here there yesterday early together later please though"},
+    {"left": "wait waiting back meanwhile check here drive walk working", "right": "while until before after"},
+    {"left": "have has already never just ever", "right": "been done gone seen said made taken heard found read sent tried asked given called received bought started written worked returned finished"},
+    {"left": "я ты мы вы где куда зачем кто уже тоже точно только сразу быстро как почему наконец просто вчера всегда когда давно потом снова почти недавно случайно", "right": "был была были буду будет хочу знаю понял вижу пришёл решил взял взяла могу можешь смогу успел нашёл купил пришла писал сказал сделал отправил купила увидел увидела нашла принёс забыл думаю ждать приду заберу пойду"},
+    {"left": "он она мне нам вам ему скоро ещё опять снова уже тоже потом где всегда сегодня вчера", "right": "быстро очень можно нужно надо буду будет будем лучше сразу пора тоже теперь хочу дома скоро сейчас опять плохо"},
+    {"left": "после без для около возле мимо рядом из до от", "right": "дома работы школы встречи обеда ужина утра вечера города машины комнаты офиса меня тебя него неё этого того"},
+    {"left": "под через за в на около после перед во", "right": "город дом школу машину работу встречу завтра минуту сегодня время утро обед вечер связи месте автомате улице"},
+    {"left": "начался пошёл идёт опять снова сегодня будет сильный", "right": "снег дождь ветер град ливень туман холод мороз"},
+    {"left": "еще ещё дай давай напиши глянь посмотри проверь проверяю пришли отправь новые старые свои мои наши твои все эти те", "right": "номер ключи файл фото видео код сайт ссылку адрес ответ слова пароли документы важное письмо контакты письма деньги данные сообщения новости"},
+    {"left": "^", "right": "already almost anyone everyone anybody somebody sorry thanks thank please perfect awesome really maybe just great alright hello good server message schedule system today tomorrow yesterday tonight sometimes still should would could where when which never always remember forgot understand probably dinner lunch coffee ready happy welcome"},
+    {"left": "^", "right": "доброе добрый привет спасибо пожалуйста здравствуйте приветствую извините извини завтра сегодня вчера сейчас просто потом конечно хорошо давай готов понятно пока вообще снова можно будем сколько когда хочу очень отлично совсем тогда надеюсь кажется получается получилось пришли расскажи помоги принеси забери скажи дай покажи подскажи отправь позвони напиши приезжай посмотри проверь поехали приходите помогите пойдём подожди открой закрой распакуй перезвони переведи подумай послушай найди поездка доставка встреча сообщение время интернет телефон компьютер ноутбук планшет сервер принтер зарядка машина работа музыка электричество электричка"},
+    {"left": "^", "right": "здравствуйте пожалуйста смотри извините переименуй сфотографируй высыпайся возвращайся поздравляю представляешь подскажите уезжаю включи выключи выключите вернись забыл жду позвоню увидимся напишу ухожу заберу попробуй напомни"},
+    {"left": "can't don't didn't won't couldn't shouldn't wouldn't", "right": "make work take come start move walk give see understand finish remember hear know think want watch forget order believe find leave look choose help call pick bring check open accept talk wait"},
+    {"left": "was still currently now truly really almost often usually already just started kept finished stopped been am is are were", "right": "looking leaving waiting going taking trying staying checking bringing sharing working playing sending writing thinking coming calling running making watching learning choosing planning reviewing reading using"},
+    {"left": "haven't hasn't hadn't never already", "right": "seen sent taken made done heard known gone been read tried understood written bought asked learned noticed called"},
+    {"left": "probably always maybe almost just recently finally", "right": "called finished moved ordered started stopped sent tried liked changed wanted"},
+    {"left": "work working getting friends after before into back run late meet", "right": "again late later early soon tonight today tomorrow together home"},
+    {"left": "хочу нужно можно буду должен должна давай надо можешь можете будут попробуй", "right": "встретиться поехать заехать забрать зайти забирать позвонить прийти сходить вызвать купить сказать сделать проверить поесть ждать отдохнуть поработать посмотреть помочь взять найти выйти забежать приехать получить подумать выгулять изменить открыть ответить уточнить"},
+    {"left": "увидел видел кто знает как стою уже почти быстро скоро", "right": "дома здесь рядом тут сейчас далеко близко работать иду приду буду приеду нужно можно"},
+    {"left": "подожди напиши пришли скинь дай возьми передай покажи", "right": "адрес номер телефон фото время ссылку ответ письмо пароль файл данные ключи куртку деньги почту"},
+    {"left": "он она они там вы мы я почему что время вчера спасибо привет", "right": "опять совсем давно сегодня теперь хорошо нормально тоже плохо быстро сейчас будет отлично"},
+    {"left": "my his her your our their a the each another one every some big new red blue black white small fresh next last best first second third same top old any", "right": "room person fire money door desk seat bag file list book chat thing group bus train car trip stop job walk ticket bike friend box mail park lunch alarm class idea tea coffee milk game town map chance shirt sweater shoes size keys key weather storm photo picture video problem number bread dog cat meeting drawer office table slice page paper cake jacket story air movie show store name plan order remote link team"},
+    {"left": "my your their his her our this that the a any", "right": "first next last only best same good great new old other long short front fresh right second final little tiny address road message line floor shop point view day date time end start city phone train"},
+    {"left": "minute hour month day week year years minutes seconds hours weeks months days long", "right": "ago later early before away left late"},
+    {"left": "said say answer answered tell type replied write wrote heard says told called", "right": "yes hello sorry thanks goodbye please alright what why this that something nothing"},
+    {"left": "only one each every best our my this his her your their", "right": "way side part time place kind thing new own"},
+    {"left": "let lets me us them will they can want he could you she please we", "right": "know see say try run put use play win find pay buy send tell check hold stay write work finish keep look"},
+    {"left": "can would could should will also probably hardly just", "right": "always already really still barely never only finally almost ever even"},
+    {"left": "go get gets come came went going coming back stay left arrived send reached brought take took at walk drive from", "right": "home there here away outside inside back over together soon again early down alone later"},
+    {"left": "from near over work around after before in through of at into on", "right": "town home here there school class work office place time order fact person case front line phone bed love touch mind today"},
+    {"left": "are am im so too really quite very feels sounds is seems was still that absolutely pretty got getting were", "right": "loud low cool nice small warm close perfect right much fast fine safe hard high quiet late cold bright bad tired hungry busy happy sorry slow ready little big easy difficult short long alone"},
+    {"left": "all still you we they just have he she could want need really", "right": "already ready right back still going been know never always forgot keep leave went good said have"},
+    {"left": "you we he she i they it this that everything something what why how please someone", "right": "again should must need can will next end work want start probably know feel ready already really good agree done help wait free sure happy"},
+    {"left": "fire security police smoke school clock set morning house", "right": "alarm station time number call department office"},
+    {"left": "let tell told ask made make makes had have calling call wish", "right": "me us them you him her"},
+    {"left": "now way come go came up further far all went walk sit stayed get ran run going moved straight", "right": "more here down there back near over away home alone still inside outside forward right left around"},
+    {"left": "in the to at we let quite our so", "right": "much more only another well ready"},
+    {"left": "just already will have present today in am he she we you they i", "right": "got sent done made left said went think knew going looking need want remember finish turn find know wait try drive"},
+    {"left": "it that him you us them this over done back today late hello yes once same lost post thanks well tried please tomorrow now soon later working home", "right": "again too please then tonight today tomorrow later before now always after here together"},
+    {"left": "а ну и но так вот да пока опять знаешь знаю сказал скажи как где тогда потом значит сейчас ещё", "right": "что кто тут где там как ещё тоже пока уже просто будет можно есть всё все этот это потом когда почему снова дома значит точно лучше"},
+    {"left": "тоже уже ещё почти всегда дома там вот снова тут здесь он она оно есть не сегодня", "right": "есть нет был будет опять снова где мой все надо тоже всё друг время давно рядом работает готов можно нужно совсем занят хочет хочу так много мало пока только даже новая просто очень делает"},
+    {"left": "мой твой этот ваш наш большой новый другой последний старый весь общий какой каждый свой", "right": "друг день смех голос ответ вопрос ключ файл заказ дом город чат стол адрес телефон фильм билет пароль номер текст проект план компьютер интернет код вид путь статус"},
+    {"left": "в на при об этом новом первом втором третьем четвёртом пятом шестом седьмом восьмом девятом десятом последнем своём том", "right": "время доме месте этаже городе сайте столе работе выходных кухне поезде карман зале магазине дороге встрече проекте офисе телефоне машине самом конце школе улице связи наличии видео фото компьютере"},
+    {"left": "запиши сохрани включи отправь скачай передай смотри прислать прислал пришли пришлите открыть получил есть покажи новое мне ещё уже давай поищи", "right": "файл архив карту видео фото музыку письмо ключи текст ссылку свой ответ контакты деньги адрес номер телефон"},
+    {"left": "ты я почему когда пока мы пусть уже а там завтра сегодня опять даже ещё потом сразу во сколько как хорошо сейчас всегда", "right": "всё есть скоро просто можно мне здесь опять хочешь пришли грустно нужно этого наконец дальше совсем что надо лучше когда будет дома сегодня сказать ничего ждём кто знаю нормально получается хочу"},
+    {"left": "давай ждём подожди через уехал жду ждать", "right": "минуту полчаса неделю месяц минутку час секунду немного ещё тоже сделаем сходим завтра"},
+    {"left": "моя твоя наша эта ваша его была красивая большая самая новая", "right": "первая белая чёрная зелёная новая красная синяя старая большая хорошая маленькая собака машина любимая работа семья кошка"},
+    {"left": "я мы она он и что уже пока скоро а ещё", "right": "могу знаешь знаю скажу вижу видел был была пойду хочу молчу надо пришли нашёл шёл работает ушёл нужно будет нельзя дома выбрал нашла буду снова сегодня прихожу"},
+    {"left": "^", "right": "слышишь скажи вижу слушай нравится нравятся кажется думаю нужно держи сейчас вчера никто всего просто знаю почти время хотите готовы можно могу иду"},
+    {"left": "^", "right": "wish again just today never always only maybe where there here ready place still please check change start follow welcome"}
+  ],
   "context": {
+    "гле": { "^": "где", "а": "где", "ну": "где", "ты": "где", "вы": "где", "это": "где", "знаешь": "где", "знаю": "где", "скажи": "где", "скажите": "где", "подскажи": "где", "вот": "где" },
+    "кгда": { "^": "когда", "а": "когда", "ну": "когда", "и": "когда", "ты": "когда", "вы": "когда", "это": "когда", "тогда": "когда", "знаешь": "когда", "знаю": "когда", "скажи": "когда", "скажите": "когда", "подскажи": "когда", "вот": "когда" },
+    "chek": { "let me": "check", "let us": "check", "please": "check", "can": "check", "could": "check", "should": "check", "must": "check", "will": "check", "to": "check", "you": "check", "we": "check", "just": "check" },
     "нжно": { "мне": "нужно", "тебе": "нужно", "ему": "нужно", "ей": "нужно", "нам": "нужно", "вам": "нужно", "им": "нужно", "это": "нужно", "ещё": "нужно", "еще": "нужно", "срочно": "нужно" },
-    "тбя": { "у": "тебя", "для": "тебя", "без": "тебя", "про": "тебя", "на": "тебя", "от": "тебя" },
-    "мня": { "у": "меня", "для": "меня", "без": "меня", "про": "меня", "от": "меня" },
+    "тбя": { "у": "тебя", "для": "тебя", "без": "тебя", "про": "тебя", "на": "тебя", "от": "тебя", "я": "тебя", "мы": "тебя", "он": "тебя", "она": "тебя", "они": "тебя", "жду": "тебя", "ждём": "тебя", "ждем": "тебя", "люблю": "тебя", "вижу": "тебя", "слышу": "тебя", "зову": "тебя" },
+    "мня": { "у": "меня", "для": "меня", "без": "меня", "про": "меня", "от": "меня", "ты": "меня", "вы": "меня", "он": "меня", "она": "меня", "они": "меня", "жди": "меня", "ждите": "меня", "подожди": "меня", "подождите": "меня", "встреть": "меня", "встретьте": "меня", "позови": "меня", "позовите": "меня", "зови": "меня", "прости": "меня", "извини": "меня", "забери": "меня" },
     "ot": { "want": "to", "need": "to", "going": "to", "have": "to", "trying": "to", "able": "to", "like": "to", "ready": "to", "plan": "to" },
     "tht": { "think": "that", "know": "that", "believe": "that", "hope": "that", "said": "that" },
     "рабта": { "моя": "работа", "наша": "работа", "эта": "работа", "есть": "работа", "твоя": "работа", "новая": "работа" },
@@ -239,6 +330,14 @@
     "нравиться": { "^мне": "нравится", "^тебе": "нравится", "^нам": "нравится", "^вам": "нравится", "^ему": "нравится", "^ей": "нравится", "^им": "нравится" }
   },
   "preserve": [
+    "милота", "милоту", "милоте", "мимими", "милаха", "милашка", "обнимашки", "зашквар", "рофлы", "лайтово", "чилловый", "красава", "рил", "споки", "спок", "спокуха", "созвонам", "ребут", "ребута", "ребуты", "ребутом", "ребутнул", "ребутнуть", "ребуте", "деплоя", "деплойнуть", "деплое", "апдейт", "апдейта", "релиза", "форк", "форка", "редит", "челика", "челу", "бро", "жиза", "фулл", "флекс", "кринжа", "капец", "пон", "инет", "инета", "инете", "yes", "yah", "why", "tho", "btw", "afk", "wtf", "wyd", "pls", "idk", "brb", "ugh", "lol", "kek", "gg", "pr", "vpn", "gpu", "ram", "usb", "aws", "jwt", "ssh", "tcp", "udp", "ttl", "tls", "ftp", "dms", "dm", "rip", "idc", "irl", "aka", "app", "js", "cli", "cms", "dns", "gsm", "dsl", "hdd", "ssd", "csv", "cmyk",
+    "чилить", "чилил", "чилим", "чилю", "чиль", "чиллим", "чиллю", "чиллить", "чилят", "чилит",
+    "конфа", "конфу", "конфе", "конфы", "конфами", "конфах", "краш", "краши", "крашей", "крашится", "крашит", "компик", "компика", "компике", "пранк", "пранки", "пранка", "коменты", "комент", "комментов", "подписон", "подписоны", "подписчиков", "мержа", "мерджа", "мерж", "мержить", "ldap", "deno", "deps",
+    "репорт", "репорта", "репорты", "репортов", "репортом", "репортами", "репортах", "репорте", "репортам", "репорту", "репортить", "репортнул", "зацени", "зацените", "заценю", "заценил", "заценила", "заценили", "заценим", "заценить", "чекаю", "чекнул", "чекать", "зарелизил", "созвониться", "лайкнул", "скучаю", "прикольно", "чётко", "рофлю", "smh", "tysm", "fyi", "lte", "lmk", "tbh", "rn", "ngl", "jk", "wip", "sdk", "xml", "api", "cdn", "gui", "ssl", "css", "html", "jpg", "png", "wifi", "gps", "fps", "pdf", "rgb", "ios", "zip", "rar", "iso", "gif", "dll", "exe", "sms", "amd", "cpu", "sql", "mac", "set", "tee", "yep", "yup", "yea", "hmm", "hah", "err", "nah", "yay", "hey", "sam", "joe", "bob", "jim", "ben", "tom", "tim", "rob", "leo", "ann", "eva", "zoe", "liz", "dan", "omg",
+    "readme", "changelog", "codeowners", "makefile", "justfile", "dockerfile", "gitignore", "lockfile", "gradlew",
+    "whereis", "which", "whoami", "cleartext", "saveas", "bashrc", "zshrc", "npmrc", "роут",
+    "exif", "xmp", "avif", "heif", "heic", "apng", "webp", "jpeg", "tiff", "svg", "ico",
+    "docx", "xlsx", "pptx", "rtf", "odt", "ods", "appx", "msix", "msi", "apk", "epub", "mobi",
     "мгу", "моу", "мгту", "мфти", "вшэ", "нао",
     "стим", "стима", "стиму", "стимом", "стиме", "steam", "steamdeck", "twitch", "твич", "твиче",
     "геймплей", "каток", "пати", "ланчер", "лаунчер", "скина", "скине", "сейв", "сейвы",
@@ -272,6 +371,7 @@
     "терария", "терарии", "терарию", "террария", "террарии", "террарию", "террарией"
   ],
   "vocabulary": [
+    "выгулять", "выгуляй", "выгуливать", "погуляем", "выспишься", "высыпайся", "выспался", "переименовать", "переименуй", "переименовал", "переименовали", "переименовала", "распакуй", "распаковать", "упакуйте", "распакуйте", "подключиться", "созвонимся", "перезагружу", "обновлю", "перезагрузи", "отредактируй", "отредактировать", "редактируй", "заблокируй", "пересылай", "сверни", "разверни", "заархивируй", "отпишусь", "отпишись", "назовём", "договоримся", "перезвоню", "загружу", "заряжу", "разберёмся", "подключения",
     "загружаться", "скачиваться", "обновляться", "открываться", "запускаться", "отключаться", "устанавливаться",
     "исправление", "исправления", "исправлений", "исправлением", "подсказка", "подсказки", "подсказку",
     "пользователь", "клавиатура", "клавиатуры", "клавиатуре", "клавиатуру", "уведомление", "уведомления",
@@ -287,7 +387,12 @@
     "срабатывает", "срабатывают", "сработало", "сработает", "настройках",
     "переустановить", "переустанови", "установщик", "перезагрузить", "скриншот",
     "разработчик", "устанавливается", "загрузить", "обновление", "приложение",
-    "синхронизация", "расширение", "подключение", "установка", "тестирование"
+    "синхронизация", "расширение", "подключение", "установка", "тестирование",
+    "тестировать", "тестируем", "тестирую", "тестировали", "протестировать", "протестировал", "протестировали",
+    "проверяю", "проверяем", "проверили", "проверить", "подключить", "подключается", "отправляется",
+    "настраивать", "настроить", "настраивается", "устанавливать", "обновлять", "обновляется", "обновления",
+    "запускается", "загружается", "зависает", "сохраняется", "сохраняются", "подтверждение", "подтвердить",
+    "перепроверить", "скопировать", "восстановить", "переподключить", "перезапускать"
   ],
   "typos": {
     "блячть": "блять",
@@ -1849,6 +1954,14 @@
     "yuor": "your"
   },
   "layout": [
+    "проверю",
+    "проверим",
+    "проверяю",
+    "отвечу",
+    "попробую",
+    "успею",
+    "пришлю",
+    "подожду",
     "привет",
     "приветик",
     "приветствую",
@@ -2313,5 +2426,55 @@
     "found",
     "browser",
     "index"
+  ],
+  "calendar": [
+    {
+      "left": "on next last this every by from after before until since till or and",
+      "right": "monday tuesday wednesday thursday friday saturday sunday"
+    },
+    {
+      "left": "in next last this every by from after before until since till or and #",
+      "right": "january february march april may june july august september october november december"
+    },
+    {
+      "left": "в во на за этот следующий прошлый каждую эту следующую прошлую каждый или и",
+      "right": "понедельник вторник среду четверг пятницу субботу воскресенье"
+    },
+    {
+      "left": "до после с со от начиная или и",
+      "right": "понедельника вторника среды четверга пятницы субботы воскресенья"
+    },
+    {
+      "left": "к ко по или и",
+      "right": "понедельнику вторнику среде четвергу пятнице субботе воскресенью"
+    },
+    {
+      "left": "перед между с со или и",
+      "right": "понедельником вторником средой четвергом пятницей субботой воскресеньем"
+    },
+    {
+      "left": "по или и",
+      "right": "понедельникам вторникам средам четвергам пятницам субботам воскресеньям"
+    },
+    {
+      "left": "в во этом следующем прошлом или и",
+      "right": "январе феврале марте апреле мае июне июле августе сентябре октябре ноябре декабре"
+    },
+    {
+      "left": "до после с со от начала середины конца или и #",
+      "right": "января февраля марта апреля мая июня июля августа сентября октября ноября декабря"
+    },
+    {
+      "left": "к ко или и",
+      "right": "январю февралю марту апрелю маю июню июлю августу сентябрю октябрю ноябрю декабрю"
+    },
+    {
+      "left": "перед между с со или и",
+      "right": "январём февралём мартом апрелем маем июнем июлем августом сентябрём октябрём ноябрём декабрём"
+    },
+    {
+      "left": "на за этот следующий прошлый или и",
+      "right": "январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь"
+    }
   ]
 }

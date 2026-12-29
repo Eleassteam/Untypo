@@ -12,14 +12,22 @@ public sealed partial class CorrectionEngine
 
     public string CorrectMessage(string text) => Correct(text, MessageScan(text));
 
+    // A phrase can start in the existing draft even when the last word was pasted whole.
+    public static int LastWordStart(TextEdit edit) =>
+        edit.Start + edit.Before.AsSpan().LastIndexOfAny(' ','\u00a0') + 1;
+
     // Only a newly typed separator may finish a word. The chat adapter can see
     // the first letters of the next word in the same observation.
-    public TextEdit? AtMessageBoundary(string text, int previousLength)
+    public TextEdit? AtMessageBoundary(string text, int previousLength) =>
+        AtMessageBoundary(text,previousLength,text.Length);
+
+    // The suffix is context for token checks, never a source of new boundaries.
+    public TextEdit? AtMessageBoundary(string text, int previousLength,int caret)
     {
         const string boundaries = " \u00a0.,!?:;…";
-        if (previousLength < 0 || previousLength >= text.Length) return null;
+        if (previousLength < 0 || previousLength >= caret || caret > text.Length) return null;
         string? scan = null;
-        for (int i = text.Length - 1; i >= previousLength; i--)
+        for (int i = caret - 1; i >= previousLength; i--)
         {
             if (!boundaries.Contains(text[i])) continue;
             scan ??= MessageScan(text);
@@ -27,7 +35,7 @@ public sealed partial class CorrectionEngine
             while (end > 0 && scan[end - 1] == ')' && text[end - 1] is '*' or '_' or '~' or '|') end--;
             var edit = EndingAt(scan, end, 0);
             // A later, wholly unseen word cannot supersede the one we observed being typed.
-            if (edit != null && edit.Start < previousLength && !ProtectedContext(text, edit.Start) &&
+            if (edit != null && LastWordStart(edit) < previousLength && !ProtectedContext(text, edit.Start) &&
                 text.AsSpan(edit.Start, edit.Before.Length).SequenceEqual(edit.Before)) return edit;
         }
         return null;

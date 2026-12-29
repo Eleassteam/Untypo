@@ -112,7 +112,7 @@ def parse_aff(text: str):
     return rules, nosug_flag
 
 
-def expand_dic(dic_bytes: bytes, aff_bytes: bytes, lang: str):
+def expand_dic(dic_bytes: bytes, aff_bytes: bytes, lang: str, dotted=None):
     rules, nosug_flag = parse_aff(aff_bytes.decode("utf-8"))
     entries = []
     for line in dic_bytes.decode("utf-8").splitlines()[1:]:
@@ -157,6 +157,8 @@ def expand_dic(dic_bytes: bytes, aff_bytes: bytes, lang: str):
             if 3 <= len(w) <= 26 and pat.match(w):
                 c = w.replace("ё", "е")
                 canon.add(c)
+                if dotted is not None and not proper and c != w:
+                    dotted.add(w)
                 if proper and low_stem not in lower_stems:
                     proper_only.add(c)
     return canon, proper_only
@@ -186,12 +188,67 @@ def build_bloom(words, bits_per_word: int = 16, k: int = 7):
     return num_bits, base64.b64encode(bytes(arr)).decode("ascii")
 
 
+def add_forms(payload, lang, words, proper, dotted):
+    """Store exact lower-case dictionary forms in sorted fixed-width blocks.
+
+    Use the same frequency filter as the original package. Bloom hits alone
+    never qualify an invented spelling as a dictionary entry.
+    """
+    tag = lang.title()
+    ranked = set(payload["cand" + tag].splitlines())
+    never = set(payload["never" + tag].splitlines())
+    bloom = base64.b64decode(payload["known" + tag + "Bloom"])
+    bits = payload["bloomBits" + tag]
+
+    def eligible(w):
+        if w in ranked:
+            return True
+        first, step = hash32(w, 0), hash32(w, 0x9E3779B9) or 1
+        for i in range(payload["bloomK"]):
+            pos = ((first + i * step) & 0xFFFFFFFF) % bits
+            if not bloom[pos >> 3] & (1 << (pos & 7)):
+                return False
+        return True
+
+    forms = [[] for _ in range(25)]
+    for word in words:
+        # Three-letter forms protect real words in the context checker only.
+        if (3 <= len(word) <= 24 and word not in proper and word not in never
+                and (len(word) == 3 or eligible(word))):
+            forms[len(word)].append(word)
+    payload["forms" + tag] = ["".join(sorted(group)) for group in forms]
+    if lang == "ru":
+        payload["dottedRu"] = "\n".join(sorted(w for w in dotted if
+            4 <= len(w) <= 24 and w.replace("ё", "е") not in proper and eligible(w.replace("ё", "е"))))
+    print("Verified forms", tag, sum(map(len, forms)))
+
+
+def save_lexicon(payload, path):
+    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(gzip.compress(raw, compresslevel=9, mtime=0))
+
+
 def main():
     parser = argparse.ArgumentParser()
     base = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     parser.add_argument("--cache", default=os.path.join(base, ".lexicon-cache"))
     parser.add_argument("--out", default=os.path.join(base, "browser", "lexicon.json.gz"))
+    parser.add_argument("--refresh-forms", action="store_true",
+                        help="Refresh only exact matches in an existing package, without wordfreq")
     args = parser.parse_args()
+    dotted = set()
+    if args.refresh_forms:
+        with gzip.open(args.out, "rt", encoding="utf-8") as f:
+            payload = json.load(f)
+        for lang, name in (("ru", "ru_RU/ru_RU"), ("en", "en/en_US")):
+            words, proper = expand_dic(fetch_verified(name + ".dic", args.cache),
+                                       fetch_verified(name + ".aff", args.cache), lang, dotted)
+            add_forms(payload, lang, words, proper, dotted)
+            del words, proper
+        save_lexicon(payload, args.out)
+        return
 
     import wordfreq
     from wordfreq import top_n_list, zipf_frequency
@@ -216,7 +273,7 @@ def main():
     ru_hs, ru_prop = expand_dic(
         fetch_verified("ru_RU/ru_RU.dic", args.cache),
         fetch_verified("ru_RU/ru_RU.aff", args.cache),
-        "ru",
+        "ru", dotted,
     )
     en_hs, en_prop = expand_dic(
         fetch_verified("en/en_US.dic", args.cache),
@@ -295,11 +352,10 @@ def main():
         "knownRuBloom": bloom_ru,
         "knownEnBloom": bloom_en,
     }
-    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    add_forms(payload, "ru", ru_hs, ru_prop, dotted)
+    add_forms(payload, "en", en_hs, en_prop, dotted)
     out_path = os.path.abspath(args.out)
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "wb") as f:
-        f.write(gzip.compress(raw, compresslevel=9, mtime=0))
+    save_lexicon(payload, out_path)
     print(f"Wrote {out_path}: cand {len(cand_ru)}/{len(cand_en)}, extraBloom {len(kr_extra)}/{len(ke_extra)}, gzip={os.path.getsize(out_path)} bytes")
 
 

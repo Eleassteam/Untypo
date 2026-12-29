@@ -16,21 +16,36 @@ internal partial class PanelOptions
     private const string Repo="https://github.com/Eleassteam/Untypo";
     private void TryExample(object sender,W.RoutedEventArgs e)
     {
-        Trial.Text=Loc.Language=="ru" ? "превет ghbdtn " : "teh ghbdtn ";
+        if (string.IsNullOrWhiteSpace(Trial.Text)) Trial.Text=Example;
+        CheckTrial();
         Trial.Focus();
         Trial.CaretIndex=Trial.Text.Length;
     }
 
+    private static string Example => Loc.Language=="ru" ? "мне ндо идти севодня" : "I wnat to check teh message";
+
     private void OnTrial(object sender,C.TextChangedEventArgs e)
     {
-        if (!first || trying || Trial.Text.Length<2 || !char.IsWhiteSpace(Trial.Text[^1])) return;
-        var demo=new CorrectionEngine { AutoLayout=Layout.IsChecked==true,
-            Mode=(CorrectionMode)Math.Max(0,ModePick.SelectedIndex),DictionaryOnly=DictionaryOnly.IsChecked==true };
-        string result=demo.Correct(Trial.Text);
-        if (result==Trial.Text) return;
+        if(!first || trying || Trial.Text.Length<2 || !char.IsWhiteSpace(Trial.Text[^1])) return;
+        CheckTrial();
+    }
+
+    private void CheckTrial()
+    {
+        if(Collect() is not {} prefs) return;
+        var demo=new CorrectionEngine();
+        prefs.Apply(demo);
+        var result=demo.CorrectMessage(Trial.Text);
+        Notice.Text=Loc.T(result==Trial.Text?"TrialNoEdit":"TrialDone");
+        if(result==Trial.Text) return;
         trying=true;
-        try { Trial.Text=result; Trial.CaretIndex=result.Length; }
-        finally { trying=false; }
+        try
+        {
+            Trial.Text=result;
+            Trial.CaretIndex=result.Length;
+            if(animate) {Trial.Opacity=.65;Motion.To(Trial,1,true,135);}
+        }
+        finally {trying=false;}
     }
 
     internal void Welcome()
@@ -40,7 +55,7 @@ internal partial class PanelOptions
         SelectPage(3);
         Practice.Visibility=W.Visibility.Visible;
         AppsIntro.Visibility=W.Visibility.Collapsed;
-        Trial.Text=Loc.Language=="ru" ? "превет ghbdtn" : "teh ghbdtn";
+        Trial.Text=Example;
         Trial.Focus(); Trial.CaretIndex=Trial.Text.Length;
     }
 
@@ -193,6 +208,13 @@ internal partial class PanelOptions
         Notice.Text=Loc.T(Ui.Copy(ReportView.Text)?"CopiedShort":"CopyFailed");
     private void ShowIssues(object sender,W.RoutedEventArgs e)=>Open(Repo+"/issues/new/choose");
     private void ShowProject(object sender,W.RoutedEventArgs e)=>Open(Repo);
+    private void ShowSupport(object sender, W.RoutedEventArgs e)
+    {
+        var dialog = new DonationWindow { Owner = W.Window.GetWindow(this) };
+        dialog.ShowDialog();
+        SupportButton.Focus();
+    }
+
     private void ManageBuild(object sender,W.RoutedEventArgs e)
     {
         string path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

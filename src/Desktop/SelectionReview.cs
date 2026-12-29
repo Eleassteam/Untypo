@@ -1,87 +1,34 @@
 using Untypo.Rules;
-using static Untypo.Desktop.Ui;
 
 namespace Untypo.Desktop;
 
 // Review works on a private copy. One explicit action applies the accepted
-// changes only if the originating native selection is still exactly the same.
+// changes only if the originating native field is still exactly the same.
 internal static class SelectionReview
 {
-    internal static bool Apply(Field field, string value)
+    internal static (int Start,int Length) Scope(Field field) =>
+        field.Start==field.End ? (0,field.Text.Length) : (field.Start,field.End-field.Start);
+
+    internal static List<(int Start,int Length,string Value)> RichPieces(Field field,IEnumerable<ReviewItem> items)
     {
-        string replacement=field.Normalize(value);
-        return field.Start < field.End && !string.IsNullOrWhiteSpace(value) && replacement!=field.Selection &&
-            NativeField.Focus().Control==field.Handle &&
-            NativeField.Replace(field,field.Start,field.End-field.Start,replacement,field.Start+replacement.Length,true);
+        var (start,length)=Scope(field);
+        return SmartReview.Order(field.Text.Substring(start,length),items).AsEnumerable().Reverse()
+            .Select(item=>(start+item.Edit.Start,item.Edit.Before.Length,field.Normalize(item.Edit.After))).ToList();
     }
 
-    internal static string? Review(string text, IEnumerable<ReviewItem> proposals, bool native)
+    internal static bool Apply(Field field,string value,IEnumerable<ReviewItem>? selected=null)
     {
-        using var window = new Form { Text="untypo  /  "+Loc.T("CheckGrammar"),
-            ClientSize=new Size(650,460), MinimumSize=new Size(520,400),StartPosition=FormStartPosition.CenterScreen };
-        Graphite(window);
-        var original=Area("Source",Loc.T("OriginalTextLabel"),text);
-        var preview=Area("Result",Loc.T("ReviewResult"),text);
-        original.ReadOnly=preview.ReadOnly=true;
-        var note=Note("");
-        note.MaximumSize=new Size(580,0);
-        string value=text;
-        var edits=new Queue<ReviewItem>();
-        int end=0,delta=0;
-        foreach (var item in proposals.OrderBy(x=>x.Edit.Start).ThenByDescending(x=>x.Edit.Before.Length))
-        {
-            var e=item.Edit;
-            if (e.Start<end || e.Before.Length==0 || e.Start>text.Length-e.Before.Length ||
-                !text.AsSpan(e.Start,e.Before.Length).SequenceEqual(e.Before)) continue;
-            end=e.Start+e.Before.Length;
-            edits.Enqueue(item);
-        }
-        int total=edits.Count;
-        var accept=Btn(Loc.T("AcceptChange"),()=>{});
-        var skip=Btn(Loc.T("SkipChange"),()=>{});
-        var apply=Btn(Loc.T(native?"InsertButton":"CopyButton"),()=>{
-            if (native || Copy(value)) window.DialogResult=DialogResult.OK;
-            else note.Text=Loc.T("CopyFailed");
-        });
-        var cancel=Btn(Loc.T("CancelButton"),window.Close);
-        window.CancelButton=cancel;
-        window.Controls.Add(Stack((Note(Loc.T("OriginalTextLabel")),0),(original,45),
-            (Note(Loc.T("ReviewResult")),0),(preview,55),(note,0),(Row(accept,skip,apply,cancel),0)));
-        void Step(bool yes)
-        {
-            if (!edits.TryDequeue(out var item)) return;
-            if (yes)
-            {
-                var e=item.Edit;
-                value=value.Remove(e.Start+delta,e.Before.Length).Insert(e.Start+delta,e.After);
-                delta+=e.After.Length-e.Before.Length;
-            }
-            ShowNext();
-        }
-        void ShowNext()
-        {
-            accept.Enabled=skip.Enabled=edits.Count>0;
-            apply.Enabled=edits.Count==0 && value!=text;
-            window.AcceptButton=accept.Enabled ? accept : null;
-            if (edits.TryPeek(out var item))
-            {
-                var e=item.Edit;
-                note.Text=$"{total-edits.Count+1} / {total}    {e.Before}  →  {e.After}";
-                preview.Text=value.Remove(e.Start+delta,e.Before.Length).Insert(e.Start+delta,e.After).ReplaceLineEndings();
-                original.Select(text[..e.Start].ReplaceLineEndings().Length,e.Before.Length);
-                preview.Select(value[..(e.Start+delta)].ReplaceLineEndings().Length,e.After.Length);
-                original.ScrollToCaret(); preview.ScrollToCaret();
-                return;
-            }
-            preview.Text=value.ReplaceLineEndings();
-            original.DeselectAll();
-            note.Text=Loc.T(total==0 ? "CheckNone" : value==text ? "StatusNoReplacements" : native ? "ReviewConfirm" : "ReviewCopy");
-        }
-        accept.Click+=(_,_)=>Step(true);
-        skip.Click+=(_,_)=>Step(false);
-        ShowNext();
-        return window.ShowDialog()==DialogResult.OK && native ? value : null;
+        string replacement=field.Normalize(value);
+        var (start,length)=Scope(field);
+        if(length==0 || string.IsNullOrWhiteSpace(value) || replacement==field.Text.Substring(start,length) ||
+            NativeField.Focus().Control!=field.Handle) return false;
+        if(!field.Rich) return NativeField.Replace(field,start,length,replacement,start+replacement.Length,true);
+        if(selected==null) return false;
+        // RichEdit would apply one style to the whole paragraph. Only touch checked spans.
+        var pieces=RichPieces(field,selected);
+        return NativeField.ReplaceEdits(field,pieces,start+replacement.Length,true,out _);
     }
+
 }
 
 internal sealed partial class Workbench
@@ -89,32 +36,68 @@ internal sealed partial class Workbench
     private async Task CheckSelection()
     {
         if (bridge==null || paused || busy) return;
-        var origin=NativeField.Focus();
-        var field=bridge.Current(options,origin);
-        var editor=field==null ? DesktopInput.ChatTargetFor(options,origin) : null;
+        bool local=draft.Focused;
+        var origin=local ? default : NativeField.Focus();
+        var field=local ? NativeField.Read(draft.Handle) : bridge.Current(options,origin);
+        if(local && field==null) return;
+        bool Current() => local ? draft.Focused && NativeField.Read(draft.Handle)==field :
+            NativeField.Focus()==origin && (field==null || bridge.Current(options,origin)==field);
+        var editor=field==null ? DesktopInput.ChatTargetFor(options,origin,manual:true) : null;
         if (field==null && (NativeField.Standard(origin.Control,out _) ||
             bridge.AllowedApp(options,origin.Pid)==null && editor==null)) return;
+        var anchor=local ? new Rectangle(draft.PointToScreen(draft.GetPositionFromCharIndex(draft.SelectionStart)),
+            new Size(1,draft.Font.Height)) : NativeField.Caret(origin.Control);
+        if(!local && anchor.IsEmpty && editor!=null && origin==lastFocus) anchor=chat.Anchor;
         BeginBusy();
         RefreshTimer();
         try
         {
-            var text = field?.Selection ?? await SelectionReader.FromFocus(origin,editor?.App);
-            if (string.IsNullOrWhiteSpace(text) || text.Length>LanguageReview.Limit || NativeField.Focus()!=origin) return;
-            string masked=field==null ? engine.ReviewText(text) : engine.ReviewText(field.Text).Substring(field.Start,text.Length);
-            var items=engine.Hints(masked).Select(e=>new ReviewItem(e,Loc.T("HintType"))).ToList();
-            if (LanguageReview.Detect(options.GrammarFolder) is (true,true))
+            var (start,length)=field==null ? (0,0) : SelectionReview.Scope(field);
+            var text = field==null ? await SelectionReader.FromFocus(origin,editor?.App,true) :
+                field.Text.Substring(start,length);
+            if(string.IsNullOrWhiteSpace(text) || text.Length>LanguageReview.Limit || IsDisposed || !Current())
+            {
+                if(!IsDisposed && Current()) status.Text=Loc.T("SmartUnavailable");
+                return;
+            }
+            var checker=new CorrectionEngine();
+            options.Apply(checker);
+            checker.Ignored.UnionWith(engine.Ignored);
+            if(editor is {} target) checker.Mode=options.For(target);
+            else if(field!=null && field.Handle!=draft.Handle)
+                checker.Mode=(Preferences.IsCodex(bridge.Origin(field)) ? options.CodexMode : options.EditorMode) ?? options.Mode;
+            string context=field?.Text??text;
+            var masked=checker.ReviewText(context).Substring(start,text.Length);
+            var proposals=SmartReview.Collect(checker,context)
+                .Where(i=>i.Edit.Start>=start && i.Edit.Start+i.Edit.Before.Length<=start+text.Length)
+                .Select(i=>i with { Edit=i.Edit with { Start=i.Edit.Start-start } }).ToList();
+            if(LanguageReview.Detect(options.GrammarFolder) is (true,true))
             {
                 using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(30));
-                try { items.AddRange(await LanguageReview.Check(masked,timeout.Token,options.GrammarFolder)); }
-                catch (Exception e) when (LanguageReview.Unavailable(e)) { status.Text=Loc.T("CheckBasic"); }
+                try { proposals.AddRange(await LanguageReview.Check(masked,timeout.Token,options.GrammarFolder)); }
+                catch(Exception e) when(LanguageReview.Unavailable(e)) { status.Text=Loc.T("CheckBasic"); }
             }
-            if (IsDisposed || paused || NativeField.Focus()!=origin ||
-                field!=null && bridge.Current(options,origin)!=field) return;
-            string? accepted=SelectionReview.Review(text,items,field!=null);
-            if (accepted==null || field==null) return;
-            if (NativeField.Focus()==origin && bridge.Current(options,origin)==field &&
-                SelectionReview.Apply(field,accepted)) return;
-            MessageBox.Show(Loc.T("StatusTextChangedRetry"),"untypo");
+            if(IsDisposed || paused || !Current()) return;
+            if(field==null && (await SelectionReader.FromFocus(origin,editor?.App,true)!=text ||
+                IsDisposed || paused || NativeField.Focus()!=origin)) return;
+            var panel=new MessagePanel(text,SmartReview.Order(text,proposals.Where(p=>CorrectionEngine.ReviewAllowed(context,start+p.Edit.Start))),field!=null);
+            var accepted=panel.Open(anchor);
+            if(accepted==null || field==null || IsDisposed || paused) return;
+            bool applied=local ? Insert(field,WholeIfEmpty(field),accepted) :
+                Current() && SelectionReview.Apply(field,accepted,panel.Selected);
+            if(applied)
+            {
+                status.Text=Loc.T("StatusDone");
+                if(!invalidFile && options.LearnPatterns && engine.Profile is {} profile &&
+                    SmartReview.Teach(profile,panel.Selected))
+                {
+                    options.PatternCounts=profile.Snapshot();
+                    if(!options.Save()) status.Text=Loc.T("StatusSaveFailed");
+                }
+                return;
+            }
+            if(local) status.Text=Loc.T("StatusTextChangedRetry");
+            else MessageBox.Show(Loc.T("StatusTextChangedRetry"),"untypo");
         }
         finally { busy=false; live.Reset(); if (!IsDisposed) RefreshTimer(); }
     }

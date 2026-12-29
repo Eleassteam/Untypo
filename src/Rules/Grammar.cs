@@ -25,7 +25,7 @@ public sealed partial class CorrectionEngine
             }
             if (finish == pos || !CanStart(text, pos)) break;
             string word = text[pos..finish].ToLowerInvariant();
-            if (ProtectedTerms.Contains(word) || Ignored.Contains(word) ||
+            if (Emphasis(word) || ProtectedTerms.Contains(word) || Ignored.Contains(word) ||
                 Ignored.Contains(word.Replace('’','\u0027')) || Personal.ContainsKey(word)) break;
             if (count == 1)
             {
@@ -52,7 +52,7 @@ public sealed partial class CorrectionEngine
                     value = new string(chars);
                 }
                 if (count == 2 && right == word && (word.Length > 2 || word == "is") &&
-                    word is not ("had" or "that" or "очень" or "very" or "быстро" or "чуть" or "еле"))
+                    word is not ("had" or "that" or "очень" or "very" or "быстро" or "чуть" or "еле" or "ага" or "угу" or "ладно" or "ну" or "yeah" or "yes" or "okay" or "hey" or "bye" or "wow"))
                     value = word;
                 if (value != null && !Ignored.Contains(value) && !Ignored.Contains(phrase))
                     result = WithCase(pos, phrase, value) ?? result;

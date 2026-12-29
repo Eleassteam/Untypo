@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.0](https://github.com/Eleassteam/Untypo/releases/tag/v0.9.0)
+
+- Review the entire message or a selection locally. Preview individual corrections, then apply or copy the result.
+- Improve repairs for repeated letters, transpositions and misplaced spaces. Leave expressive vowels alone in short words.
+- Offer automatic correction for confirmed personal letter swaps as a separate opt-in. Expand four topic dictionaries.
+- Sample active editors more frequently during typing. Recheck the destination before applying a change.
+- Bundle .NET 8 for Windows x64. Redesign Setup and support in-place Portable updates with a backup.
+- Update the Chromium extension to 0.3.0 with site-specific learning and message review.
+- Copy donation addresses by coin and network in Settings → Tools → About.
+
 ## [0.7.0-preview.10](https://github.com/Eleassteam/Untypo/releases/tag/v0.7.0-preview.10)
 
 - Learn edit patterns from confirmed suggestions, with opt-in storage and reset. Add four topic dictionaries and one shareable custom dictionary.

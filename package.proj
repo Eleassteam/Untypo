@@ -4,13 +4,21 @@
     <PackageRoot>$(MSBuildThisFileDirectory)artifacts\$(Version)</PackageRoot>
     <App>$(PackageRoot)\untypo</App>
     <Extension>$(PackageRoot)\browser</Extension>
+    <PublishOptions>Configuration=Release;RuntimeIdentifier=win-x64;SelfContained=true;PublishSingleFile=true;IncludeNativeLibrariesForSelfExtract=true;SatelliteResourceLanguages=ru;PublishDir=$(App)\</PublishOptions>
   </PropertyGroup>
   <Import Project="src/Setup/setup.targets" />
   <Target Name="Package" DependsOnTargets="Setup" />
   <Target Name="Archives">
-    <MSBuild Projects="src/Desktop/Desktop.csproj" Targets="Restore" Properties="Configuration=Release" />
-    <MSBuild Projects="src/Desktop/Desktop.csproj" Targets="Publish"
-             Properties="Configuration=Release;PublishDir=$(App)\;DebugType=None;DebugSymbols=false" />
+    <MSBuild Projects="src/Desktop/Desktop.csproj" Targets="Restore" Properties="$(PublishOptions)" />
+    <MSBuild Projects="src/Desktop/Desktop.csproj" Targets="Publish;ResolveFrameworkReferences" Properties="$(PublishOptions)">
+      <Output TaskParameter="TargetOutputs" ItemName="Frameworks" />
+    </MSBuild>
+    <PropertyGroup>
+      <CorePack>@(Frameworks->WithMetadataValue('RuntimePackName','Microsoft.NETCore.App.Runtime.win-x64')->'%(RuntimePackPath)')</CorePack>
+      <DesktopPack>@(Frameworks->WithMetadataValue('RuntimePackName','Microsoft.WindowsDesktop.App.Runtime.win-x64')->'%(RuntimePackPath)')</DesktopPack>
+    </PropertyGroup>
+    <Copy SourceFiles="$(CorePack)\LICENSE.TXT;$(CorePack)\THIRD-PARTY-NOTICES.TXT;$(DesktopPack)\LICENSE"
+          DestinationFiles="$(App)\DOTNET-LICENSE.txt;$(App)\DOTNET-THIRD-PARTY-NOTICES.txt;$(App)\WINDOWSDESKTOP-LICENSE.txt" />
     <ItemGroup>
       <Files Include="browser\*.js;browser\popup.html;browser\manifest.json;browser\rules.json;browser\topics.json;browser\lexicon.json.gz;browser\README.md" />
     </ItemGroup>

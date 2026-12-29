@@ -1,0 +1,1055 @@
+ru_drop|ты сеодня на машине?|ты сегодня на машине?
+ru_drop|Оставь мне кусок пирга|Оставь мне кусок пирога
+ru_drop|Сколько стоит дотавка за город?|Сколько стоит доставка за город?
+ru_drop|я во дворе, выхди|я во дворе, выходи
+ru_drop|Позвоню через миуту.|Позвоню через минуту.
+ru_drop|С кем идёшь на конерт?|С кем идёшь на концерт?
+ru_drop|Так и не нашла зардку|Так и не нашла зарядку
+ru_drop|бери две буылки|бери две бутылки
+ru_drop|У меня науники сели|У меня наушники сели
+ru_drop|Можно опатить картой?|Можно оплатить картой?
+ru_drop|Где наши биеты?|Где наши билеты?
+ru_drop|Принеси плед из госиной|Принеси плед из гостиной
+ru_drop|Какая краота!|Какая красота!
+ru_drop|Малыш уже занул?|Малыш уже заснул?
+ru_drop|Мне тоже поравилось|Мне тоже понравилось
+ru_drop|мы рядом с остновкой|мы рядом с остановкой
+ru_drop|кажется, заыла выключить утюг|кажется, забыла выключить утюг
+ru_drop|Ужин в холоильнике.|Ужин в холодильнике.
+ru_drop|Передай привт маме|Передай привет маме
+ru_drop|Зачем тебе втоая копия?|Зачем тебе вторая копия?
+ru_drop|вчера досморели сериал|вчера досмотрели сериал
+ru_drop|В какую стоону идти?|В какую сторону идти?
+ru_drop|Мне большю порцию, пожалуйста|Мне большую порцию, пожалуйста
+ru_drop|Шапку в маине оставил|Шапку в машине оставил
+ru_drop|Как прола встреча?|Как прошла встреча?
+ru_drop|Срок до понеельника|Срок до понедельника
+ru_drop|Надо купить батрейки|Надо купить батарейки
+ru_drop|хочу что-нибудь с крыовником|хочу что-нибудь с крыжовником
+ru_drop|А на улице хоодно?|А на улице холодно?
+ru_drop|Пришли фотогафию чека|Пришли фотографию чека
+ru_drop|я в конце очреди|я в конце очереди
+ru_drop|Не слыно вообще|Не слышно вообще
+ru_drop|Кофе с мооком?|Кофе с молоком?
+ru_drop|Успели до начла фильма|Успели до начала фильма
+ru_drop|мне пора на треировку|мне пора на тренировку
+ru_drop|Вдвоём это бысрее|Вдвоём это быстрее
+ru_drop|У кого ключи от гараа?|У кого ключи от гаража?
+ru_drop|Потерпи ещё неного|Потерпи ещё немного
+ru_drop|на какой этаж подиматься?|на какой этаж подниматься?
+ru_drop|Отличный поарок!|Отличный подарок!
+ru_drop|Могу одолжить тебе тыячу|Могу одолжить тебе тысячу
+ru_drop|Будешь в ценре после обеда?|Будешь в центре после обеда?
+ru_drop|я наконец подпсал договор|я наконец подписал договор
+ru_drop|Дождь меает спать|Дождь мешает спать
+ru_drop|Как называется эта улца?|Как называется эта улица?
+ru_drop|Ладно, тгда до субботы|Ладно, тогда до субботы
+ru_drop|Смотри, какая собка смешная|Смотри, какая собака смешная
+ru_drop|Мы пошли куаться|Мы пошли купаться
+ru_drop|Опять интерет пропал|Опять интернет пропал
+ru_drop|приехал на поласа раньше|приехал на полчаса раньше
+ru_drop|Я бы выпил сткан воды|Я бы выпил стакан воды
+ru_drop|Окно на куне закрой|Окно на кухне закрой
+ru_drop|Почту ещё не проеряла|Почту ещё не проверяла
+ru_drop|Возьмём веосипеды напрокат?|Возьмём велосипеды напрокат?
+ru_drop|Что у тебя слуилось?|Что у тебя случилось?
+ru_drop|Чай без саара|Чай без сахара
+ru_drop|Куда убрать поуду?|Куда убрать посуду?
+ru_drop|Книжку врну завтра|Книжку верну завтра
+ru_drop|Поехали с нами в деевню|Поехали с нами в деревню
+ru_drop|Там до сих пор реонт?|Там до сих пор ремонт?
+ru_drop|Не могу найти нужый размер|Не могу найти нужный размер
+ru_drop|Далеко от вкзала?|Далеко от вокзала?
+ru_drop|спасибо за поощь|спасибо за помощь
+ru_drop|А в пятицу свободно?|А в пятницу свободно?
+ru_drop|Дочка рисует лошдь|Дочка рисует лошадь
+ru_drop|Напомни свой ноер|Напомни свой номер
+ru_drop|За окном уже тмнеет|За окном уже темнеет
+ru_drop|Купил новые кросовки|Купил новые кроссовки
+ru_drop|скоро буду у вхда|скоро буду у входа
+ru_drop|Этот цвет мне боьше идёт|Этот цвет мне больше идёт
+ru_drop|Работаю из доа весь день|Работаю из дома весь день
+ru_drop|Может, закаем пиццу?|Может, закажем пиццу?
+ru_drop|на весь зал две баушки|на весь зал две бабушки
+ru_drop|Тебе тоже поезло|Тебе тоже повезло
+ru_drop|На месте разбеёмся|На месте разберёмся
+ru_drop|Открыли ноый магазин|Открыли новый магазин
+ru_drop|как туда добаться без такси?|как туда добраться без такси?
+ru_drop|Я там ниогда не был|Я там никогда не был
+ru_drop|Даже врмя есть на завтрак|Даже время есть на завтрак
+ru_drop|За столом хватит меса?|За столом хватит места?
+ru_swap|Спасбио, выручил!|Спасибо, выручил!
+ru_swap|когда буедшь дома?|когда будешь дома?
+ru_swap|Снег уже расатял?|Снег уже растаял?
+ru_swap|Он сейчса в душе|Он сейчас в душе
+ru_swap|Подожид меня у лифта|Подожди меня у лифта
+ru_swap|Ничего не поинмаю|Ничего не понимаю
+ru_swap|а что заврта по плану?|а что завтра по плану?
+ru_swap|Нужны пакеты для муосра|Нужны пакеты для мусора
+ru_swap|Оставили зонт в авотбусе|Оставили зонт в автобусе
+ru_swap|Я опадзываю минут на десять|Я опаздываю минут на десять
+ru_swap|Можно мне сарзу два?|Можно мне сразу два?
+ru_swap|где здесь тулает|где здесь туалет
+ru_swap|Хорошо, что наопмнил|Хорошо, что напомнил
+ru_swap|Это скоьлко в рублях?|Это сколько в рублях?
+ru_swap|Хочу выпсаться в выходные|Хочу выспаться в выходные
+ru_swap|ты не в кусре?|ты не в курсе?
+ru_swap|Кто забиарет детей из сада?|Кто забирает детей из сада?
+ru_swap|Возьми на всякий слуачй паспорт|Возьми на всякий случай паспорт
+ru_swap|Заходи на чакшу чая|Заходи на чашку чая
+ru_swap|Будильник не сраобтал|Будильник не сработал
+ru_swap|там прямо под оканми стройка|там прямо под окнами стройка
+ru_swap|Запиши мой ардес|Запиши мой адрес
+ru_swap|Я полчуил твоё письмо|Я получил твоё письмо
+ru_swap|Это твой реёбнок на фото?|Это твой ребёнок на фото?
+ru_swap|Нам ояпть отключили воду|Нам опять отключили воду
+ru_swap|Долго ещё еахть?|Долго ещё ехать?
+ru_swap|Сыр на срендей полке.|Сыр на средней полке.
+ru_swap|Нашёл стаырй альбом|Нашёл старый альбом
+ru_swap|В этом году хчоется на море|В этом году хочется на море
+ru_swap|Давайте веечром созвонимся|Давайте вечером созвонимся
+ru_swap|Я тебя в списек не вижу|Я тебя в списке не вижу
+ru_swap|кошелёк осталяс в куртке|кошелёк остался в куртке
+ru_swap|Посморти в ящике|Посмотри в ящике
+ru_swap|У нас заброинрован столик|У нас забронирован столик
+ru_swap|мне бы в отупск|мне бы в отпуск
+ru_swap|Откуда у тебя мой теелфон?|Откуда у тебя мой телефон?
+ru_swap|Он не беёрт трубку|Он не берёт трубку
+ru_swap|Утром обеащли солнце|Утром обещали солнце
+ru_swap|Вкусно панхет!|Вкусно пахнет!
+ru_swap|Мы потеярли друг друга в толпе|Мы потеряли друг друга в толпе
+ru_swap|Что на обде?|Что на обед?
+ru_swap|Пока не реишла|Пока не решила
+ru_swap|найди мне место у окан|найди мне место у окна
+ru_swap|Родители пеердают привет|Родители передают привет
+ru_swap|Соседи снизу жаулются на шум|Соседи снизу жалуются на шум
+ru_swap|Я почти добарлся|Я почти добрался
+ru_swap|Пришли, пожалуйтса, ссылку|Пришли, пожалуйста, ссылку
+ru_swap|Уже подзно звонить|Уже поздно звонить
+ru_swap|Просто хоетл сказать спасибо|Просто хотел сказать спасибо
+ru_swap|Опять забыл паорль|Опять забыл пароль
+ru_swap|Нам приёдтся немного подождать|Нам придётся немного подождать
+ru_swap|давай без сюррпизов|давай без сюрпризов
+ru_swap|Это слуачйно не твоё?|Это случайно не твоё?
+ru_swap|Весной бы съезидть в горы|Весной бы съездить в горы
+ru_swap|Деньги долши?|Деньги дошли?
+ru_swap|Уложить бы всё в один чеомдан|Уложить бы всё в один чемодан
+ru_swap|Есть что почиатть в дороге?|Есть что почитать в дороге?
+ru_swap|Классно полуичлось|Классно получилось
+ru_swap|Квартира на полседнем этаже|Квартира на последнем этаже
+ru_swap|У меня ещё два уроак|У меня ещё два урока
+ru_swap|попробуй отркыть с телефона|попробуй открыть с телефона
+ru_swap|Полотенце виист на двери|Полотенце висит на двери
+ru_swap|Мама печёт блиын|Мама печёт блины
+ru_swap|Не успеваю на элеткричку|Не успеваю на электричку
+ru_swap|Будем знаокмы!|Будем знакомы!
+ru_swap|Через доргоу есть аптека|Через дорогу есть аптека
+ru_swap|На скоьлко дней уезжаешь?|На сколько дней уезжаешь?
+ru_swap|Возьми что-нибудь слакдое|Возьми что-нибудь сладкое
+ru_swap|почему так деёшво?|почему так дешёво?
+ru_swap|Я пока посиуж здесь|Я пока посижу здесь
+ru_swap|Было очень притяно|Было очень приятно
+ru_swap|Ей красынй больше нравится|Ей красный больше нравится
+ru_swap|Ребята уже на метсе|Ребята уже на месте
+ru_swap|Здесь приинмают наличные?|Здесь принимают наличные?
+ru_swap|У меня проапл звук|У меня пропал звук
+ru_swap|мы хотели во втонрик|мы хотели во вторник
+ru_swap|Сначала надо всё обсдуить|Сначала надо всё обсудить
+ru_swap|Иду мимо твоей шкоыл|Иду мимо твоей школы
+ru_swap|Гости буудт к семи|Гости будут к семи
+ru_swap|В каком ваогне едешь?|В каком вагоне едешь?
+ru_near|Кто идёт гулять весером?|Кто идёт гулять вечером?
+ru_near|Спасибо за соыет|Спасибо за совет
+ru_near|Мы давно не вилелись!|Мы давно не виделись!
+ru_near|Готовлю пдов|Готовлю плов
+ru_near|Скинь расписвние на неделю|Скинь расписание на неделю
+ru_near|я прямо у маназина|я прямо у магазина
+ru_near|Он на связи вооюще?|Он на связи вообще?
+ru_near|Можно чуть поиише?|Можно чуть потише?
+ru_near|Кошка заоезла в шкаф|Кошка залезла в шкаф
+ru_near|Мне нужна ещё одна пожушка|Мне нужна ещё одна подушка
+ru_near|Нас тут чеиверо|Нас тут четверо
+ru_near|попозже прояитаю|попозже прочитаю
+ru_near|На кухне очннь жарко|На кухне очень жарко
+ru_near|Я у жёотой двери|Я у жёлтой двери
+ru_near|Когда у тебя дееь рождения?|Когда у тебя день рождения?
+ru_near|Ладно, угоаорил|Ладно, уговорил
+ru_near|мне хватит пооовины|мне хватит половины
+ru_near|Зашла в пеуарню за хлебом|Зашла в пекарню за хлебом
+ru_near|Кто сегодня деэурит?|Кто сегодня дежурит?
+ru_near|Давай сзодим в парк|Давай сходим в парк
+ru_near|Ты уяил это стихотворение?|Ты учил это стихотворение?
+ru_near|Что с машигой?|Что с машиной?
+ru_near|По пути взял фрцкты|По пути взял фрукты
+ru_near|Я про это заьыл|Я про это забыл
+ru_near|Дальше идём пещком|Дальше идём пешком
+ru_near|Наши вкщи уже собрали?|Наши вещи уже собрали?
+ru_near|на даче тусан|на даче туман
+ru_near|Без лука, поэалуйста|Без лука, пожалуйста
+ru_near|Боюсь прочпать|Боюсь проспать
+ru_near|Встретимся почле работы|Встретимся после работы
+ru_near|Отличная ижея|Отличная идея
+ru_near|оставь окно отурытым|оставь окно открытым
+ru_near|Как там твой браиик?|Как там твой братик?
+ru_near|Ложусь спать, очень усьала|Ложусь спать, очень устала
+ru_near|Есть сыежие помидоры?|Есть свежие помидоры?
+ru_near|Мы приехали слигком рано|Мы приехали слишком рано
+ru_near|Не хвптает двух рублей|Не хватает двух рублей
+ru_near|я всё раыно рядом|я всё равно рядом
+ru_near|Лифт сноыа работает!|Лифт снова работает!
+ru_near|Вид из оена шикарный|Вид из окна шикарный
+ru_near|Это долная история|Это долгая история
+ru_near|Слушай, у меея вопрос|Слушай, у меня вопрос
+ru_near|Завтра приъоди к нам|Завтра приходи к нам
+ru_near|Жду авиобус на площади|Жду автобус на площади
+ru_near|Повтори почледнюю фразу|Повтори последнюю фразу
+ru_double|Ты где проппал?|Ты где пропал?
+ru_double|Хочу морожженое|Хочу мороженое
+ru_double|позвони, как доеддешь|позвони, как доедешь
+ru_double|Сколько по времмени?|Сколько по времени?
+ru_double|Свет отключчили|Свет отключили
+ru_double|Как делаа на работе?|Как дела на работе?
+ru_double|Она обещаала подумать|Она обещала подумать
+ru_double|Кино начиннается в семь|Кино начинается в семь
+ru_double|Есть новости от сесстры?|Есть новости от сестры?
+ru_double|Классная фоттка|Классная фотка
+ru_double|Я забрал закказ|Я забрал заказ
+ru_double|Всем спассибо!|Всем спасибо!
+ru_double|давай в другой разз|давай в другой раз
+ru_double|Вы уже обеддали?|Вы уже обедали?
+ru_double|Звук на максиммуме|Звук на максимуме
+ru_double|Где у вас мусорное веддро?|Где у вас мусорное ведро?
+ru_double|подойдём минуут через пять|подойдём минут через пять
+ru_double|У неё глаза как у паппы|У неё глаза как у папы
+ru_double|Пойду мыть посууду|Пойду мыть посуду
+ru_double|Ты видел эту новвость?|Ты видел эту новость?
+ru_double|А можно без сырра?|А можно без сыра?
+ru_double|Это всё из-за погодды|Это всё из-за погоды
+ru_double|Поставь чайнник|Поставь чайник
+ru_double|Тут лишшний стул|Тут лишний стул
+ru_double|Кому нужен биллет на футбол?|Кому нужен билет на футбол?
+ru_double|Не люблю холлодный кофе|Не люблю холодный кофе
+ru_double|Какие планны на лето?|Какие планы на лето?
+ru_double|у меня одно предложжение|у меня одно предложение
+ru_double|Хорошего веччера|Хорошего вечера
+ru_double|Уберите меня из групппы|Уберите меня из группы
+ru_layout|ghbdtn|привет
+ru_layout|cgfcb,j ,jkmijt|спасибо большое
+ru_layout|rfr ltkf|как дела
+ru_layout|pdjyb|звони
+ru_layout|ctujlyz ljvf|сегодня дома
+ru_layout|vbyenjxre|минуточку
+ru_layout|e;t tle|уже еду
+ru_layout|gjlcrf;b|подскажи
+ru_layout|lfdfq gjnjv|давай потом
+ru_layout|pfxtv|зачем
+ru_layout|lj,hjt enhj|доброе утро
+ru_layout|cjukfcty|согласен
+ru_layout|gjcvjnhbv|посмотрим
+ru_layout|dctv gjrf|всем пока
+ru_layout|jnkbxyj|отлично
+ru_layout|ns ult|ты где
+ru_layout|ghjcnb|прости
+ru_layout|dhjlt lf|вроде да
+ru_layout|rjytxyj|конечно
+ru_layout|ctqxfc ghble|сейчас приду
+ru_layout|ghfdlf|правда
+ru_layout|xnj ckexbkjcm|что случилось
+ru_layout|ujnjdj|готово
+ru_layout|gjybvf.|понимаю
+ru_layout|nfr b pyfk|так и знал
+ru_layout|hfccrf;b|расскажи
+ru_layout|rjulf ;lfnm|когда ждать
+ru_layout|ghbznyjuj fggtnbnf|приятного аппетита
+ru_layout|edblbvcz|увидимся
+ru_layout|[jhjij|хорошо
+ru_multi|ты не забл про ншау встречу?|ты не забыл про нашу встречу?
+ru_multi|Куипшь хлеб по дооге домой?|Купишь хлеб по дороге домой?
+ru_multi|Давай пеернесём на чеверг|Давай перенесём на четверг
+ru_multi|Можо с вами похеать?|Можно с вами поехать?
+ru_multi|Как у вас там с поогдой сеодня?|Как у вас там с погодой сегодня?
+ru_multi|Я слуайно закырл дверь|Я случайно закрыл дверь
+ru_multi|Уже поар выодить|Уже пора выходить
+ru_multi|Спасибо, что зшли в готси|Спасибо, что зашли в гости
+ru_multi|Папа пеердал тебе поылку|Папа передал тебе посылку
+ru_multi|В маазине кочнилась вода|В магазине кончилась вода
+ru_multi|Он поаросил немного пододать|Он попросил немного подождать
+ru_multi|мне встаать рано уиром|мне вставать рано утром
+ru_multi|Где осьановка ноного автобуса?|Где остановка ночного автобуса?
+ru_multi|Пришли ноер кварииры|Пришли номер квартиры
+ru_multi|Может, встреиимся у меро?|Может, встретимся у метро?
+ru_multi|Здесь краиво даже зииой|Здесь красиво даже зимой
+ru_multi|Слугай, я буду поже|Слушай, я буду позже
+ru_multi|Дети усали и хоият домой|Дети устали и хотят домой
+ru_multi|У мегя очень мао времени|У меня очень мало времени
+ru_multi|Когда будешь ряом, нааиши|Когда будешь рядом, напиши
+ru_multi|Нам приннесли чужой зааз|Нам принесли чужой заказ
+ru_multi|Плоо виднно, что там написано|Плохо видно, что там написано
+ru_multi|Позравляю с новвой работой!|Поздравляю с новой работой!
+ru_multi|Хочешь куссочек шоолада?|Хочешь кусочек шоколада?
+ru_multi|Он обеал верннуться до шести|Он обещал вернуться до шести
+ru_multi|Я туда болье не поййду|Я туда больше не пойду
+ru_multi|В этто воскресенье мы заяты|В это воскресенье мы заняты
+ru_multi|Надо бы вымть балккон|Надо бы вымыть балкон
+ru_multi|Звоила тебе три разза|Звонила тебе три раза
+ru_multi|Вы в какком ряу сидите?|Вы в каком ряду сидите?
+ru_multi|Сейсас пощиу в почте|Сейчас поищу в почте
+ru_multi|Не могу найит втопой носок|Не могу найти второй носок
+ru_multi|А можно полробнее про позедку?|А можно подробнее про поездку?
+ru_multi|Сдеалй мне тоэе чай|Сделай мне тоже чай
+ru_multi|Я прочто хотел поомчь|Я просто хотел помочь
+ru_multi|Вечеорм пойлём гулять с собакой|Вечером пойдём гулять с собакой
+ru_multi|Они уже смоьрели этот фиьлм|Они уже смотрели этот фильм
+ru_multi|Это быол совсем недаыно|Это было совсем недавно
+ru_multi|У меня покзд через соорк минут|У меня поезд через сорок минут
+ru_multi|Пойду приогтовлю что-нибудь вкумное|Пойду приготовлю что-нибудь вкусное
+ru_multi|Не хоччется выходить из дмоа|Не хочется выходить из дома
+ru_multi|Какая поогда на выходдных?|Какая погода на выходных?
+ru_multi|Коггда заберёшь веищ?|Когда заберёшь вещи?
+ru_multi|У нас оптяь нет инттернета|У нас опять нет интернета
+ru_multi|Никкто не виедл мои очки?|Никто не видел мои очки?
+ru_multi|Моежшь дать мне каррандаш?|Можешь дать мне карандаш?
+ru_multi|Мы без теббя не нанчём|Мы без тебя не начнём
+ru_multi|Досатвку оплаччу сам|Доставку оплачу сам
+ru_multi|Куда посставить читсые чашки?|Куда поставить чистые чашки?
+ru_multi|С утра пыатюсь тебе доззвониться|С утра пытаюсь тебе дозвониться
+ru_multi|Оггромное спачибо за цветы|Огромное спасибо за цветы
+ru_multi|На плчте сеггодня выходной|На почте сегодня выходной
+ru_multi|Мы оччень хоиим спать|Мы очень хотим спать
+ru_multi|Заытра возьму с соббой зонт|Завтра возьму с собой зонт
+ru_multi|Мне нраввится пераый вариант|Мне нравится первый вариант
+ru_multi|Она скащала, что буддет к обеду|Она сказала, что будет к обеду
+ru_multi|Только что просснулся, уже всиаю|Только что проснулся, уже встаю
+ru_multi|Почему так додго нет отввета?|Почему так долго нет ответа?
+ru_multi|Соббери сумку запанее|Собери сумку заранее
+ru_multi|Забыл спрочить, как прошшёл экзамен|Забыл спросить, как прошёл экзамен
+ru_chat|Ага|
+ru_chat|Я за!|
+ru_chat|Да ну?|
+ru_chat|ладно|
+ru_chat|Как ты?|
+ru_chat|Всё ок|
+ru_chat|Без меня|
+ru_chat|Уже здесь|
+ru_chat|Я не против|
+ru_chat|Очень жаль|
+ru_chat|С утра голова кругом|
+ru_chat|Нам на выход?|
+ru_chat|Ну и денёк|
+ru_chat|Давай в семь|
+ru_chat|Куда все делись?|
+ru_chat|Для меня без льда|
+ru_chat|всё ещё жду|
+ru_chat|Было бы здорово|
+ru_chat|Удачи на защите!|
+ru_chat|Выезжаем|
+ru_chat|Я на кассе|
+ru_chat|Не буди кота|
+ru_chat|Тогда в другой раз|
+ru_chat|Ничего себе!|
+ru_chat|Тоже так думал|
+ru_chat|У нас ещё есть рис?|
+ru_chat|Пойдём через двор|
+ru_chat|Жаль, что ты не с нами|
+ru_chat|Их двое|
+ru_chat|Спасибо, я пешком|
+ru_chat|Она мне так и сказала|
+ru_chat|У меня нет мелочи|
+ru_chat|Так и есть|
+ru_chat|Успеем до дождя?|
+ru_chat|На этот раз я плачу|
+ru_chat|кстати, а где твоя синяя кепка?|
+ru_chat|Вчера до ночи сидели|
+ru_chat|Не переживай|
+ru_chat|Я не тороплюсь|
+ru_chat|А что в итоге взяли?|
+ru_chat|Сдачи не надо|
+ru_chat|Кому ещё чай?|
+ru_chat|Зажги свет в коридоре|
+ru_chat|Вижу тебя|
+ru_chat|сегодня точно нет|
+ru_chat|С тебя кофе|
+ru_chat|Кто первый в душ?|
+ru_chat|Мне без разницы|
+ru_chat|Мы тут до восьми|
+ru_chat|Вот это да!|
+ru_chat|Мой кот спит в раковине|
+ru_chat|Поезд уже на пути|
+ru_chat|Сколько нас будет?|
+ru_chat|Осторожно, тут лёд|
+ru_chat|Врать не буду, забыл|
+ru_chat|Никто не хочет пирожок?|
+ru_chat|Если что, я дома|
+ru_chat|Тут тихо|
+ru_chat|Иду к вам|
+ru_chat|Мне как обычно|
+ru_chat|Могу забрать тебя у метро|
+ru_chat|Сегодня вышла новая серия|
+ru_chat|Как скажешь|
+ru_chat|Печенье на столе|
+ru_chat|Это не я|
+ru_chat|Добрались?|
+ru_chat|Не знаю, с чего начать|
+ru_chat|Сверни за углом|
+ru_chat|Ура, каникулы!|
+ru_chat|так тепло на солнце|
+ru_chat|Думаю, пора|
+ru_chat|Сейчас перезвоню|
+ru_chat|Смотри под ноги|
+ru_chat|Тут нет сети|
+ru_chat|Может, ещё по одной?|
+ru_chat|Сделаю вечером|
+ru_chat|А где остальные?|
+ru_chat|Не уверен, что это он|
+ru_chat|Чуть позже|
+ru_chat|Нашёл!|
+ru_protected|черновик.docx|
+ru_protected|C:\Temp\заказы.csv|
+ru_protected|смотри отчёт_май.xlsx|
+ru_protected|Код заказа RU-8064|
+ru_protected|Скинь на info@example.org|
+ru_protected|https://example.com/ru/news|
+ru_protected|Открой %TEMP%|
+ru_protected|в архиве фото-2026.zip|
+ru_protected|Файл main.py лежит рядом|
+ru_protected|Нажми Ctrl+Shift+Z|
+ru_protected|Вот мой ник @sea_lime42|
+ru_protected|порт 8080 свободен|
+ru_protected|Давай в 18:45|
+ru_protected|Минут 15–20|
+ru_protected|Проверил на v2.4.1|
+ru_protected|#важное|
+ru_protected|на экране ERR_TIMEOUT|
+ru_protected|ул. Зелёная, д. 7|
+ru_protected|Билет № 38501|
+ru_protected|Добавь user_id в ответ|
+ru_protected|Напиши /start|
+ru_protected|Формат ДД.ММ.ГГГГ|
+ru_protected|Курс 1.25|
+ru_protected|У нас 1920×1080|
+ru_protected|Сборка x64|
+ru_protected|Ветка fix/search-box|
+ru_protected|Лог в D:\logs\client.log|
+ru_protected|скинь PNG|
+ru_protected|Бронь AB12CD|
+ru_protected|Введи имя_файла|
+ru_protected|задача APP-512 готова|
+ru_protected|Сумма 2 500 ₽|
+ru_protected|Наушники USB-C|
+ru_protected|Кнопка «Сохранить»|
+ru_protected|Ссылка https://example.org/?lang=ru|
+ru_protected|Доставят 28.02.2027|
+ru_protected|Добавь в .gitignore|
+ru_protected|Вместо true поставь false|
+ru_protected|Ответ HTTP 204|
+ru_protected|Пример {"цвет":"синий"}|
+ru_slang|норм|
+ru_slang|окей|
+ru_slang|лол|
+ru_slang|спс|
+ru_slang|пж|
+ru_slang|хз|
+ru_slang|чё там?|
+ru_slang|имхо|
+ru_slang|ясно-понятно|
+ru_slang|щас гляну|
+ru_slang|сорян|
+ru_slang|ахаха|
+ru_slang|йо|
+ru_slang|крутяк|
+ru_slang|капец|
+ru_slang|изи|
+ru_slang|рил?|
+ru_slang|на созвоне|
+ru_slang|не, пас|
+ru_slang|кинь скрин|
+ru_slang|огонь 🔥|
+ru_slang|кайф|
+ru_slang|ну дааа|
+ru_slang|блин, жиза|
+ru_slang|завтра в катку?|
+ru_slang|го в дис|
+ru_slang|плюсую|
+ru_slang|залип в ленте|
+ru_slang|ауч|
+ru_slang|споки|
+ru_names|Привет, Лёша!|
+ru_names|Ты знаешь Алсу?|
+ru_names|Ваня и Стас уже тут|
+ru_names|Женя, это тебе|
+ru_names|Казань|
+ru_names|Передай Даше|
+ru_names|Увидимся на Арбате|
+ru_names|Саша волнуется|
+ru_names|Моего кота зовут Персик|
+ru_names|Вечером в «Ромашке»|
+ru_names|Вера Павловна|
+ru_names|Встреть Илью|
+ru_names|Иду по Невскому|
+ru_names|Аня, ты тут?|
+ru_names|Пусть Егор решит|
+ru_names|Новая Голландия|
+ru_names|Летим в Сочи|
+ru_names|Кофе на Патриарших|
+ru_names|Смотрели «Дюну»|
+ru_names|Концерт Земфиры|
+ru_names|Олег из Тулы|
+ru_names|Заедем в «Ленту»|
+ru_names|Написал Полине|
+ru_names|Забег в Ярославле|
+ru_names|Виктория, добрый день|
+ru_names|От Тани с любовью|
+ru_names|Рыжик спит|
+ru_names|Витя тоже едет?|
+ru_names|Посмотри в Яндексе|
+ru_names|Люблю Байкал|
+ru_mixed|Открой Telegram|
+ru_mixed|На Windows всё работает|
+ru_mixed|У меня iPhone|
+ru_mixed|спасибо, bro|
+ru_mixed|В Discord тихо|
+ru_mixed|Хочу на концерт Muse|
+ru_mixed|Какой у тебя ник в Steam?|
+ru_mixed|Скинул в Google Drive|
+ru_mixed|Нужен HDMI для телека|
+ru_mixed|Пойдём в Zoom?|
+ru_mixed|Это баг в Safari|
+ru_mixed|я за double cheese|
+ru_mixed|У вас есть Wi-Fi?|
+ru_mixed|Сделай backup на всякий случай|
+ru_mixed|Ура, Friday!|
+ru_mixed|Купили новый MacBook|
+ru_mixed|Увидимся online|
+ru_mixed|Пока на mute|
+ru_mixed|Слушаю Arctic Monkeys|
+ru_mixed|Как отменить заказ на Ozon?|
+ru_mixed|Делал это в Figma|
+ru_mixed|Есть время на code review?|
+ru_mixed|Там написано sold out|
+en_drop|can you pick up some baanas?|can you pick up some bananas?
+en_drop|I'll be at the staion|I'll be at the station
+en_drop|Where did you park the trck?|Where did you park the truck?
+en_drop|The dotor called back.|The doctor called back.
+en_drop|My phone is almst dead|My phone is almost dead
+en_drop|save me an asle seat please|save me an aisle seat please
+en_drop|His birhday is in May|His birthday is in May
+en_drop|I need a new charer|I need a new charger
+en_drop|Is the wndow still open?|Is the window still open?
+en_drop|let's grab luch|let's grab lunch
+en_drop|Did she get my mesage?|Did she get my message?
+en_drop|We took a wrong trn back there|We took a wrong turn back there
+en_drop|could you bring an umrella|could you bring an umbrella
+en_drop|I found your glases!|I found your glasses!
+en_drop|Are they selling ticets yet?|Are they selling tickets yet?
+en_drop|that was so funy|that was so funny
+en_drop|Dinner smells amaing|Dinner smells amazing
+en_drop|How much is the deosit?|How much is the deposit?
+en_drop|Let the pupy out|Let the puppy out
+en_drop|I should be home beore nine|I should be home before nine
+en_drop|The shower is leking again|The shower is leaking again
+en_drop|my train got canelled|my train got cancelled
+en_drop|What do you want for brakfast?|What do you want for breakfast?
+en_drop|I miss the ocan|I miss the ocean
+en_drop|Which enrance did you use?|Which entrance did you use?
+en_drop|No plans for the weeknd so far|No plans for the weekend so far
+en_drop|thanks for the invie|thanks for the invite
+en_drop|They moved the meeing to ten|They moved the meeting to ten
+en_drop|Who's in the kithen?|Who's in the kitchen?
+en_drop|I was half aseep|I was half asleep
+en_drop|try the green buton|try the green button
+en_drop|Can we meet somehere quiet?|Can we meet somewhere quiet?
+en_drop|I'll send the picures later|I'll send the pictures later
+en_drop|There was a spider in my jaket|There was a spider in my jacket
+en_drop|Your turn to do the dihes|Your turn to do the dishes
+en_drop|Did we order enough chese?|Did we order enough cheese?
+en_drop|How's the new aprtment?|How's the new apartment?
+en_drop|we need a biger table|we need a bigger table
+en_drop|I got stuck in trafic|I got stuck in traffic
+en_drop|Maybe ask your broher|Maybe ask your brother
+en_drop|Keep the reeipt|Keep the receipt
+en_drop|the dog ate my sadwich|the dog ate my sandwich
+en_drop|Did you finish your homeork?|Did you finish your homework?
+en_drop|Any luck with the intrview?|Any luck with the interview?
+en_drop|I can hear the msic from here|I can hear the music from here
+en_drop|See you tomorow morning!|See you tomorrow morning!
+en_drop|just a secnd|just a second
+en_drop|I'm loking for a place to stay|I'm looking for a place to stay
+en_drop|Where are the spre keys?|Where are the spare keys?
+en_drop|Your pakage is downstairs.|Your package is downstairs.
+en_drop|Has anyone seen the reote?|Has anyone seen the remote?
+en_drop|we went for a wak|we went for a walk
+en_drop|You left your comuter on|You left your computer on
+en_drop|I didn't expect an anser|I didn't expect an answer
+en_drop|what time does the lirary close?|what time does the library close?
+en_drop|Let's watch anoher episode|Let's watch another episode
+en_drop|This soup needs peper|This soup needs pepper
+en_drop|Is my mirophone on?|Is my microphone on?
+en_drop|I've been there twce|I've been there twice
+en_drop|I can pay in cah|I can pay in cash
+en_drop|a little more waer would help|a little more water would help
+en_drop|Happy annversary!|Happy anniversary!
+en_drop|Can I borow your bike?|Can I borrow your bike?
+en_drop|I can feel the sushine on my face|I can feel the sunshine on my face
+en_drop|My flght leaves at six|My flight leaves at six
+en_drop|I'm still waiing outside|I'm still waiting outside
+en_drop|Take the seond exit|Take the second exit
+en_drop|do you remember that resaurant|do you remember that restaurant
+en_drop|The movie was terrble|The movie was terrible
+en_drop|We have the same soes|We have the same shoes
+en_drop|I forgot to buy tothpaste|I forgot to buy toothpaste
+en_drop|Who made this cke?|Who made this cake?
+en_drop|I'll try the pasword again|I'll try the password again
+en_drop|Check your caendar|Check your calendar
+en_drop|Where did you learn to dnce?|Where did you learn to dance?
+en_drop|that's my favrite song|that's my favorite song
+en_drop|We can invite the neighors too|We can invite the neighbors too
+en_drop|It's quiet in the ofice|It's quiet in the office
+en_drop|She wants to paint her beroom blue|She wants to paint her bedroom blue
+en_drop|Let me know when you're reay|Let me know when you're ready
+en_swap|Are you rfee later?|Are you free later?
+en_swap|Can I have the adrdess again?|Can I have the address again?
+en_swap|I thought it was Wedensday|I thought it was Wednesday
+en_swap|My parnets just arrived|My parents just arrived
+en_swap|Who took the last cooike?|Who took the last cookie?
+en_swap|Did you ask for a reufnd?|Did you ask for a refund?
+en_swap|no idea what hapepned|no idea what happened
+en_swap|The hoetl looks nice!|The hotel looks nice!
+en_swap|Still up for bolwing?|Still up for bowling?
+en_swap|I've got the wrnog number|I've got the wrong number
+en_swap|Don't forget your swetaer|Don't forget your sweater
+en_swap|The baby is finlaly asleep|The baby is finally asleep
+en_swap|please turn down the voulme|please turn down the volume
+en_swap|We shuold leave soon|We should leave soon
+en_swap|Is it too ealry to call?|Is it too early to call?
+en_swap|my hands are frezeing|my hands are freezing
+en_swap|I bet you ten dolalrs|I bet you ten dollars
+en_swap|How was the wetaher up there?|How was the weather up there?
+en_swap|Save me some chciken|Save me some chicken
+en_swap|The deilvery is here.|The delivery is here.
+en_swap|Do you have a miunte?|Do you have a minute?
+en_swap|Follow the signs for pakring|Follow the signs for parking
+en_swap|I lost a btuton on my shirt|I lost a button on my shirt
+en_swap|That's a good qusetion|That's a good question
+en_swap|they closed the brdige|they closed the bridge
+en_swap|We can take the subawy|We can take the subway
+en_swap|Did your sisetr move yet?|Did your sister move yet?
+en_swap|I'd love to see the baclony|I'd love to see the balcony
+en_swap|No scohol on Monday|No school on Monday
+en_swap|my boss wants to takl|my boss wants to talk
+en_swap|See you in a bti|See you in a bit
+en_swap|I sent it to the group chta|I sent it to the group chat
+en_swap|You were rihgt about the price|You were right about the price
+en_swap|Open the botlte slowly|Open the bottle slowly
+en_swap|Can you check the tiem?|Can you check the time?
+en_swap|Nothing to wrory about|Nothing to worry about
+en_swap|Do you want a blnaket?|Do you want a blanket?
+en_swap|I can't stop laguhing|I can't stop laughing
+en_swap|my shoes are still wte|my shoes are still wet
+en_swap|That's excatly what I meant|That's exactly what I meant
+en_swap|Are the kisd awake?|Are the kids awake?
+en_swap|I'm going to the makret|I'm going to the market
+en_swap|Have a safe joruney|Have a safe journey
+en_swap|Does the lihgt work now?|Does the light work now?
+en_swap|We'll have to change the daet|We'll have to change the date
+en_swap|sorry I didn't cacth that|sorry I didn't catch that
+en_swap|Meet me on the conrer|Meet me on the corner
+en_swap|Wait for the next trian|Wait for the next train
+en_swap|I made a misatke|I made a mistake
+en_swap|Who's playing toinght?|Who's playing tonight?
+en_swap|The new job starts in Apirl|The new job starts in April
+en_swap|Did you fidn a place?|Did you find a place?
+en_swap|It's taller than I reemmber|It's taller than I remember
+en_swap|maybe try a difefrent size|maybe try a different size
+en_swap|My uncle lives in the conutry|My uncle lives in the country
+en_swap|Would you like some cfofee?|Would you like some coffee?
+en_swap|I got your voiceamil|I got your voicemail
+en_swap|That's a bit exepnsive|That's a bit expensive
+en_swap|the cat is on my pilolw|the cat is on my pillow
+en_swap|Can you see my sceren?|Can you see my screen?
+en_swap|We could split the blil|We could split the bill
+en_swap|I have a denitst appointment|I have a dentist appointment
+en_swap|The bus is runinng late|The bus is running late
+en_swap|I'm right beihnd you|I'm right behind you
+en_swap|Can we bring our own drniks?|Can we bring our own drinks?
+en_swap|A little paitence please|A little patience please
+en_swap|We're nearly tehre|We're nearly there
+en_swap|She said srory|She said sorry
+en_swap|I'd rather stay inisde|I'd rather stay inside
+en_swap|This color looks betetr on you|This color looks better on you
+en_swap|I left you a sliec|I left you a slice
+en_swap|Check the uptsairs bathroom|Check the upstairs bathroom
+en_swap|How long is the drvie?|How long is the drive?
+en_swap|New haricut?|New haircut?
+en_swap|I need your opniion on this|I need your opinion on this
+en_swap|I saved a copy on my destkop|I saved a copy on my desktop
+en_swap|Is anyone else hunrgy?|Is anyone else hungry?
+en_swap|where did we ptu the scissors|where did we put the scissors
+en_swap|Enjoy your hoilday!|Enjoy your holiday!
+en_swap|There's a noet on the fridge|There's a note on the fridge
+en_near|can you stop by the stpre?|can you stop by the store?
+en_near|I need to chsnge my flight|I need to change my flight
+en_near|My head huets|My head hurts
+en_near|She's on the otjer line|She's on the other line
+en_near|Do we have any burter left?|Do we have any butter left?
+en_near|you're going to loce it|you're going to love it
+en_near|I forgot my lumch at home|I forgot my lunch at home
+en_near|When is the nezt bus?|When is the next bus?
+en_near|Thanks for the ridw.|Thanks for the ride.
+en_near|Hope you feel beyter soon|Hope you feel better soon
+en_near|We're at the baxk of the line|We're at the back of the line
+en_near|How was your dste?|How was your date?
+en_near|I didn't hear the alsrm|I didn't hear the alarm
+en_near|my card got deckined|my card got declined
+en_near|Can you bring some fryit?|Can you bring some fruit?
+en_near|Nobody told me abput that|Nobody told me about that
+en_near|Have you packed your bafs yet?|Have you packed your bags yet?
+en_near|I'll call you from the aieport|I'll call you from the airport
+en_near|Is the dog alkowed in here?|Is the dog allowed in here?
+en_near|I hope it doesn't raun|I hope it doesn't rain
+en_near|that's the best part of the mocie|that's the best part of the movie
+en_near|Are we still on for Frifay?|Are we still on for Friday?
+en_near|Leave it at the frint desk|Leave it at the front desk
+en_near|I can't find my waklet|I can't find my wallet
+en_near|Their new alnum is out|Their new album is out
+en_near|Just got off the phine|Just got off the phone
+en_near|Are you suee?|Are you sure?
+en_near|No room in the frerzer|No room in the freezer
+en_near|Stay for dibner!|Stay for dinner!
+en_near|We're wakking home|We're walking home
+en_near|The tiner went off|The timer went off
+en_near|Do you have the right tiols?|Do you have the right tools?
+en_near|that doesn't make sebse|that doesn't make sense
+en_near|I'll try again on Tuesfay|I'll try again on Tuesday
+en_near|This might take a whule|This might take a while
+en_near|I know a good plsce nearby|I know a good place nearby
+en_near|It's too far to wakk|It's too far to walk
+en_near|Whose hst is this?|Whose hat is this?
+en_near|Meet us by the rivwr|Meet us by the river
+en_near|I changed my mond|I changed my mind
+en_near|What a lovely sueprise|What a lovely surprise
+en_near|Can we start a little larer?|Can we start a little later?
+en_near|your food is getting cokd|your food is getting cold
+en_near|He left his kets here|He left his keys here
+en_near|Let's make a liat|Let's make a list
+en_double|Where's the vann?|Where's the van?
+en_double|I can't belieeve it|I can't believe it
+en_double|He said he'd be rigght back|He said he'd be right back
+en_double|just opened your emaail|just opened your email
+en_double|Look at the mooon!|Look at the moon!
+en_double|I'm not a mornning person|I'm not a morning person
+en_double|Bring a phone charrger|Bring a phone charger
+en_double|We have plenty of timme|We have plenty of time
+en_double|That's really sweeet of you|That's really sweet of you
+en_double|Any planns for Sunday?|Any plans for Sunday?
+en_double|Thanks for the hellp|Thanks for the help
+en_double|I'm done for todday|I'm done for today
+en_double|The shop closes at fivve|The shop closes at five
+en_double|Does that include breakkfast?|Does that include breakfast?
+en_double|you look tirred|you look tired
+en_double|I need a bigger bagg|I need a bigger bag
+en_double|Sorry about the noiise|Sorry about the noise
+en_double|Still looking for a paiir of jeans|Still looking for a pair of jeans
+en_double|His room is a messs|His room is a mess
+en_double|How's your momm doing?|How's your mom doing?
+en_double|Can you send the linnk?|Can you send the link?
+en_double|I found a spot by the dooor|I found a spot by the door
+en_double|Try it with lemmon|Try it with lemon
+en_double|my bad, I forgot the millk|my bad, I forgot the milk
+en_double|This one's a bit longger|This one's a bit longer
+en_double|It's in the blue follder|It's in the blue folder
+en_double|Did the clockks change?|Did the clocks change?
+en_double|I'll meet you at the gatte|I'll meet you at the gate
+en_double|The water is warrm|The water is warm
+en_double|I was about to ask the samme thing|I was about to ask the same thing
+en_layout|руддщ|hello
+en_layout|ерфтлы ф дще|thanks a lot
+en_layout|цруку фку нщг|where are you
+en_layout|ыгку|sure
+en_layout|пщщв тшпре|good night
+en_layout|ыщккн|sorry
+en_layout|тще нуе|not yet
+en_layout|сщьштп|coming
+en_layout|ыщгтвы пщщв|sounds good
+en_layout|цфше|wait
+en_layout|здуфыу сфдд ьу|please call me
+en_layout|куфвн|ready
+en_layout|рфззн ишкервфн|happy birthday
+en_layout|куфддн|really
+en_layout|туче цуул|next week
+en_layout|тщерштп|nothing
+en_layout|рфму агт|have fun
+en_layout|гтвукыещщв|understood
+en_layout|фдд пщщв|all good
+en_layout|цудсщьу|welcome
+en_layout|пшму ьу ф ьштгеу|give me a minute
+en_layout|зукаусе|perfect
+en_layout|ефлу сфку|take care
+en_layout|зкщифидн|probably
+en_layout|ыуу нщг ыщщт|see you soon
+en_layout|аштфддн|finally
+en_layout|тщ зкщидуь|no problem
+en_layout|ещьщккщц|tomorrow
+en_layout|црфе ешьу|what time
+en_layout|ину|bye
+en_multi|Are you coing to the patry tonight?|Are you coming to the party tonight?
+en_multi|We colud order piza|We could order pizza
+en_multi|What's the weaher like outisde?|What's the weather like outside?
+en_multi|Do you reemmber her nme?|Do you remember her name?
+en_multi|Thanks for maing me smlie|Thanks for making me smile
+en_multi|I left my jacekt in your ofice|I left my jacket in your office
+en_multi|How logn is your luch break?|How long is your lunch break?
+en_multi|I need to chck my scehdule|I need to check my schedule
+en_multi|Can you help me moev this tble?|Can you help me move this table?
+en_multi|She's stll at the groecry store|She's still at the grocery store
+en_multi|I thoyght you were sleping|I thought you were sleeping
+en_multi|Don't wory, I'll be thwre|Don't worry, I'll be there
+en_multi|We shoild talk about the buget|We should talk about the budget
+en_multi|There's a strnge noise in the garsge|There's a strange noise in the garage
+en_multi|Can I boreow your headhones?|Can I borrow your headphones?
+en_multi|I need a vaation after this werkend|I need a vacation after this weekend
+en_multi|The wesding was beatiful|The wedding was beautiful
+en_multi|I'll brng a bortle of wine|I'll bring a bottle of wine
+en_multi|Where did you lesve your bke?|Where did you leave your bike?
+en_multi|I have a buiness trip next monrh|I have a business trip next month
+en_multi|Can you telll me the prie?|Can you tell me the price?
+en_multi|I was hopng we could meeet today|I was hoping we could meet today
+en_multi|Try callling again toorrow|Try calling again tomorrow
+en_multi|My caera isn't workking|My camera isn't working
+en_multi|The kittchen looks so much biger now|The kitchen looks so much bigger now
+en_multi|Did you fiish that boook?|Did you finish that book?
+en_multi|Please sennd me your loction|Please send me your location
+en_multi|I have a qustion about the rentt|I have a question about the rent
+en_multi|Give me fivve more miutes|Give me five more minutes
+en_multi|My broher is in towwn|My brother is in town
+en_multi|Let's try the plsce on the conrer|Let's try the place on the corner
+en_multi|I can hadrly hesr you|I can hardly hear you
+en_multi|The picrure is a little blrury|The picture is a little blurry
+en_multi|Sorry I misesd your cakl|Sorry I missed your call
+en_multi|The kids want to warch a moive|The kids want to watch a movie
+en_multi|I boguht the wrong sixe|I bought the wrong size
+en_multi|I thonk I know the anwser|I think I know the answer
+en_multi|Let me knwo if you need anyrhing|Let me know if you need anything
+en_multi|Does this trsin go to the airoprt?|Does this train go to the airport?
+en_multi|We have a dotcor's appoontment at noon|We have a doctor's appointment at noon
+en_multi|Almmost done with pakcing|Almost done with packing
+en_multi|What tiem are you leavving?|What time are you leaving?
+en_multi|I want to leaarn how to coko|I want to learn how to cook
+en_multi|Are the winodws still opeen?|Are the windows still open?
+en_multi|Let's go for a wallk after dinenr|Let's go for a walk after dinner
+en_multi|Could you brign my glaasses?|Could you bring my glasses?
+en_multi|He's playying with the pupyp|He's playing with the puppy
+en_multi|The towles are in the bathrroom|The towels are in the bathroom
+en_multi|I just reaalized it's alerady dark|I just realized it's already dark
+en_multi|My paernts will pick us up lateer|My parents will pick us up later
+en_multi|Was it harrd to find a parjing spot?|Was it hard to find a parking spot?
+en_multi|The tivkets are so expeensive|The tickets are so expensive
+en_multi|I saved the lasst piece of caje for you|I saved the last piece of cake for you
+en_multi|How was your fiest day of schhool?|How was your first day of school?
+en_multi|Can you remmind me on Momday?|Can you remind me on Monday?
+en_multi|My phobe is in the other rooom|My phone is in the other room
+en_multi|I forggot to set the alsrm|I forgot to set the alarm
+en_multi|We saw a fanily of ducks at the parrk|We saw a family of ducks at the park
+en_multi|Is your sistter feeling berter?|Is your sister feeling better?
+en_multi|Thanks for druving me hoome|Thanks for driving me home
+en_chat|ok|
+en_chat|Sure thing|
+en_chat|Oh no|
+en_chat|I'm in|
+en_chat|what for?|
+en_chat|Love it!|
+en_chat|You too|
+en_chat|No way|
+en_chat|Sounds great|
+en_chat|Hold on|
+en_chat|Made it home|
+en_chat|did you eat yet?|
+en_chat|That was close|
+en_chat|Anyone up for a run?|
+en_chat|fine by me|
+en_chat|I hate being late|
+en_chat|Let me think|
+en_chat|I owe you one|
+en_chat|It's on me|
+en_chat|Is she okay?|
+en_chat|Great minds think alike|
+en_chat|We missed you!|
+en_chat|Keep me posted|
+en_chat|I'm on the bus|
+en_chat|Nice work|
+en_chat|can you hear me now|
+en_chat|You're the best|
+en_chat|I can wait|
+en_chat|Got any change?|
+en_chat|It was worth it|
+en_chat|Off to bed|
+en_chat|Found it|
+en_chat|Was that you?|
+en_chat|not my cup of tea|
+en_chat|My feet hurt|
+en_chat|Did it fit?|
+en_chat|Only if you want to|
+en_chat|Look who's here!|
+en_chat|So far so good|
+en_chat|I'd go with the red one|
+en_chat|I wish I could|
+en_chat|Where to next?|
+en_chat|No rush|
+en_chat|It's a long story|
+en_chat|Say hi to your dad|
+en_chat|Yes, both of them|
+en_chat|Send me a photo|
+en_chat|How's it going?|
+en_chat|I have to run|
+en_chat|That's on the other side of town|
+en_chat|A bit too sweet for me|
+en_chat|You made my day|
+en_chat|We got in for free|
+en_chat|No worries|
+en_chat|See you at six|
+en_chat|There goes my weekend|
+en_chat|I love this song|
+en_chat|got it, thanks|
+en_chat|Can you keep a secret?|
+en_chat|Time to go!|
+en_chat|Text me when you land|
+en_chat|Anyone need a lift?|
+en_chat|You can have mine|
+en_chat|let's not do that again|
+en_chat|His car is still here|
+en_chat|Not a chance|
+en_chat|Who else knows?|
+en_chat|Another one?|
+en_chat|All set|
+en_chat|The fridge is empty|
+en_chat|I guess so|
+en_chat|You were right|
+en_chat|Nice to meet you|
+en_chat|It just stopped raining|
+en_chat|Heard from her yet?|
+en_chat|Leave some for me|
+en_chat|What a day|
+en_chat|Don't be silly|
+en_chat|Is the coast clear?|
+en_chat|Thanks anyway|
+en_protected|Read README.md first|
+en_protected|example.net/help|
+en_protected|support@example.com|
+en_protected|npm run build|
+en_protected|Ctrl+Alt+Del|
+en_protected|D:\Projects\demo-app|
+en_protected|call getUserName()|
+en_protected|Send the .pdf|
+en_protected|git status|
+en_protected|Try 127.0.0.1:8000|
+en_protected|I use dark_mode|
+en_protected|Order ID A93-71|
+en_protected|data.json|
+en_protected|Please check line 412|
+en_protected|v1.0.0-beta.3|
+en_protected|The flag is --dry-run|
+en_protected|https://example.org/docs/api|
+en_protected|use 2 tbsp|
+en_protected|Meet at 10:30 AM|
+en_protected|Release notes in CHANGELOG.txt|
+en_protected|#weekend|
+en_protected|Room 12B|
+en_protected|Find @pixel_fish|
+en_protected|export FINAL=true|
+en_protected|Tag it QA-109|
+en_protected|192.0.2.1|
+en_protected|/home/demo/screenshots|
+en_protected|Add a <br> here|
+en_protected|Hit F11|
+en_protected|It says 404 Not Found|
+en_protected|Refer to section 2.1|
+en_protected|event_name = "tap"|
+en_protected|Cost is $8.99|
+en_protected|Use a 16:9 ratio|
+en_protected|Here's the file img_4402.jpg|
+en_protected|Check the /api/v2 route|
+en_protected|Enter UTC+3|
+en_protected|3.5 mm jack|
+en_protected|09/18/2027 works|
+en_protected|The color is #1a1b22|
+en_slang|hey|
+en_slang|yep|
+en_slang|nope|
+en_slang|lol|
+en_slang|omg|
+en_slang|brb|
+en_slang|ttyl|
+en_slang|lmao|
+en_slang|idk yet|
+en_slang|ikr|
+en_slang|y'all good?|
+en_slang|gonna be late|
+en_slang|wanna join?|
+en_slang|kinda tired|
+en_slang|gr8|
+en_slang|thx|
+en_slang|gg|
+en_slang|nah|
+en_slang|yikes|
+en_slang|same tbh|
+en_slang|heyyy|
+en_slang|lowkey love this|
+en_slang|gotta go|
+en_slang|ngl that hurt|
+en_slang|sup|
+en_slang|rn?|
+en_slang|np|
+en_slang|btw i'm here|
+en_slang|dunno|
+en_slang|afk for a bit|
+en_names|Ask Ben|
+en_names|Hi Mia!|
+en_names|Did you meet Zoey?|
+en_names|Sam's at work|
+en_names|Ava and Noah|
+en_names|I saw Max yesterday|
+en_names|Welcome to Boston|
+en_names|Happy birthday, Lily!|
+en_names|Jess, can you drive?|
+en_names|Our dog's name is Scout|
+en_names|Meet at King's Cross|
+en_names|I told Kate|
+en_names|Going to New York|
+en_names|Reading Terry Pratchett|
+en_names|Is Maya your cousin?|
+en_names|Say hello to Jack|
+en_names|Thanks, Jo|
+en_names|Nina|
+en_names|Dr Brown is in|
+en_names|Taylor sent it|
+en_names|I miss Paris|
+en_names|We watched Frozen|
+en_names|Buy it at Target|
+en_names|Lee will know|
+en_names|Is Austin far?|
+en_names|Ed and I can help|
+en_names|Tell Rose I'll call|
+en_names|Dublin in June|
+en_names|The Beatles|
+en_names|Can't wait to see Finn|
+en_mixed|Thanks, Маша|
+en_mixed|Let's order пельмени|
+en_mixed|How do you spell щука?|
+en_mixed|Got a message from Дима|
+en_mixed|Can we meet near Парк Победы?|
+en_mixed|What does уют mean?|
+en_mixed|I wrote привет|
+en_mixed|Good night, котик|
+en_mixed|Here's the word ёлка|
+en_mixed|My favorite dish is борщ|
+en_mixed|See you завтра|
+en_mixed|I love Балтика|
+en_mixed|Is that Антон?|
+en_mixed|Say да|
+en_mixed|Please translate «до встречи»|
+en_mixed|Try searching for Москва|
+en_mixed|Is кофе masculine?|
+en_mixed|New sticker from Лена|
+en_mixed|He calls me брат|
+en_mixed|Heading to Садовая|
+en_mixed|Use the button «Далее»|
+en_mixed|OK, спасибо!|

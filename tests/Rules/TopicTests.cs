@@ -28,6 +28,14 @@ internal static class TopicTests
 
         var editor = new CorrectionEngine();
         editor.ProtectedTerms.UnionWith(words);
+        foreach (string word in new[] { "квестами", "пайплайнах", "инференсом", "реакциями" })
+            Check(words.Contains(word), word);
+        foreach (string word in words)
+        {
+            string input = $"про {word} ";
+            Check(editor.AtCaret(input,input.Length) == null && editor.HintAt(input,input.Length) == null &&
+                editor.CorrectMessage("севодня "+input) == "сегодня "+input, input);
+        }
         foreach (string text in new[] { "откат до мержа ", "статус РОУТА ", "с редита ", "пару промптов " })
             Check(editor.AtCaret(text, text.Length) == null && editor.HintAt(text, text.Length) == null, text);
         Check(editor.CorrectMessage("после мержа севодня") == "после мержа сегодня", "nearby typo");

@@ -53,10 +53,10 @@ internal sealed class DesktopInput(nint local)
 
     public Field? Current(Preferences preferences) => Current(preferences, NativeField.Focus());
 
-    public static ChatTarget? ChatTargetFor(Preferences options, (nint Window, nint Control, uint Pid) focus)
+    public static ChatTarget? ChatTargetFor(Preferences options, (nint Window, nint Control, uint Pid) focus, bool manual=false)
     {
         var (window, control, pid) = focus;
-        if (!(options.ChatTyping || options.GeneralTyping) || !options.Automatic || window == 0 || control == 0 || pid == 0 ||
+        if (!(options.ChatTyping || options.GeneralTyping) || (!manual && !options.Automatic) || window == 0 || control == 0 || pid == 0 ||
             pid == Environment.ProcessId) return null;
         if (NativeField.Standard(control, out _)) return null;
         string type = NativeField.ClassName(window);

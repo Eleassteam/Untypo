@@ -3,22 +3,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.10/Untypo-Portable-0.7.0-preview.10-x64.zip">Portable</a> &nbsp;·&nbsp;
-  <a href="https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.10/Untypo-Browser-0.7.0-preview.10.zip">Chrome / Edge</a> &nbsp;·&nbsp;
   <a href="#установка"><img src="assets/windows.svg" height="32" alt="Windows x64"></a>&nbsp;
-  <a href="https://github.com/Eleassteam/Untypo/releases/tag/v0.7.0-preview.10"><img src="assets/tag.svg" height="32" alt="v0.7.0-preview.10"></a>&nbsp;
+  <a href="https://github.com/Eleassteam/Untypo/releases/tag/v0.9.0"><img src="assets/tag.svg" height="32" alt="v0.9.0"></a>&nbsp;
   <a href="LICENSE"><img src="assets/license.svg" height="32" alt="MIT"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.10/Untypo-Setup-0.7.0-preview.10-x64.exe"><img src="assets/download-ru.svg" alt="Скачать для Windows" width="328"></a>
+  <a href="https://github.com/Eleassteam/Untypo/releases/download/v0.9.0/Untypo-Setup-0.9.0-x64.exe"><img src="assets/download-ru.svg" alt="Скачать для Windows" width="328"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.10/Untypo-Portable-0.7.0-preview.10-x64.zip">Portable</a> &nbsp;·&nbsp;
-  <a href="https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.10/Untypo-Browser-0.7.0-preview.10.zip">Chrome / Edge</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Eleassteam/Untypo/releases/download/v0.9.0/Untypo-Portable-0.9.0-x64.zip">Portable</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Eleassteam/Untypo/releases/download/v0.9.0/Untypo-Browser-0.9.0.zip">Chrome / Edge</a> &nbsp;·&nbsp;
   <a href="#установка">Установка</a> &nbsp;·&nbsp;
-  <a href="RELEASE_NOTES.ru.md">Что нового</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Eleassteam/Untypo/releases/tag/v0.9.0">Что нового</a> &nbsp;·&nbsp;
+  <a href="#поддержать-untypo">Поддержать</a> &nbsp;·&nbsp;
   <a href="README.md">English</a>
 </p>
 
@@ -30,16 +29,31 @@ Untypo исправляет раскладку и опечатки при наб
 
 ![В черновике исправляются ghbdtn, севодня, руддщ и informtion](assets/typing-ru.gif)
 
-## Что нового в Preview.10
+## Что нового в 0.9.0
+
+**Проверка перед отправкой.** Untypo показывает исправления для всего сообщения или выделенного фрагмента. Вы сами выбираете, что изменить.
+
+На [независимом тесте из 650 вымышленных сообщений](docs/QA-0.9.0.md) автозамена исправила целиком **581 сообщение**. У Preview.10 получилось 434. Все 405 фраз без ошибок остались без изменений.
+
+- **В Windows** установщик теперь включает .NET 8 и умеет обновлять Portable с резервной копией.
+- **В Chrome и Edge** расширение 0.3.0 проверяет сообщение по `Alt + Shift + G` и учится отдельно на каждом сайте.
+
+### Как проверить сообщение
+
+Наберите `ghbdtn,как дела? Я думаю что севодня успею.` и нажмите **Ctrl + Alt + G**. Выберите, какие исправления применить. **Ctrl + Enter** подтверждает выбор, **Esc** закрывает проверку. Untypo ничего не отправляет.
+
+![Предпросмотр сообщения и выбор правок](docs/screenshots/ru/review-ru.png)
+
+В черновике и стандартных полях Windows можно применить правки сразу. В сложных редакторах скопируйте результат и вставьте вручную. [Первый запуск](docs/screenshots/ru/welcome-ru.png)
 
 | Личные подсказки | Тематические словари |
 | :--- | :--- |
 | ![Пример перестановки букв](docs/screenshots/ru/settings-profile-ru.png) | ![Выбор тем и своего списка слов](docs/screenshots/ru/settings-topics-ru.png) |
-| Часто меняете местами одни и те же буквы? Включите обучение в разделе **Словарь**. Похожие исправления поднимутся в подсказках. Автозамена останется прежней. | Включите «Разработка» и попробуйте `после мержа севодня`. Untypo сохранит `мержа` и исправит `севодня`. В теме «Интернет» защищены `редита` и `редиты`. |
+| Часто меняете местами одни и те же буквы? Включите обучение в разделе **Словарь**. Похожие исправления поднимутся в подсказках. Для автозамены частых перестановок есть отдельный переключатель. | Включите «Разработка» и попробуйте `после мержа севодня`. Untypo сохранит `мержа` и исправит `севодня`. В теме «Интернет» защищены `редита` и `редиты`. |
 
 Если слово осталось без правки, откройте [**Приложения → Почему пропущено?**](docs/screenshots/ru/diagnostic-ru.png). Здесь виден результат последней проверки в выбранном приложении. Текст сообщения в журнал не попадает.
 
-[Все изменения](RELEASE_NOTES.ru.md) · [Список тем](docs/TOPICS.ru.md) · [Результаты тестов и ограничения](docs/QA-preview.10.md)
+[Все изменения](RELEASE_NOTES.ru.md) · [Список тем](docs/TOPICS.ru.md) · [Результаты тестов и ограничения](docs/QA-0.9.0.md)
 
 ## Как это выглядит
 
@@ -58,7 +72,7 @@ Untypo исправляет раскладку и опечатки при наб
 | Черновик Untypo | Готов после первого запуска. |
 | Telegram Desktop и Discord | Включите нужный мессенджер в **Настройки → Приложения**. |
 | Стандартные поля Windows | На вкладке **Ввод** разрешите доступ к нужным процессам, например `notepad`. В полях Edit и RichEdit правка выполняется на месте. |
-| Браузеры | На вкладке **Приложения** включите редакторы на сайтах. Для отдельных сайтов выберите [расширение Chrome / Edge](https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.10/Untypo-Browser-0.7.0-preview.10.zip). |
+| Браузеры | На вкладке **Приложения** включите редакторы на сайтах. Для отдельных сайтов выберите [расширение Chrome / Edge](browser/README.md). |
 | Codex | Включите **Codex / ChatGPT** в разделе **Приложения**. Переключатель охватывает оба имени процесса. |
 | Другие редакторы | Включите **Остальные редакторы** на вкладке **Приложения**. Редактор должен предоставлять совместимое поле Windows или доступ к нему через UI Automation. |
 
@@ -66,9 +80,13 @@ Untypo исправляет раскладку и опечатки при наб
 
 ## Установка
 
-1. Для Windows x64 понадобится [**.NET 8 Desktop Runtime** для Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). Установите его, если он отсутствует.
-2. Закройте прежнюю версию через трей. [Скачайте установщик](https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.10/Untypo-Setup-0.7.0-preview.10-x64.exe) или [Portable](https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.10/Untypo-Portable-0.7.0-preview.10-x64.zip). Обе сборки **без цифровой подписи**. Перед запуском сверьте SHA-256 с [контрольными суммами](https://github.com/Eleassteam/Untypo/releases/download/v0.7.0-preview.10/SHA256SUMS.txt).
+1. Закройте предыдущую версию через трей. В комплект 0.9.0 уже входит .NET 8 для Windows x64. Чтобы перейти с Preview.10, запустите новый Setup вручную.
+2. Приложение и установщик **без цифровой подписи**. Сверьте SHA-256 скачанного файла с [контрольными суммами релиза](https://github.com/Eleassteam/Untypo/releases/download/v0.9.0/SHA256SUMS.txt).
 3. Запустите Setup или распакуйте Portable в новую папку и запустите `untypo.exe`. В трее выберите **Открыть черновик**.
+
+<p align="center"><img src="docs/screenshots/ru/setup-ru.png" width="480" alt="Установщик Untypo 0.9.0 для Windows"></p>
+
+**Обновление через Setup 0.9.0** · Если Untypo установлен, нажмите **Обновить до 0.9.0**. Если вы пользуетесь только Portable, нажмите **Обновить** под кнопкой установки и выберите `untypo.exe` из распакованной папки. Проверьте путь и версию перед подтверждением. Резервная копия останется в папке Portable рядом с приложением.
 
 **Только браузер** · Распакуйте отдельный архив расширения. Откройте `chrome://extensions` или `edge://extensions`, включите режим разработчика и нажмите **Загрузить распакованное расширение**. Выберите папку с `manifest.json`. На доверенном сайте нажмите значок расширения, выберите **Включить на этом сайте**, разрешите доступ и обновите вкладку. У расширения отдельные настройки и меню на русском и английском.
 
@@ -79,7 +97,7 @@ Untypo исправляет раскладку и опечатки при наб
 | Сочетание | Действие |
 | :--- | :--- |
 | `F7` | Проверить грамматику в черновике |
-| `Ctrl + Alt + G` | Проверить выделенный текст |
+| `Ctrl + Alt + G` | Проверить выделение или всё сообщение |
 | `Ctrl + E` | Открыть меню «Правка» в черновике |
 | `Ctrl + Alt + Пробел` | Открыть капсулу для выделения или нового текста |
 | `Ctrl + Alt + B` | Проверить текст из буфера |
@@ -87,6 +105,7 @@ Untypo исправляет раскладку и опечатки при наб
 | `Ctrl + Alt + J` | Сохранить выделение в карман |
 | `Ctrl + Alt + P` | Приостановить или возобновить работу |
 | `Ctrl + Enter` / `Ctrl + Shift + Enter` | Обработать текст / вставить или скопировать результат в капсуле |
+| `Alt + Shift + G` | Проверить сообщение в расширении 0.3.0 |
 | `Alt + Shift + Z` | Отменить правку в отдельном расширении браузера |
 
 Для работы вне черновика включите **Настройки → Ввод → Глобальные сочетания Ctrl + Alt**. Другая программа может уже использовать нужное сочетание.
@@ -103,9 +122,76 @@ Untypo исправляет раскладку и опечатки при наб
 
 ## Сборка и участие
 
-В Windows x64 с .NET 8 SDK выполните `dotnet msbuild package.proj -t:Package` из корня репозитория. Результат появится в `artifacts/0.7.0-preview.10/`. Словарь уже входит в проект.
+В Windows x64 с .NET 8 SDK выполните `dotnet msbuild package.proj -t:Package` из корня репозитория. Результат появится в `artifacts/0.9.0/`. Словарь уже входит в проект.
 
 [Сборка и тесты](docs/BUILD.md) · [Код проекта](docs/DEVELOPMENT.md) · [Участие](CONTRIBUTING.md) · [Сообщить об ошибке](https://github.com/Eleassteam/Untypo/issues/new/choose) · [Безопасность](SECURITY.md) · [История версий](CHANGELOG.md)
+
+## Поддержать Untypo
+
+Untypo бесплатен. Если хотите поддержать разработку, выберите монету и сеть. Скопируйте адрес кнопкой справа в блоке кода и сверьте его в кошельке. Для USDT есть два отдельных адреса — TRON и TON.
+
+<details>
+<summary><strong>Показать адреса для донатов</strong> · USDT, BTC, ETH, SOL, BNB, USDC, TRX, LTC</summary>
+
+**USDT** · TRON (TRC20)
+
+```text
+TUvrR9EFXuMLXDifhzg4jp6RhFv7a41SKN
+```
+
+**USDT** · The Open Network (TON)
+
+```text
+UQA4jVhdtefVvOvsfxUn1CE1BV5rzrQgexcMD9q4FHkPPYSY
+```
+
+**BTC** · Bitcoin (BTC)
+
+```text
+bc1qn9c755k8ywj35ml2yh23v3dmxqhwr0d02zflp8
+```
+
+**ETH** · Ethereum (ERC20)
+
+```text
+0xD5584CD127949D52d850205FFD5079D0EdB3A5Dd
+```
+
+**SOL** · Solana (SOL)
+
+```text
+E23sV5A9Y4VaE1jyEHoY9VkVvjaQ9bNA7f2qZGLb7yUR
+```
+
+**BNB** · BNB Smart Chain (BEP20)
+
+```text
+0xD5584CD127949D52d850205FFD5079D0EdB3A5Dd
+```
+
+**USDC** · Ethereum (ERC20)
+
+```text
+0xD5584CD127949D52d850205FFD5079D0EdB3A5Dd
+```
+
+**TRX** · TRON (TRC20)
+
+```text
+TUvrR9EFXuMLXDifhzg4jp6RhFv7a41SKN
+```
+
+**LTC** · Litecoin (LTC)
+
+```text
+ltc1qfvyy7kedan94ta36zsrdq9e4lv5r6cn9ffnnps
+```
+
+</details>
+
+В приложении эти же адреса доступны в разделе **Настройки → Сервис → О программе → Адреса для донатов**. Нажмите на строку, чтобы скопировать адрес.
+
+Помочь можно и без доната. Поставьте звезду на GitHub или [пришлите пример неудачной замены](https://github.com/Eleassteam/Untypo/issues/new/choose). Достаточно короткой вымышленной фразы и ожидаемого результата.
 
 ## Лицензия
 

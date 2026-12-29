@@ -5,7 +5,10 @@ namespace Untypo.Desktop;
 // Shared by the draft and the non-activating external suggestion window.
 internal sealed class HintCard : Control
 {
-    private string detail = "";
+    private string detail = "", label = "";
+    private readonly System.Windows.Forms.Timer reveal = new() { Interval=15 };
+    private long started;
+    private const int RevealMs=110;
     private bool multiple;
     private int hot = -1;
     private readonly Font primary = new("Segoe UI", 11F, FontStyle.Bold);
@@ -27,6 +30,16 @@ internal sealed class HintCard : Control
         TabStop = false;
         SetStyle(ControlStyles.Selectable, false);
         DoubleBuffered = true;
+        reveal.Tick+=(_,_)=>{
+            if(!Visible || Environment.TickCount64-started>=RevealMs) reveal.Stop();
+            Invalidate();
+        };
+        VisibleChanged+=(_,_)=>{
+            reveal.Stop();
+            if(!Visible || !System.Windows.SystemParameters.ClientAreaAnimation) return;
+            started=Environment.TickCount64;
+            reveal.Start();
+        };
         BackColor = Color.FromArgb(30,30,34);
         ForeColor = Color.FromArgb(245,245,248);
         Cursor = Cursors.Hand;
@@ -35,16 +48,18 @@ internal sealed class HintCard : Control
 
     private int D(int n) => LogicalToDeviceUnits(n);
 
-    internal void Present(Rectangle area, Point anchor, int lineHeight, string value, string note, bool next)
+    internal void Present(Rectangle area, Point anchor, int lineHeight, string value, string note, bool next, string? original=null)
     {
         multiple = next;
         hot = -1;
         Text = value;
         detail = note;
-        AccessibleName = value + ". " + note;
+        label=string.IsNullOrEmpty(original) || original==value ? value : original+"  →  "+value;
+        AccessibleName = label + ". " + note;
         tooltip.SetToolTip(this, AccessibleName);
-        int natural = TextRenderer.MeasureText(value, primary).Width + D(next ? 145 : 116);
+        int natural = TextRenderer.MeasureText(label, primary).Width + D(next ? 145 : 116);
         int w = Math.Min(area.Width, Math.Clamp(natural, D(314), D(480)));
+        if(natural>w) label=value;
         int h = D(71);
         int x = Math.Clamp(anchor.X - D(10), area.Left, area.Right - w);
         int y = anchor.Y + lineHeight + D(6);
@@ -69,6 +84,14 @@ internal sealed class HintCard : Control
         path.AddArc(x,y,d,d,0,90); path.AddArc(pad,y,d,d,90,90);
         path.CloseFigure();
         return path;
+    }
+
+    internal void Forget()
+    {
+        reveal.Stop();
+        label=detail=Text="";
+        AccessibleName="";
+        tooltip.SetToolTip(this,null);
     }
 
     private int Hit(int x) => x >= Width-D(35) ? 2 : multiple && x >= Width-D(67) ? 1 : 0;
@@ -99,7 +122,10 @@ internal sealed class HintCard : Control
         int right = Width - D(multiple ? 69 : 36);
         int key = External ? right : right-D(49);
         var muted = Color.FromArgb(181,181,193);
-        TextRenderer.DrawText(g,Text,primary,new Rectangle(D(15),D(7),key-D(22),D(27)),ForeColor,flags);
+        // Keep the click regions still. Only the label settles into place.
+        double progress=reveal.Enabled ? Math.Clamp((Environment.TickCount64-started)/(double)RevealMs,0,1) : 1;
+        int rise=(int)Math.Round(D(4)*Math.Pow(1-progress,3));
+        TextRenderer.DrawText(g,label,primary,new Rectangle(D(15),D(7)+rise,key-D(22),D(27)),ForeColor,flags);
         TextRenderer.DrawText(g,detail,caption,new Rectangle(D(15),D(35),right-D(20),D(24)),muted,flags);
         if (!External)
         {
@@ -120,7 +146,7 @@ internal sealed class HintCard : Control
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { primary.Dispose(); caption.Dispose(); tooltip.Dispose(); }
+        if (disposing) { reveal.Dispose(); primary.Dispose(); caption.Dispose(); tooltip.Dispose(); }
         base.Dispose(disposing);
     }
 }

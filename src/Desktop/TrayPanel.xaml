@@ -29,6 +29,15 @@
                 </ControlTemplate>
             </Setter.Value></Setter>
         </Style>
+        <Style x:Key="SupportButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#252528"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#38342E"/>
+                    <Setter Property="Foreground" Value="#FAEFDE"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="Key" TargetType="Border">
             <Setter Property="Background" Value="#1B1B1E"/>
             <Setter Property="BorderBrush" Value="#313135"/>

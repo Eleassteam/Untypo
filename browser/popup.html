@@ -29,6 +29,9 @@
   .topics { display:grid;grid-template-columns:1fr 1fr;gap:0 8px; }
   .pair { display:flex;gap:8px; }
   #lastCheck { font-size:13px; color:#c4c4cd; padding-left:10px; border-left:2px solid #555562; }
+  #reviewHelp { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  kbd { border-radius:5px; border:1px solid #505058; background:#222227; font:600 13px/1.5 "Segoe UI",system-ui,sans-serif; padding:2px 7px; }
+  kbd:empty { display:none }
   :focus-visible { outline:2px solid #d6d6e0;outline-offset:2px }
   #feedback { min-height: 1.5em; }
 </style>
@@ -38,6 +41,7 @@
 <button id="toggle" disabled>Включить на этом сайте</button>
 <p id="ownership"></p>
 <section id="controls" hidden>
+  <p id="reviewHelp"><span id="reviewTitle"></span><kbd id="reviewShortcut"></kbd></p>
   <p id="lastCheck"></p>
   <button id="undo" disabled>Отменить правку</button>
   <form id="options">
@@ -72,6 +76,8 @@
       <summary id="learnTitle"></summary>
       <label><input id="learn" type="checkbox"> <span id="learnEnable"></span></label>
       <small id="learnInfo"></small>
+      <label><input id="personalAuto" type="checkbox" disabled aria-describedby="autoInfo"> <span id="autoEnable"></span></label>
+      <small id="autoInfo"></small>
       <p id="patternCount"></p>
       <button type="button" id="resetLearn"></button>
     </details>

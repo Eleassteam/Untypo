@@ -1,0 +1,1055 @@
+en_slang|gotta run|
+ru_drop|на обртном пути заеду|на обратном пути заеду
+en_chat|can you turn on the fan|
+ru_protected|встречаемся 17.06.2028|
+ru_chat|они буквально только что ушли|
+ru_swap|на светофоре поверни напарво|на светофоре поверни направо
+en_chat|not a problem|
+ru_multi|броисл ключи в кармна пальто|бросил ключи в карман пальто
+en_swap|tell him happy birthady from me|tell him happy birthday from me
+ru_slang|не парься|
+en_swap|I just walked past your offcie|I just walked past your office
+en_chat|of course I do|
+en_slang|lmao same|
+ru_swap|у неё отпуск в сенятбре|у неё отпуск в сентябре
+ru_drop|Проверь адрес доствки, пожалуйста|Проверь адрес доставки, пожалуйста
+en_chat|I could use a nap|
+ru_drop|не верю своим глаам|не верю своим глазам
+en_slang|sus|
+en_multi|our doggs were barikng all night|our dogs were barking all night
+en_multi|I'm so tirred I can baely keep my eyes open|I'm so tired I can barely keep my eyes open
+ru_swap|сама не поянла, что произошло|сама не поняла, что произошло
+en_drop|go throgh the blue door|go through the blue door
+ru_chat|а я в другом конце зала|
+ru_protected|версия 4.0.1-rc.2|
+ru_protected|обнови demo-v1.5.zip|
+ru_multi|поможешь ввбрать цвеет?|поможешь выбрать цвет?
+ru_drop|пакет оставь на кухе|пакет оставь на кухне
+en_mixed|I can see the Отмена button|
+ru_protected|смотри в userID|
+en_drop|that was faser than I thought|that was faster than I thought
+ru_drop|на этой неделе без тренровки|на этой неделе без тренировки
+en_near|the radio is too lous|the radio is too loud
+en_names|I miss Sydney|
+ru_layout|jnkbxyj|отлично
+ru_near|метро уже закоыто?|метро уже закрыто?
+en_names|Jules and Robin|
+ru_mixed|включи Bluetooth|
+en_double|not for saale|not for sale
+en_names|saw Max today|
+ru_swap|по доргое купил арбуз|по дороге купил арбуз
+ru_swap|как сдаил экзамен?|как сдали экзамен?
+en_layout|куфвн|ready
+ru_chat|как у вас принято?|
+ru_swap|а ты поминшь пароль?|а ты помнишь пароль?
+ru_swap|они ещё не уеахли|они ещё не уехали
+ru_layout|xtv pfyzn|чем занят
+en_near|that'll be a fubny story|that'll be a funny story
+ru_layout|crbym ccskre|скинь ссылку
+ru_drop|где можно вять сдачу?|где можно взять сдачу?
+en_chat|Not quite what I had in mind.|
+ru_near|это единственный ваоиант|это единственный вариант
+ru_multi|тебн в какйо вагон?|тебе в какой вагон?
+en_near|can't get the printwr to work|can't get the printer to work
+en_swap|can you come a little eariler?|can you come a little earlier?
+ru_swap|не хваатет одной детали|не хватает одной детали
+ru_double|давай в суббботу|давай в субботу
+en_layout|ыутв ше|send it
+ru_chat|а я думал, вы вместе|
+en_protected|C:\Users\Demo\Notes|
+ru_near|ушла на обнд|ушла на обед
+ru_double|кто отвеччает за билеты?|кто отвечает за билеты?
+ru_names|Илья предупредил?|
+ru_drop|отправила в корину|отправила в корзину
+en_drop|that makes it so much eaier|that makes it so much easier
+ru_multi|спаибо, я сама справллюсь|спасибо, я сама справлюсь
+en_names|lunch with Daisy|
+ru_swap|напротив главонго входа стоит скамейка|напротив главного входа стоит скамейка
+ru_drop|дуака валяю|дурака валяю
+en_multi|exctly what I was thinling|exactly what I was thinking
+en_swap|last night was amaizng|last night was amazing
+ru_swap|выглядит зодрово|выглядит здорово
+en_multi|my phone ran out of stotage againn|my phone ran out of storage again
+ru_protected|закрыть задачу #141|
+en_protected|search for user_name|
+en_double|we can try the otheer entrance|we can try the other entrance
+en_swap|oh that's so colo|oh that's so cool
+en_mixed|do you have PayPal?|
+en_mixed|thanks for the GIF|
+en_drop|no school tomrrow!|no school tomorrow!
+en_protected|do not change maxSize|
+ru_multi|слева от въода буддет терминал|слева от входа будет терминал
+ru_mixed|главное нажать Save|
+en_mixed|let's play Minecraft|
+ru_protected|код 71-КР-09|
+en_names|talk to Grace|
+ru_chat|всё прошло спокойно|
+ru_double|вездде пробки|везде пробки
+ru_slang|кто в дисе сидит|
+en_mixed|she said нет|
+ru_near|поездка получилась дешевде, чем я думал|поездка получилась дешевле, чем я думал
+en_near|I can't fibd the spare keys|I can't find the spare keys
+en_near|that looks dekicious|that looks delicious
+en_chat|you're welcome|
+ru_double|зачем убррал?|зачем убрал?
+ru_swap|это в кноце улицы|это в конце улицы
+ru_multi|можем остаьтся ещё на нежелю|можем остаться ещё на неделю
+en_drop|check the top draer|check the top drawer
+en_slang|tbh I'd go|
+ru_names|Воронеж|
+en_drop|just one more mnute|just one more minute
+ru_swap|присматирваю новый телефон|присматриваю новый телефон
+en_swap|don't spoli it|don't spoil it
+ru_swap|нравитяс?|нравится?
+en_protected|delivery code GH04|
+en_swap|I think I left the ovne on|I think I left the oven on
+ru_chat|не могу сейчас говорить|
+ru_near|дай згать, если они придут|дай знать, если они придут
+en_drop|had a lovely evenng|had a lovely evening
+ru_drop|скаи честно|скажи честно
+ru_chat|поменяли местами|
+en_protected|/status check|
+ru_double|как ты умуддрился?|как ты умудрился?
+en_near|how do I pau for this?|how do I pay for this?
+en_swap|are you free this weeeknd?|are you free this weekend?
+en_layout|здуфыу цфше|please wait
+ru_swap|а ты можшеь завтра пораньше?|а ты можешь завтра пораньше?
+en_layout|ифсл рщьу|back home
+en_swap|you should be able to see the entarnce|you should be able to see the entrance
+en_near|almost dobe with this|almost done with this
+ru_drop|ой, там заптая нужна|ой, там запятая нужна
+ru_slang|спс, выручил|
+en_protected|backup.sql|
+ru_multi|срочно нужен спеицалист по ремнту|срочно нужен специалист по ремонту
+ru_layout|z ghj lheujt|я про другое
+ru_chat|по десять с каждого|
+ru_drop|тогда я открю окно|тогда я открою окно
+ru_layout|njkmrj ghjcyekcz|только проснулся
+en_swap|tell me when to stpo|tell me when to stop
+en_mixed|how do you say пока?|
+ru_mixed|как тебе Windows?|
+en_drop|there's a spder in the bath|there's a spider in the bath
+en_swap|get well oson|get well soon
+en_multi|I'll meet you after my apointment on Frifay|I'll meet you after my appointment on Friday
+ru_protected|Дай код B7K9|
+ru_protected|скопируй ERR_TIMEOUT|
+ru_names|в сторону Ярославля|
+en_swap|wait until you see the fianl version|wait until you see the final version
+en_chat|that sounds like him|
+ru_swap|не знюа, как поблагодарить|не знаю, как поблагодарить
+en_slang|yesss|
+en_mixed|my first 5K|
+ru_layout|gkfys yf pfdnhf|планы на завтра
+en_swap|enjoy your holiady!|enjoy your holiday!
+en_chat|wasn't expecting that|
+en_chat|I don't have it with me|
+ru_mixed|закончил курс по Python|
+ru_drop|не стоит перживать|не стоит переживать
+en_double|thaank you so much|thank you so much
+ru_names|Рыжик опять спит|
+en_drop|same as last time, I guss|same as last time, I guess
+ru_swap|надо ещё проеврить звук|надо ещё проверить звук
+en_chat|it's my day off|
+ru_protected|промокод ЛЕТО2028|
+en_multi|did he say anyyhing about the mney?|did he say anything about the money?
+en_protected|let foo = true|
+ru_mixed|мой старый ThinkPad|
+ru_swap|возьми с собой бутлыку воды|возьми с собой бутылку воды
+en_drop|how much was the repir?|how much was the repair?
+en_swap|still at the airprot|still at the airport
+ru_chat|Только давай без спойлеров.|
+ru_drop|позвни, как доедешь|позвони, как доедешь
+ru_multi|надо поностью поменять расписаине|надо полностью поменять расписание
+ru_protected|/привет|
+en_drop|same thing hapened to me|same thing happened to me
+en_chat|you go first|
+ru_chat|на пять минут|
+en_swap|we're having pizza for lunhc|we're having pizza for lunch
+en_drop|can I borrow your charer?|can I borrow your charger?
+en_swap|I can never find the setitngs|I can never find the settings
+en_names|Sam has the spare key|
+en_drop|they're briging the dog|they're bringing the dog
+en_layout|цудсщьу|welcome
+ru_layout|yf vtcnt|на месте
+en_protected|room A40|
+en_layout|сщьштп тщц|coming now
+en_protected|item no. 987|
+en_drop|I'll be out of twn until Friday|I'll be out of town until Friday
+ru_double|сначчала чай|сначала чай
+ru_chat|жду на кухне|
+ru_names|передай Лизе|
+en_layout|дуе ьу лтщц|let me know
+en_chat|I wouldn't worry|
+en_slang|yup|
+ru_protected|#тестовыйЧат|
+ru_multi|надесюь, ты запоммнил поворот|надеюсь, ты запомнил поворот
+en_drop|got your mesage|got your message
+en_names|for Alex|
+ru_swap|тётя просила купиьт хлеб|тётя просила купить хлеб
+en_protected|the ID is X-02-42|
+ru_multi|я вобще не слыщу, повтори|я вообще не слышу, повтори
+en_names|it's Noah|
+en_swap|please open the curatins|please open the curtains
+en_multi|nice to fianlly meet you in peron|nice to finally meet you in person
+ru_drop|успела толко на конец|успела только на конец
+ru_slang|отпад|
+en_chat|he just got here|
+en_slang|no worries mate|
+en_slang|pls don't|
+ru_drop|выхжу через пять|выхожу через пять
+en_drop|bought you a preent|bought you a present
+ru_drop|ты спрсил про меня?|ты спросил про меня?
+ru_layout|vj;yj djghjc|можно вопрос
+ru_mixed|время по UTC|
+ru_slang|лол, сработало|
+ru_mixed|покажи свой desktop|
+en_multi|hopng for better weater|hoping for better weather
+en_swap|he's so exctied|he's so excited
+en_layout|ефдл дфеук|talk later
+en_multi|we only have enoigh for three peole|we only have enough for three people
+en_multi|you have to take the seond exit after the brigde|you have to take the second exit after the bridge
+ru_multi|без очеов ничего не виуж|без очков ничего не вижу
+en_double|it was worth the waait|it was worth the wait
+en_names|my cousin Finn|
+en_double|they're almmost here|they're almost here
+en_swap|do we have any clena sheets?|do we have any clean sheets?
+en_chat|someone's at the door|
+en_names|ask Dylan|
+en_names|we'll ask Claire|
+ru_multi|велосиепд оставил ряом с подъездом|велосипед оставил рядом с подъездом
+en_drop|you'll love the firt episode|you'll love the first episode
+ru_names|Света за рулём|
+ru_swap|собарние перенесли на среду|собрание перенесли на среду
+en_mixed|wanna join on PS5|
+en_drop|found a parkig space|found a parking space
+en_names|meet Tom by the exit|
+en_swap|perfect timnig|perfect timing
+ru_swap|у меня потча с телефона не открывается|у меня почта с телефона не открывается
+ru_slang|я пас|
+en_multi|we should probsbly bring a jacekt|we should probably bring a jacket
+en_drop|it keeps askng for an update|it keeps asking for an update
+ru_drop|здорово, что все пршли|здорово, что все пришли
+en_drop|how did the intrview go?|how did the interview go?
+ru_slang|мне норм|
+ru_drop|бабушка переаёт привет|бабушка передаёт привет
+ru_near|я давно хотела сппосить|я давно хотела спросить
+en_near|do you know his ladt name?|do you know his last name?
+ru_mixed|пароль от Wi-Fi|
+ru_swap|когда ждать резултьат?|когда ждать результат?
+ru_swap|забыл дома науншики|забыл дома наушники
+ru_swap|место под солнецм|место под солнцем
+ru_mixed|в PDF можно?|
+ru_protected|код региона RU-MOW|
+en_swap|can't make it tongiht, sorry|can't make it tonight, sorry
+ru_layout|jnghfdbk|отправил
+ru_mixed|я на macOS|
+ru_chat|в котором часу?|
+ru_chat|без разницы|
+ru_double|дажее смешно|даже смешно
+en_multi|check the draewr under the miror|check the drawer under the mirror
+ru_chat|оно тебе надо?|
+en_chat|not as bad as last year|
+en_near|my sister is having a bavy|my sister is having a baby
+ru_slang|жиза|
+ru_protected|введи Ctrl+Alt+M|
+ru_swap|поехали на дауч|поехали на дачу
+en_slang|meh|
+en_slang|k thx|
+en_near|she finally said yws!|she finally said yes!
+en_chat|we'll see how it goes|
+ru_names|Оля, не забудь|
+en_chat|what's the plan for tonight?|
+ru_slang|ну лааадно|
+en_multi|I was listning to that song on the rdio|I was listening to that song on the radio
+en_protected|/data/demo/info.json|
+ru_near|нужна твоя прдпись|нужна твоя подпись
+en_near|can we botrow your car?|can we borrow your car?
+en_mixed|check your Telegram|
+en_double|are you suree that's yours?|are you sure that's yours?
+ru_drop|нет горчей воды|нет горячей воды
+ru_slang|плюсую|
+en_drop|send me the oriinal photo|send me the original photo
+ru_multi|как праильно произнлсится это слово?|как правильно произносится это слово?
+en_drop|the weather looks aful|the weather looks awful
+ru_mixed|скинь QR|
+ru_chat|те же самые|
+en_layout|пкуфе ощи|great job
+en_drop|what happened to your jacet?|what happened to your jacket?
+ru_swap|её только что приянли на работу|её только что приняли на работу
+ru_near|я вчера до похдней ночи смотрел сериал|я вчера до поздней ночи смотрел сериал
+en_layout|рфззн ишкервфн|happy birthday
+en_mixed|the NVIDIA driver|
+en_mixed|I'll try the beta on iOS|
+en_drop|where's the remoe?|where's the remote?
+ru_double|точчно не надо|точно не надо
+ru_multi|вот тепеерь мне всё поянтно|вот теперь мне всё понятно
+ru_chat|пусть ведёт он|
+en_near|tastes a bit sakty|tastes a bit salty
+en_protected|run npm test|
+ru_near|какая у вас пошода?|какая у вас погода?
+en_swap|do you want any more cfofee?|do you want any more coffee?
+en_names|Ted was early|
+en_multi|the new cliennt wants to see the reprt|the new client wants to see the report
+en_swap|at least we treid|at least we tried
+ru_swap|Ребят, поомгите передвинуть шкаф.|Ребят, помогите передвинуть шкаф.
+ru_swap|слшуай, я забыл пополнить счёт|слушай, я забыл пополнить счёт
+ru_near|здесь очеоедь огромная|здесь очередь огромная
+ru_multi|в кадре остася чей-то палце|в кадре остался чей-то палец
+en_slang|the vibes|
+en_slang|u around|
+en_protected|place order A1059-N|
+ru_swap|пригоотвлю ужин|приготовлю ужин
+ru_double|не увиддел сообщение|не увидел сообщение
+ru_near|тут совчем нет места|тут совсем нет места
+en_near|she's the one in the red swester|she's the one in the red sweater
+ru_slang|да неее|
+en_mixed|copy the text after Пример|
+ru_layout|gjlj;lb ytvyjuj|подожди немного
+en_chat|made it just in time|
+en_layout|рфму агт|have fun
+ru_protected|открой https://example.org/proba|
+ru_slang|чёт грустно стало|
+ru_protected|скинь @blue_bird|
+en_swap|you should get an email shotrly|you should get an email shortly
+en_chat|doing my best|
+ru_swap|вдвоём порще|вдвоём проще
+ru_near|пойду за продцктами|пойду за продуктами
+ru_mixed|написал в Discord|
+en_mixed|what does чай mean?|
+ru_layout|,ele gjp;t|буду позже
+en_multi|might be a litlte cold for a swimm|might be a little cold for a swim
+en_multi|please let me knw when you're readdy to order|please let me know when you're ready to order
+en_protected|ping @teh_bot|
+ru_names|Антон и Катя|
+ru_chat|скинь координаты|
+en_drop|souds like fun|sounds like fun
+ru_drop|сидим в кафе у фонана|сидим в кафе у фонтана
+ru_drop|всё в пордке|всё в порядке
+ru_chat|Было приятно познакомиться!|
+ru_near|передай ему мой нлмер|передай ему мой номер
+en_swap|is there a cheaepr option?|is there a cheaper option?
+ru_protected|в файле проект.cs|
+ru_multi|в этом кпфе есть завтарки до обеда|в этом кафе есть завтраки до обеда
+en_multi|I think you left your glases on the trani|I think you left your glasses on the train
+ru_multi|слышшь, как громко играеет музыка?|слышишь, как громко играет музыка?
+ru_drop|очень сиьный ветер|очень сильный ветер
+en_slang|idk yet|
+ru_protected|созвон в 16:45|
+ru_mixed|камера Full HD|
+en_multi|I can't belive I did that twoce|I can't believe I did that twice
+en_swap|ask him for the deatils|ask him for the details
+en_near|it's your turn to copk|it's your turn to cook
+ru_near|кто бужет вести собрание?|кто будет вести собрание?
+en_multi|are you reday to leaev?|are you ready to leave?
+ru_double|перевведу тебе вечером|переведу тебе вечером
+ru_double|краснный закончился|красный закончился
+ru_chat|классный вид с балкона|
+ru_chat|не за что!|
+ru_drop|напомни мне кпить батарейки|напомни мне купить батарейки
+en_drop|put it on the kitchn table|put it on the kitchen table
+ru_drop|у кого есть правльный ответ?|у кого есть правильный ответ?
+ru_near|подожду до втррника|подожду до вторника
+ru_drop|он всегда так отвчает?|он всегда так отвечает?
+ru_near|саокойной ночи!|спокойной ночи!
+ru_double|смотрии, что получилось|смотри, что получилось
+en_protected|T-800|
+en_multi|just heard the fire alam upstaairs|just heard the fire alarm upstairs
+ru_near|попроси его прислать ыайл|попроси его прислать файл
+ru_layout|cgfcb,j pf e;by|спасибо за ужин
+ru_multi|в следдующий раз предурпеди заранее|в следующий раз предупреди заранее
+ru_multi|захвати по допоге пачку моллока|захвати по дороге пачку молока
+en_multi|just gonig to get some groceies|just going to get some groceries
+ru_chat|суббота у меня занята|
+en_names|Ms Baker|
+en_swap|can you hear the mvoie from upstairs?|can you hear the movie from upstairs?
+en_names|I told Pete|
+en_multi|I think she wanst to talk to you alne|I think she wants to talk to you alone
+en_swap|fine, you wni|fine, you win
+en_drop|any chane you could cover my shift?|any chance you could cover my shift?
+en_swap|Who's that in the backgruond?|Who's that in the background?
+ru_drop|решения пка нет|решения пока нет
+ru_drop|давай обудим без него|давай обсудим без него
+ru_multi|слышал, что на выхдных обещают снге|слышал, что на выходных обещают снег
+en_double|we madde it just in time|we made it just in time
+en_chat|I've got a spare|
+en_swap|sorry, wrong phoen|sorry, wrong phone
+ru_protected|/status@demo_bot|
+ru_protected|ищи по тегу #разбор|
+ru_drop|билты у тебя?|билеты у тебя?
+en_drop|already tried caling twice|already tried calling twice
+en_mixed|please mute the TV|
+en_slang|gonna pass|
+ru_multi|не нашла ничеог подхдящего|не нашла ничего подходящего
+en_layout|ьщктштп|morning
+ru_multi|у вас тоже проал интерет?|у вас тоже пропал интернет?
+ru_drop|деньги верну послезвтра|деньги верну послезавтра
+en_slang|booo|
+ru_multi|на новую кухгю стол не помместится|на новую кухню стол не поместится
+en_slang|kinda tired|
+ru_double|картту нашла!|карту нашла!
+ru_chat|осторожно, чай горячий|
+ru_near|можешь повтррить вопрос?|можешь повторить вопрос?
+ru_swap|здесь можно оплаитть картой?|здесь можно оплатить картой?
+en_chat|I'll check with her|
+ru_chat|на улице уже темнеет|
+ru_chat|зато успели|
+en_swap|a little more to the letf|a little more to the left
+en_chat|after you|
+en_mixed|when does the BBQ start?|
+ru_multi|странно, почеу не открыается дверь|странно, почему не открывается дверь
+ru_drop|чеез час буду свободен|через час буду свободен
+en_slang|rofl|
+en_chat|no, the other one|
+ru_slang|топчик|
+en_swap|always wanted to try srufing|always wanted to try surfing
+en_swap|let me fill up the waetr bottle|let me fill up the water bottle
+en_drop|nothing to wory about|nothing to worry about
+ru_slang|зашло 🔥|
+ru_protected|из папки ./temp/report|
+ru_multi|кто превым придёт, тот и заниает очередь|кто первым придёт, тот и занимает очередь
+en_chat|is this yours?|
+ru_near|открой двепь|открой дверь
+en_protected|server 198.51.100.23|
+ru_swap|всем хоршоих выходных!|всем хороших выходных!
+en_drop|I miss the beah|I miss the beach
+ru_drop|громкость убвь немного|громкость убавь немного
+ru_double|я никудда не тороплюсь|я никуда не тороплюсь
+en_chat|leave the lights on|
+ru_names|заеду к Руслану|
+en_near|we should leave before the storn|we should leave before the storm
+ru_double|адррес тот же?|адрес тот же?
+en_slang|can't rn|
+ru_double|он подннялся к нам|он поднялся к нам
+ru_drop|на улице темо, не вижу номер|на улице темно, не вижу номер
+en_drop|flat batery again|flat battery again
+en_protected|tag it v2.0.0|
+ru_names|Борис на месте|
+ru_mixed|обсудим в Slack|
+ru_layout|[jhjij|хорошо
+ru_multi|покуапй, по такой цеге нигде не видел|покупай, по такой цене нигде не видел
+ru_layout|cgbim|спишь
+ru_drop|мы это уже прохдили|мы это уже проходили
+ru_protected|см. ReadMe_01.md|
+en_drop|take your time with the drawngs|take your time with the drawings
+ru_swap|оечнь смешно|очень смешно
+en_near|who's coming to the gane?|who's coming to the game?
+ru_mixed|нужен переходник USB-C|
+ru_protected|оставь 50%|
+ru_names|Марьяна, ты рядом?|
+ru_layout|ctqxfc dsqle|сейчас выйду
+en_slang|nah I'm good|
+ru_near|я пончтия не имею|я понятия не имею
+ru_swap|у такси друогй номер|у такси другой номер
+ru_drop|услышал то же самое в ноостях|услышал то же самое в новостях
+ru_swap|как тебе мой подаорк?|как тебе мой подарок?
+ru_swap|найди мой рюказк|найди мой рюкзак
+en_near|I left it on your desl|I left it on your desk
+en_multi|I only just notticed you changed your proifle|I only just noticed you changed your profile
+en_double|he's looking for a new aparrtment|he's looking for a new apartment
+ru_slang|хз, не смотрел|
+en_multi|they didn't have my sie in blck|they didn't have my size in black
+ru_multi|отыскал твои науники в стаорй сумке|отыскал твои наушники в старой сумке
+ru_names|на улице Чехова|
+ru_slang|афк две минуты|
+ru_multi|Возми сменную обвуь, в зале грязно.|Возьми сменную обувь, в зале грязно.
+ru_mixed|видел твой pull request|
+ru_chat|такое тоже бывает|
+en_near|can't beloeve we made it|can't believe we made it
+en_near|are you stilk awake?|are you still awake?
+en_drop|hang on, I'm driing|hang on, I'm driving
+ru_names|Дима всё знает|
+ru_near|подцмай ещё|подумай ещё
+en_near|price wrnt up again|price went up again
+en_double|need help with the launddry?|need help with the laundry?
+en_slang|gotcha|
+en_drop|we don't need that muh|we don't need that much
+en_swap|I'm in a meeitng|I'm in a meeting
+ru_near|они почти доеъали|они почти доехали
+en_protected|UTF-8 only|
+ru_layout|e vtyz dc` hf,jnftn|у меня всё работает
+en_layout|иу кшпре ифсл|be right back
+ru_swap|тебя вообще слшыно?|тебя вообще слышно?
+en_chat|my bad|
+en_drop|you look a lot like your broher|you look a lot like your brother
+ru_slang|залип на час|
+ru_names|я у Марины|
+en_drop|where are my other glases|where are my other glasses
+ru_drop|жду водтеля|жду водителя
+en_mixed|copy Файл into the box|
+en_drop|any luck with the passord?|any luck with the password?
+en_near|what did they seeve?|what did they serve?
+ru_slang|блин, как же круто|
+en_chat|it's been a while|
+en_drop|try it agin|try it again
+ru_chat|За городом идёт снег.|
+ru_multi|ты не знашь, где моя сняя рубашка?|ты не знаешь, где моя синяя рубашка?
+ru_chat|в город пока не еду|
+en_swap|yes, that worsk for me|yes, that works for me
+ru_drop|второй подъзд справа|второй подъезд справа
+ru_swap|плохо лоивт сеть|плохо ловит сеть
+en_chat|straight ahead|
+en_drop|what's for dnner|what's for dinner
+en_protected|see issue #712|
+ru_swap|закажи кфое, я подойду|закажи кофе, я подойду
+en_near|it's the brown buulding on your right|it's the brown building on your right
+ru_protected|пример var x = 42|
+en_slang|wait whatttt|
+ru_layout|lfdfq dtxthjv|давай вечером
+en_swap|I'm not a morning perosn|I'm not a morning person
+ru_mixed|через API проще|
+en_mixed|use the HDMI cable|
+en_multi|it's right beisde the coffre shop|it's right beside the coffee shop
+ru_swap|аккуранто, там ступенька|аккуратно, там ступенька
+ru_multi|я как раз набиррал твой ноемр|я как раз набирал твой номер
+ru_double|я уже соббираюсь|я уже собираюсь
+ru_drop|а я так и не полчил перевод|а я так и не получил перевод
+en_protected|status 403|
+ru_drop|даже не предтавляю, сколько это стоит|даже не представляю, сколько это стоит
+en_drop|did you read the intructions?|did you read the instructions?
+en_chat|how does it fit?|
+ru_slang|щас отвечу|
+ru_near|прищли мне запись занятия|пришли мне запись занятия
+ru_layout|gthtpdjy.|перезвоню
+ru_swap|позед задерживается на сорок минут|поезд задерживается на сорок минут
+en_names|what about Bristol?|
+en_multi|it's going to be hard to keep this a secert until Christmmas|it's going to be hard to keep this a secret until Christmas
+ru_drop|собираюсь покрмить кота и спать|собираюсь покормить кота и спать
+ru_mixed|открыл в Firefox|
+en_drop|meet us outide when you finish|meet us outside when you finish
+ru_near|я бы с удлвольствием|я бы с удовольствием
+en_near|you can pick either cokor|you can pick either color
+en_swap|look behind the couhc|look behind the couch
+ru_slang|ну такое|
+en_drop|wih you were here|wish you were here
+en_names|waiting for Zack|
+ru_multi|мы уже встреачлись на дне рожддения|мы уже встречались на дне рождения
+ru_mixed|мы в Zoom через пять минут|
+ru_chat|ну и дела|
+ru_slang|огооо!|
+en_drop|let's move this to the group cht|let's move this to the group chat
+en_drop|I can pick you up after luch|I can pick you up after lunch
+en_protected|the file is teh.jpg|
+ru_names|Екатеринбург сегодня|
+ru_multi|ела сеогдня первый раз в три чааса|ела сегодня первый раз в три часа
+ru_swap|выход на перывй путь|выход на первый путь
+en_multi|we're on the lasst train out of the ciyy|we're on the last train out of the city
+en_chat|we can leave whenever|
+en_chat|remind me later|
+ru_swap|сразу псоле школы|сразу после школы
+ru_swap|у нас одна команта свободна|у нас одна комната свободна
+en_chat|I'm at the front|
+en_drop|let me check the addrss|let me check the address
+en_protected|switch to dev-2028|
+en_chat|forgot to mention it|
+en_slang|did u see that|
+en_swap|want me to book a romo?|want me to book a room?
+ru_near|занятие завтра по расптсанию|занятие завтра по расписанию
+en_swap|we're still waiting for the ladnlord|we're still waiting for the landlord
+ru_chat|взял два на всякий случай|
+en_swap|same here, I keep getting an errro|same here, I keep getting an error
+en_double|I need a brreak|I need a break
+ru_layout|kflyj|ладно
+en_layout|фдьщые рщьу|almost home
+ru_names|встретимся у Саши|
+ru_mixed|фото с iPhone|
+en_protected|select Ctrl+Shift+V|
+en_double|see you at practtice|see you at practice
+en_near|let's get some fresh aur|let's get some fresh air
+ru_multi|позд ушёл без нас, ждём слеудющий|поезд ушёл без нас, ждём следующий
+ru_drop|пока грузтся|пока грузится
+ru_layout|xnj lfkmit|что дальше
+en_swap|she wants us to buy a round tabel|she wants us to buy a round table
+en_protected|#GameNight|
+ru_slang|с тебя мем|
+en_swap|we've got good seats in the mdidle|we've got good seats in the middle
+ru_slang|ты в тг?|
+en_double|on my waay|on my way
+ru_chat|наверное, зря|
+en_slang|it's all good lol|
+en_layout|ьуыыфпу ьу|message me
+en_layout|цруку фку нщг|where are you
+ru_protected|C:\Demo\Temp\Тест.txt|
+en_chat|you're right|
+en_protected|answer=42|
+en_double|you've got the wronng size|you've got the wrong size
+ru_chat|не сказала бы|
+en_drop|I'm sure you'll find somehing|I'm sure you'll find something
+en_chat|fine by me|
+en_drop|Is this the riht platform?|Is this the right platform?
+en_near|something's wtong with my laptop|something's wrong with my laptop
+en_swap|I sent you a calenadr invite|I sent you a calendar invite
+en_layout|ыуу нщг ещьщккщц|see you tomorrow
+ru_names|Элина уже ушла|
+en_protected|it says "404"|
+ru_drop|Кать, я сеодня пешком|Кать, я сегодня пешком
+en_swap|we have some of that in the freeezr|we have some of that in the freezer
+ru_layout|ghjdthz.|проверяю
+ru_swap|а тко там остался?|а кто там остался?
+en_double|where did you get these shooes|where did you get these shoes
+en_swap|I like the one with the strieps|I like the one with the stripes
+en_swap|who picked the musci|who picked the music
+ru_drop|сегодня будут показывать стаый фильм|сегодня будут показывать старый фильм
+en_chat|Yes, but only for a week.|
+en_swap|hope the kids are bteter|hope the kids are better
+en_near|call me when you get thwre|call me when you get there
+ru_names|у дяди Вити|
+en_drop|does the price include brekfast?|does the price include breakfast?
+ru_near|у меня с собой только наоичные|у меня с собой только наличные
+ru_names|привет от Жени|
+en_near|we've got the same pronlem|we've got the same problem
+ru_double|ну какк же так|ну как же так
+en_drop|add a little more galic|add a little more garlic
+ru_names|для Любы|
+ru_chat|давай к делу|
+en_near|look at this yiny cat|look at this tiny cat
+en_double|cold but sunnny today|cold but sunny today
+ru_multi|мы в кино, отечу поттом|мы в кино, отвечу потом
+ru_slang|не, мимо|
+en_multi|headong over to your plcae|heading over to your place
+en_near|don't waot for me|don't wait for me
+en_chat|give me a heads up|
+ru_swap|уже в понеедльник?|уже в понедельник?
+en_chat|so far so good|
+en_double|wait for the next traain|wait for the next train
+ru_chat|буду иметь в виду|
+en_chat|not yet|
+ru_chat|занесёшь по дороге?|
+ru_names|с Полиной и Настей|
+en_slang|brb|
+en_protected|getMessageID()|
+en_near|it took me alnost an hour|it took me almost an hour
+ru_names|Даня с нами|
+ru_swap|могу в любое врмея|могу в любое время
+ru_protected|платформа №4|
+en_near|it's aboyt three miles away|it's about three miles away
+en_mixed|I prefer Linux|
+en_protected|press F12|
+en_layout|зукаусе|perfect
+en_multi|forgot to put the millk back in the frifge|forgot to put the milk back in the fridge
+en_chat|I never said that|
+en_swap|leave it by the gaet|leave it by the gate
+en_drop|when does the shop clse?|when does the shop close?
+en_chat|see you around|
+ru_slang|эххх|
+ru_slang|на чиле|
+ru_slang|кек|
+en_chat|on second thought|
+en_slang|ngl that hurt|
+en_mixed|any updates on the SDK|
+ru_swap|квартриу уже сдали?|квартиру уже сдали?
+ru_layout|yt gjkexbncz|не получится
+ru_mixed|Unreal Engine обновился|
+en_drop|all good on my sie|all good on my side
+en_swap|meet you near the lirbary|meet you near the library
+en_chat|she's in a good mood|
+en_mixed|maybe restart Chrome|
+en_slang|noooooo 😅|
+en_near|we'll need to order more psper|we'll need to order more paper
+en_near|not sure how to descrube it|not sure how to describe it
+ru_multi|к заврташнему дню всё бкдет|к завтрашнему дню всё будет
+ru_protected|на почту test@example.org|
+ru_names|от Лены|
+ru_near|утром меого людей?|утром много людей?
+en_names|on my way to Boston|
+en_swap|I was about to ask the exact same thign|I was about to ask the exact same thing
+ru_protected|app.config не трогай|
+ru_chat|окна выходят во двор|
+en_swap|take a pictrue of the label|take a picture of the label
+en_near|I forgot to turn off the liggt|I forgot to turn off the light
+ru_chat|остального не знаю|
+en_multi|there's a huge line at the tickeet ofice|there's a huge line at the ticket office
+ru_near|лови ссвлку на анкету|лови ссылку на анкету
+ru_layout|cjpdjybvcz|созвонимся
+ru_names|первый раз в Сочи|
+en_chat|if you say so|
+ru_chat|мне так проще|
+en_slang|wanna grab food?|
+en_multi|could you podsibly do me a favoor?|could you possibly do me a favor?
+ru_mixed|добавь в Steam|
+en_double|the top flloor is closed|the top floor is closed
+ru_near|поищи на балуоне|поищи на балконе
+en_multi|need to chagre my phone befre we leave|need to charge my phone before we leave
+en_multi|we took the wrogn turn at the trafgic lights|we took the wrong turn at the traffic lights
+en_chat|let's call it a day|
+en_drop|same numer as before|same number as before
+ru_near|кстати, что ты выбпал?|кстати, что ты выбрал?
+en_near|I'll put the keytle on|I'll put the kettle on
+ru_layout|ghbznyjuj fggtnbnf|приятного аппетита
+ru_near|тот маназин всё ещё открыт?|тот магазин всё ещё открыт?
+ru_drop|узнай у соседей, кто там сверлт|узнай у соседей, кто там сверлит
+ru_double|у нас завттра гости|у нас завтра гости
+ru_protected|формат чч:мм|
+en_double|all set for tonnight|all set for tonight
+ru_drop|уже две недли так|уже две недели так
+ru_chat|по-моему, рановато|
+en_layout|црфе ешьу|what time
+ru_multi|надо проврить почту переед выходом|надо проверить почту перед выходом
+ru_mixed|ссылка на Figma|
+ru_drop|как у тебя на рабте?|как у тебя на работе?
+en_swap|and how did that edn up?|and how did that end up?
+ru_drop|ребят, а где обещанный спсок|ребят, а где обещанный список
+en_double|no one told me abbout it|no one told me about it
+ru_swap|встретимся оокло парка|встретимся около парка
+en_swap|don't forget the tikcets|don't forget the tickets
+ru_multi|он забыл обо всмё на свтее|он забыл обо всём на свете
+ru_multi|оставь несоклько шткк для меня|оставь несколько штук для меня
+ru_protected|всё в test_data.csv|
+ru_swap|не боишься просптаь?|не боишься проспать?
+en_swap|same plaec?|same place?
+en_slang|just kidding btw|
+ru_names|Тимур сказал, что можно|
+ru_near|ходили с сестрой в тнатр|ходили с сестрой в театр
+ru_drop|не пускат в личный кабинет|не пускает в личный кабинет
+ru_double|я шёл от вокззала минут двадцать|я шёл от вокзала минут двадцать
+ru_mixed|я с Android|
+en_swap|yeah I thought it was weidr too|yeah I thought it was weird too
+ru_slang|ахахах, ну ты даёшь|
+en_names|Ivy sent it|
+en_swap|at the bus shetler now|at the bus shelter now
+en_multi|the whoke thing only took a minnute|the whole thing only took a minute
+ru_near|как там ролители?|как там родители?
+ru_swap|я бдуу на связи|я буду на связи
+ru_chat|оставь себе|
+en_chat|my turn next|
+en_multi|I had no ideaa they were marrid|I had no idea they were married
+ru_swap|у тебя есть маелнький ключ?|у тебя есть маленький ключ?
+ru_protected|поле isActive|
+en_slang|omg wait|
+ru_layout|edblbvcz crjhj|увидимся скоро
+en_chat|running a bit late|
+en_drop|Can we walk there from the staion?|Can we walk there from the station?
+en_drop|sweet drems|sweet dreams
+en_slang|tysm|
+en_mixed|type спасибо and press enter|
+ru_near|на столе осталась последняя коефета|на столе осталась последняя конфета
+ru_double|сумкка не закрывается|сумка не закрывается
+en_swap|after the next lihgt|after the next light
+en_names|London in April|
+ru_drop|классный свиер|классный свитер
+ru_swap|на этой фотке не виндо лица|на этой фотке не видно лица
+ru_multi|могу завта прихать раньше|могу завтра приехать раньше
+en_drop|can you ask the drver to wait?|can you ask the driver to wait?
+ru_drop|туда прямой маршут|туда прямой маршрут
+en_double|I'll take care of the restt|I'll take care of the rest
+en_protected|error code ITEM_NOT_FOUND|
+en_drop|so glad you rememered|so glad you remembered
+ru_drop|Совсем забыл про нашу встрчу.|Совсем забыл про нашу встречу.
+ru_drop|забрала посыку с почты|забрала посылку с почты
+ru_drop|ребёнок уже просулся|ребёнок уже проснулся
+en_layout|тумук ьштв|never mind
+en_drop|I'll take the winow seat|I'll take the window seat
+ru_mixed|заполни в Excel|
+ru_swap|отреазть кусочек?|отрезать кусочек?
+ru_multi|мне ещё на раобту поранньше приезжать|мне ещё на работу пораньше приезжать
+ru_double|что пишуут в чате?|что пишут в чате?
+ru_layout|rfr ndjb ltkf|как твои дела
+ru_mixed|запусти OBS|
+ru_swap|вода совсем холдоная|вода совсем холодная
+en_drop|keep the recipt|keep the receipt
+en_chat|thanks for the ride|
+en_layout|здуфыу|please
+ru_layout|ljvjq|домой
+en_multi|I have to tke my car in for a serivce|I have to take my car in for a service
+ru_multi|у тебя давнно так шумит холожильник?|у тебя давно так шумит холодильник?
+en_layout|умукнерштп цщклы|everything works
+en_drop|just got my liense|just got my license
+en_drop|turn the muic down a bit|turn the music down a bit
+en_swap|no rush, just wondreing|no rush, just wondering
+ru_multi|ладно, перенеём на друогй день|ладно, перенесём на другой день
+ru_double|я бы замменил батарейку|я бы заменил батарейку
+en_double|give it a sshot|give it a shot
+ru_drop|справа от аптки увидишь вход|справа от аптеки увидишь вход
+en_swap|can I call you in a secnod?|can I call you in a second?
+ru_swap|пара остаонвок|пара остановок
+ru_multi|куда постваить коробку с книггами?|куда поставить коробку с книгами?
+ru_drop|ты на чьей сороне?|ты на чьей стороне?
+en_multi|did you move the bxes from the gargae?|did you move the boxes from the garage?
+en_slang|big mood|
+ru_chat|нас будет четверо|
+ru_slang|кайф, хочу ещё|
+en_slang|lowkey proud of you|
+ru_double|а вы поммните этот мультик?|а вы помните этот мультик?
+ru_multi|я нпконец научился водиьт|я наконец научился водить
+ru_near|у тебя красиаая куртка|у тебя красивая куртка
+ru_protected|проверка /start demo|
+en_slang|lemme know|
+ru_multi|можно сделаать погроиче?|можно сделать погромче?
+en_multi|there's a tiy hole in the corber|there's a tiny hole in the corner
+en_double|is she comiing back?|is she coming back?
+en_layout|фку нщг еруку|are you there
+ru_slang|кринж какой-то|
+en_protected|add --quiet|
+ru_slang|на созвоне|
+ru_near|день прошёл прекрпсно|день прошёл прекрасно
+en_layout|фдд вщту|all done
+en_chat|let's keep it simple|
+ru_chat|как раз хотел тебе позвонить|
+ru_drop|не знаю, как с этим разобрться|не знаю, как с этим разобраться
+en_drop|loving the new desgn|loving the new design
+ru_layout|ye;ty cjdtn|нужен совет
+en_names|Kim on the left|
+en_slang|gg well played|
+ru_chat|и что в итоге?|
+ru_mixed|как сделать backup?|
+ru_near|а где лежат чистые полртенца?|а где лежат чистые полотенца?
+ru_chat|принято, сейчас посмотрю|
+en_drop|almost fogot|almost forgot
+ru_swap|по воскреесньям закрыто|по воскресеньям закрыто
+en_names|Maya, call when you can|
+ru_layout|ult ds ctqxfc|где вы сейчас
+ru_drop|получилось замеательно!|получилось замечательно!
+en_protected|type git status|
+ru_multi|уже позно что-то менть|уже поздно что-то менять
+en_protected|email user@example.com|
+ru_protected|запуск с --dry-run|
+ru_swap|все места зантяы|все места заняты
+ru_drop|после моста налео|после моста налево
+ru_near|давай в слндующий раз|давай в следующий раз
+ru_chat|мне тоже понравилось|
+en_protected|view source.html|
+en_mixed|look for the sign Выход|
+ru_multi|снимми короткое виео для дедушки|сними короткое видео для дедушки
+en_chat|we got lucky|
+en_drop|gotta get up ealy|gotta get up early
+ru_swap|у меня отличаня новость|у меня отличная новость
+ru_chat|Вот теперь узнаю!|
+ru_swap|уже сдлеал|уже сделал
+ru_double|хочу поппробовать ещё раз|хочу попробовать ещё раз
+ru_swap|я тут слуачйно нашёл твою книгу|я тут случайно нашёл твою книгу
+en_chat|nothing special|
+ru_swap|мечтаю туда вернтуься|мечтаю туда вернуться
+en_multi|can you finiish this by tomortow?|can you finish this by tomorrow?
+ru_drop|у тебя нет случйно мелочи?|у тебя нет случайно мелочи?
+ru_chat|меня не слышно|
+ru_slang|скучнооо|
+en_double|I love that ideea|I love that idea
+ru_chat|Где-то за полчаса до начала.|
+en_layout|пщщв дгсл|good luck
+ru_multi|а кто забарл вторуюю пару?|а кто забрал вторую пару?
+ru_chat|чья это идея|
+en_names|from Tyler|
+en_drop|she's about to go on stge|she's about to go on stage
+ru_drop|вроде извнился|вроде извинился
+ru_protected|модель МР-52|
+ru_drop|подись надо ставить внизу страницы?|подпись надо ставить внизу страницы?
+ru_drop|квартира недаеко от центра|квартира недалеко от центра
+ru_layout|ujnjdj|готово
+ru_drop|хочешь с нами в басейн?|хочешь с нами в бассейн?
+en_layout|руддщ фпфшт|hello again
+ru_chat|всё так быстро изменилось|
+en_drop|need anoter ten minutes|need another ten minutes
+en_drop|somebody left their walet here|somebody left their wallet here
+en_swap|I can't hear anyhting|I can't hear anything
+en_protected|https://example.net/new?tag=demo|
+en_mixed|it says Доброе утро|
+ru_swap|у нас сейчас доджь|у нас сейчас дождь
+ru_slang|вы тут?|
+en_swap|she finally fell aselep|she finally fell asleep
+en_protected|open ./demo/src|
+en_protected|save as screenshot_02.png|
+en_near|we're foing for a walk|we're going for a walk
+ru_double|дорогаая доставка?|дорогая доставка?
+en_swap|the whole team is worknig from home|the whole team is working from home
+en_near|that's the only eay in|that's the only way in
+en_slang|yo what's up|
+en_swap|sounds perefct|sounds perfect
+ru_chat|никаких проблем|
+ru_names|узнаю у Ани|
+ru_swap|зачем тебе два моинтора?|зачем тебе два монитора?
+en_mixed|my first day using Blender|
+ru_swap|тихо, все сптя|тихо, все спят
+ru_protected|далее git switch demo|
+ru_swap|согалсен, без музыки скучно|согласен, без музыки скучно
+en_drop|it got lost in the post agin|it got lost in the post again
+ru_multi|смотир, кто вергулся|смотри, кто вернулся
+ru_swap|а фото осталсиь?|а фото остались?
+ru_chat|не очень вкусно|
+en_multi|I can ask at the frot desk on my way dwn|I can ask at the front desk on my way down
+en_drop|the gardn looks great|the garden looks great
+ru_chat|у нас сегодня гости|
+en_drop|that's a very good qustion|that's a very good question
+en_multi|you can still see the mounttains from heer|you can still see the mountains from here
+en_multi|who else is plaiyng this weeeknd?|who else is playing this weekend?
+en_multi|is anyone stikl in the offiec?|is anyone still in the office?
+en_near|I'd rather stsy home today|I'd rather stay home today
+ru_chat|кто же это мог быть|
+en_multi|is there a boojshop near the sqare?|is there a bookshop near the square?
+en_swap|pink or purlpe|pink or purple
+en_near|my room is on the foyrth floor|my room is on the fourth floor
+en_slang|soooo cute|
+ru_double|кстати, когдда ты будешь дома?|кстати, когда ты будешь дома?
+ru_drop|есть в наличи зелёный?|есть в наличии зелёный?
+en_mixed|grab a USB stick|
+ru_slang|от души, бро|
+ru_chat|да, но позже|
+ru_multi|это лучшшее, что я вилел за год|это лучшее, что я видел за год
+ru_multi|сорри, пропутил твой звоонк|сорри, пропустил твой звонок
+ru_names|Миша где?|
+ru_drop|скинь фотку с проглки|скинь фотку с прогулки
+ru_slang|погнали|
+ru_swap|кинь назавние песни|кинь название песни
+ru_drop|можно остться до завтра?|можно остаться до завтра?
+ru_near|в этом месяце без отпцска|в этом месяце без отпуска
+en_drop|We're looking for a place with a balony.|We're looking for a place with a balcony.
+ru_chat|четверг мне подходит|
+en_swap|get some selep|get some sleep
+en_drop|can we change the subect?|can we change the subject?
+en_swap|I need the larger siez|I need the larger size
+en_swap|is it supposed to look lkie that?|is it supposed to look like that?
+en_multi|I can't sihn in to my accont|I can't sign in to my account
+ru_names|я из Казани|
+en_multi|she'll send the picttures when she gets hme|she'll send the pictures when she gets home
+en_near|The upstairs bathrpom is free now.|The upstairs bathroom is free now.
+en_multi|the teacehr said not to wrory|the teacher said not to worry
+en_swap|the heater is making a straneg noise|the heater is making a strange noise
+en_names|we moved to Seattle|
+ru_multi|толькко что проеали мост|только что проехали мост
+en_double|is it really that badd?|is it really that bad?
+ru_mixed|звонок по WhatsApp|
+ru_swap|сегондя без меня|сегодня без меня
+ru_protected|план_на_июнь.xlsx|
+ru_slang|жесть просто|
+ru_multi|у меня остплось пятандцать минут|у меня осталось пятнадцать минут
+ru_swap|видимо, он перепуатл даты|видимо, он перепутал даты
+ru_multi|скидка децствует тольок до пятницы|скидка действует только до пятницы
+en_chat|where have you been?|
+en_swap|he was here a minute aog|he was here a minute ago
+ru_chat|у него кончился бензин|
+ru_swap|ты остаивл паспорт в машине|ты оставил паспорт в машине
+en_drop|it's in my oter bag|it's in my other bag
+ru_multi|у нас сллмался сарый чайник|у нас сломался старый чайник
+ru_names|Костя|
+ru_multi|такая фоттка уже есь в альбоме|такая фотка уже есть в альбоме
+ru_names|Тверь утром|
+ru_swap|увиидмся в мае|увидимся в мае
+ru_swap|а ты что дмуаешь|а ты что думаешь
+en_double|did I miss anytthing?|did I miss anything?
+en_mixed|working on a CSS fix|
+en_double|this place is hugee|this place is huge
+ru_swap|извнии за поздний звонок|извини за поздний звонок
+ru_slang|завтра катнём?|
+en_chat|how much do I owe you?|
+en_drop|it was such a long jouney|it was such a long journey
+en_multi|my train arrievs just befoe seven|my train arrives just before seven
+en_chat|happy to help|
+en_swap|someone just rang the doorebll|someone just rang the doorbell
+en_slang|afk for a bit|
+en_names|Eva wants one|
+ru_drop|люблю твой смх|люблю твой смех
+en_multi|we have a ton of letfover passta|we have a ton of leftover pasta
+en_chat|it depends|
+en_multi|grabb a cab if you get lodt|grab a cab if you get lost
+en_swap|do you mind if we pslit the bill?|do you mind if we split the bill?
+en_mixed|heading to Москва|
+en_multi|I think that's the girst time I've seen him smlie|I think that's the first time I've seen him smile
+ru_chat|лучше после дождя|
+en_swap|I can do next weke|I can do next week
+en_swap|it's a bit too brgiht|it's a bit too bright
+ru_near|больше не раьотает|больше не работает
+ru_swap|ничгео страшного|ничего страшного
+ru_drop|у нас пеерыв до двух|у нас перерыв до двух
+en_protected|ETA 12:30|
+ru_drop|к понедльнику точно|к понедельнику точно
+en_near|keep me poated|keep me posted
+en_swap|new job starts on Monady|new job starts on Monday
+ru_swap|докуемнты уже у меня|документы уже у меня
+ru_chat|неужели уже весна?|
+ru_drop|подожди минту|подожди минуту
+ru_drop|пиццу привезут без прибров|пиццу привезут без приборов
+en_double|could you print another coppy?|could you print another copy?
+ru_multi|очннь жду отвта|очень жду ответа
+en_protected|/demo list|
+ru_double|здесь достааточно тихо|здесь достаточно тихо
+en_mixed|he wrote да twice|
+en_multi|can you pick up some brrad and cheeese?|can you pick up some bread and cheese?
+en_slang|hangry again|
+en_names|bumped into Chris|
+en_swap|just saw your commnet|just saw your comment
+ru_near|мне нкжен ещё один стул|мне нужен ещё один стул
+en_double|tell her the neews|tell her the news
+en_swap|it's already on the wesbite|it's already on the website
+en_multi|our cat loves sleping on the winddow sill|our cat loves sleeping on the window sill
+en_multi|why is this so diffcult to explian?|why is this so difficult to explain?
+ru_protected|ключ wait_for_ok|
+ru_drop|Тут что-то с интенетом, я перезайду.|Тут что-то с интернетом, я перезайду.
+en_chat|that's why I asked|
+ru_chat|в общем, ладно|
+ru_swap|Была увеерна, что ты пошутил.|Была уверена, что ты пошутил.
+en_names|Hi, Audrey!|
+en_drop|bettr late than never|better late than never
+en_chat|only just got in|
+en_mixed|link to GitHub|
+en_near|she's out with her froends|she's out with her friends
+en_drop|I've just opened the pacage|I've just opened the package
+ru_protected|ошибка E_503|
+en_chat|good point|
+en_mixed|waiting for the next DLC|
+ru_multi|не удлось найти твой номмер|не удалось найти твой номер
+en_chat|saved you a seat|
+en_names|back from Paris|
+en_protected|use [demo]|
+ru_drop|обеаю, больше не буду|обещаю, больше не буду
+ru_names|Спрашивай у Нины.|
+en_drop|sorry about the mised call|sorry about the missed call
+ru_swap|уже связлася с поддержкой|уже связался с поддержкой
+en_drop|it might rain this afernoon|it might rain this afternoon
+ru_slang|милота|
+en_layout|щту ьщьуте|one moment
+en_double|I think we should canccel|I think we should cancel
+ru_double|пожаалуйста, не звони пока|пожалуйста, не звони пока
+ru_swap|точно помню, что купил сахра|точно помню, что купил сахар
+en_names|are you coming, Bea?|
+en_swap|out of serivce again?|out of service again?
+ru_chat|видимо, придётся|
+ru_names|к Лёше|
+en_drop|are you sure that's enugh?|are you sure that's enough?
+en_swap|my train is running laet|my train is running late
+ru_slang|забей, разберёмся|
+ru_drop|поэтому и млчу|поэтому и молчу
+en_near|I'll let you know as soon as I hrar|I'll let you know as soon as I hear
+ru_near|встретимся под чпсами|встретимся под часами
+ru_mixed|в браузере Edge|
+en_near|are the pgotos ready?|are the photos ready?
+en_slang|that's wild|
+en_layout|ерфтл нщг|thank you
+ru_near|в шкафу на верхней подке|в шкафу на верхней полке
+ru_drop|я на остновке|я на остановке
+ru_swap|набери, как освообдишься|набери, как освободишься
+en_names|Jordan's place|
+ru_drop|давай запишем на видо|давай запишем на видео
+ru_protected|купил 2 шт.|
+ru_drop|кто взял мою зардку?|кто взял мою зарядку?
+en_slang|whoa dude|
+en_drop|save me a slce|save me a slice
+ru_multi|приввет, я немнго задерживаюсь|привет, я немного задерживаюсь
+en_double|same day deliveery|same day delivery
+en_multi|that was eiher Tuesday or Wednedsay|that was either Tuesday or Wednesday
+ru_double|потом всё рассскажу|потом всё расскажу
+en_multi|would you like somehing to dronk?|would you like something to drink?
+ru_protected|192.0.2.14|
+en_drop|do you still have my umrella?|do you still have my umbrella?
+ru_drop|привет, нужна твоя поощь|привет, нужна твоя помощь
+en_layout|тщ швуф|no idea
+en_multi|he's gone dowsntairs to make brekafast|he's gone downstairs to make breakfast
+en_swap|there's a bit of trfafic|there's a bit of traffic
+en_chat|might be worth a try|
+ru_multi|мы заброниорвали столик на восмь|мы забронировали столик на восемь
+en_names|Ana's here|
+en_layout|пщ фруфв|go ahead
+ru_near|только сейчас замктил|только сейчас заметил
+ru_near|можно забоать после пяти|можно забрать после пяти
+en_protected|see p. 42|
+en_multi|I don't rememebr the name of the resttaurant|I don't remember the name of the restaurant
+ru_drop|утром возле столоой|утром возле столовой
+en_swap|you could always ask your neighobr|you could always ask your neighbor
+en_multi|try connecying to the other netork|try connecting to the other network
+ru_protected|команда /help|
+en_chat|send your best one|
+ru_swap|как раз собиралась напсиать|как раз собиралась написать
+en_multi|we're staiyng at the hoetl across the road|we're staying at the hotel across the road
+en_near|nice of you to ofger|nice of you to offer
+ru_drop|осталось совем чуть-чуть|осталось совсем чуть-чуть
+en_names|Bill from work|
+ru_drop|на пятом этже|на пятом этаже
+ru_slang|походу всё|
+ru_mixed|давай без VPN|

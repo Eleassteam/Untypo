@@ -9,11 +9,21 @@ public sealed record TextEdit(int Start, string Before, string After);
 
 public sealed partial class CorrectionEngine
 {
+    // A held vowel often carries tone in short chat words. Explicit user mappings still win.
+    private static bool Emphasis(string word)
+    {
+        if (word.Length > 6) return false;
+        for (int i = 2; i < word.Length; i++)
+            if (word[i] == word[i-1] && word[i] == word[i-2] && "aeiouyаеёиоуыэюя".Contains(word[i])) return true;
+        return false;
+    }
+
     private sealed record JoinGroup(string[] Left,string[] Right);
     private sealed record Lexicon(Dictionary<string, string> Typos, string[] Layout,
         Dictionary<string, Dictionary<string, string>> Context, HashSet<string> Vocabulary,
         Dictionary<string,string> Review, HashSet<string> Preserve, JoinGroup[] Joined, JoinGroup[] Collocations,
-        Dictionary<string,string> Translit, HashSet<string> SpeechVerbs, HashSet<string> InfinitiveAfter);
+        Dictionary<string,string> Translit, HashSet<string> SpeechVerbs, HashSet<string> InfinitiveAfter,
+        HashSet<string> ShortWords, HashSet<string> WordStarts, HashSet<string> WordEnds, Cue[] Cues, Cue[] Calendar);
     private static readonly Lexicon Words = LoadWords();
     private static readonly Dictionary<string,(string Left,string Right)> Joined =
         (from pair in Words.Joined from a in pair.Left from b in pair.Right select (a,b))
@@ -21,6 +31,9 @@ public sealed partial class CorrectionEngine
     private static readonly ILookup<string, string> Followers =
         (from pair in Words.Joined.Concat(Words.Collocations) from left in pair.Left from right in pair.Right
          select (left, right)).ToLookup(p => p.left, p => p.right);
+    private static readonly ILookup<string,string> ContextWords =
+        (from cue in Words.Cues from left in cue.Left.Split(' ') from target in cue.Right.Split(' ')
+         select (left, target)).ToLookup(x => x.left, x => x.target);
     private static readonly Dictionary<string, string> WrongLayout =
         Words.Layout.ToDictionary(SwitchLayout, StringComparer.Ordinal);
     private static readonly HashSet<string> Known = new(Words.Layout.Concat(Words.Typos.Values));
@@ -88,14 +101,10 @@ public sealed partial class CorrectionEngine
     {
         var result = new StringBuilder();
         int copied = 0;
-        TextEdit? last = null;
-        for (int end = 0; end <= text.Length; end++)
+        foreach (var edit in Changes(text,scan))
         {
-            if (EndingAt(scan, end, copied, last) is not { } edit || ProtectedContext(scan, edit.Start) ||
-                !ReferenceEquals(scan,text) && InlineArgument.IsMatch(text.AsSpan(0, edit.Start))) continue;
             result.Append(text, copied, edit.Start - copied).Append(edit.After);
-            last = edit;
-            copied = end;
+            copied=edit.Start+edit.Before.Length;
         }
         return copied == 0 ? text : result.Append(text, copied, text.Length - copied).ToString();
     }
@@ -112,18 +121,26 @@ public sealed partial class CorrectionEngine
         bool Pending(TextEdit item, char mark) => mark is '.' or ':' || AutoLayout && LayoutBoundaries.Contains(mark) &&
             !Personal.ContainsKey(item.Before) && LayoutPrefixes.Value.Contains(item.Before + mark);
 
-        if (edit != null) return end < text.Length && Pending(edit, text[end]) ? null : edit;
+        if (edit != null) return end < text.Length && Pending(edit, text[end]) ? null : ExtendLayout(text,edit,copied,last);
         char previous = text[end - 1];
         if (previous != ':' && !LayoutBoundaries.Contains(previous) ||
             end < text.Length && !char.IsWhiteSpace(text[end]) && !Closing.Contains(text[end])) return null;
         // Keep punctuation inside the edit so undo restores exactly what was typed.
         int cut = end - 1;
         if (previous == '.') while (cut > copied && end - cut < 3 && text[cut-1] == '.') cut--;
+        // In "xbnf.." the first dot spells ю and the second ends the sentence.
+        if (previous == '.' && end-cut == 2 && AutoLayout && !DictionaryOnly && Mode != CorrectionMode.Cautious &&
+            MatchWord(text,cut+1,copied,last) is { } dual && dual.After.EndsWith('ю') &&
+            SwitchLayout(dual.Before) == dual.After && !ignored.Contains(dual.Before+"."))
+        {
+            var span = ExtendLayout(text,dual,copied,last);
+            return new(span.Start,span.Before+".",span.After+".");
+        }
         var shorter = MatchWord(text, cut, copied, last);
-        if (shorter == null || !Pending(shorter, previous)) return null;
         string marks = text[cut..end];
-        return ignored.Contains(shorter.Before + marks) ? null :
-            new(shorter.Start, shorter.Before + marks, shorter.After + marks);
+        if (shorter == null || !Pending(shorter, previous) || ignored.Contains(shorter.Before + marks)) return null;
+        shorter = ExtendLayout(text,shorter,copied,last);
+        return new(shorter.Start, shorter.Before + marks, shorter.After + marks);
     }
 
     private TextEdit? MatchWord(string text, int end, int copied, TextEdit? last)
@@ -140,6 +157,7 @@ public sealed partial class CorrectionEngine
         int start = end;
         while (start > copied && end - start < 96 &&
                (char.IsLetterOrDigit(text[start - 1]) || text[start - 1] is '_' or '-')) start--;
+        if (Contraction(text,start,end,copied) is { } contraction) return contraction;
         // Some Russian letters occupy punctuation keys, e.g. "cgfcb,j" → "спасибо".
         if (AutoLayout && start > copied && "`,.;[]'".Contains(text[start - 1]))
         {
@@ -151,7 +169,9 @@ public sealed partial class CorrectionEngine
                 string fullLower = text[full..end].ToLowerInvariant();
                 if (WrongLayout.TryGetValue(fullLower, out var word))
                     return WithCase(full, text[full..end], word);
-                if (AutoLayout && Generic is { } gLayout && gLayout.TryLayoutFull(fullLower, out var layoutCandidate))
+                if (AutoLayout && Generic is { } gLayout && gLayout.TryLayoutFull(fullLower,
+                    !DictionaryOnly && Mode != CorrectionMode.Cautious && text[full..end]==fullLower, out var layoutCandidate) &&
+                    !ignored.Contains(layoutCandidate) && !ProtectedTerms.Contains(fullLower) && !Personal.ContainsKey(fullLower))
                 {
                     var layoutEdit = WithCase(full, text[full..end], layoutCandidate);
                     if (layoutEdit != null) return layoutEdit;
@@ -175,7 +195,7 @@ public sealed partial class CorrectionEngine
         }
 
         var lower = before.ToLowerInvariant();
-        if (Words.Preserve.Contains(lower) || ProtectedTerms.Contains(lower)) return null;
+        if (Emphasis(lower) || Words.Preserve.Contains(lower) || ProtectedTerms.Contains(lower)) return null;
         if (before.Length >= 4 && char.IsLower(before[0]) && char.IsUpper(before[1]) && before[1..].All(char.IsUpper))
         {
             var normalized = Words.Typos.GetValueOrDefault(lower, lower);
@@ -198,25 +218,47 @@ public sealed partial class CorrectionEngine
         if (Words.Typos.TryGetValue(lower, out var replacement) ||
             AutoLayout && WrongLayout.TryGetValue(lower, out replacement))
             return WithCase(start, before, replacement);
+        // Manual correction sees the original text. Use the last accepted replacement
+        // as the immediate left context, just as sequential typing does.
+        string? previous = last != null && copied == start - 1 && text[copied] is ' ' or '\u00a0'
+            ? last.After[(last.After.LastIndexOf(' ') + 1)..].ToLowerInvariant() : null;
         if (Words.Context.TryGetValue(lower, out var pairs))
         {
             // Ambiguous tokens are reserved for a matching context. Only change the last word.
-            if (DictionaryOnly || start < 2 || before != lower || text[start - 1] is not (' ' or '\u00a0')) return null;
+            if (DictionaryOnly || before != lower) return null;
+            if (pairs.TryGetValue("^",out var initial) && AtSentenceStart(text,start))
+                return Mode == CorrectionMode.Cautious || ignored.Contains(initial) ? null : new(start,before,initial);
+            if (start < 2 || text[start - 1] is not (' ' or '\u00a0')) return null;
             int prev = start - 1;
             while (prev > 0 && start - prev < 48 && char.IsLetter(text[prev - 1])) prev--;
             if (prev == start - 1 || !CanStart(text, prev)) return null;
-            var left = text[prev..(start - 1)].ToLowerInvariant();
+            var left = previous ?? text[prev..(start - 1)].ToLowerInvariant();
             if (ignored.Contains(left) || ignored.Contains(text[prev..end])) return null;
-            if (last != null && copied == start - 1)
-                left = last.After[(last.After.LastIndexOf(' ') + 1)..].ToLowerInvariant();
             if (!pairs.TryGetValue(left, out var value) &&
-                !(AtSentenceStart(text, prev) && pairs.TryGetValue("^" + left, out value))) return null;
+                !(AtSentenceStart(text, prev) && pairs.TryGetValue("^" + left, out value)))
+            {
+                string earlier = PrecedingWord(text,prev);
+                if (earlier.Length == 0 || ignored.Contains(earlier) ||
+                    !pairs.TryGetValue(earlier + " " + left,out value)) return null;
+            }
             return ignored.Contains(value) ? null : new(start, before, value);
         }
         if (Generic is { } generic)
         {
-            var genericEdit = generic.TryEnding(this, text, start, end, ignored, WithCase);
+            if (!DictionaryOnly && Mode != CorrectionMode.Cautious &&
+                generic.CalendarWord(this,text,start,before,lower) is { } date)
+                return date.Length==0 ? null : WithCase(start,before,date);
+            if (!DictionaryOnly && Mode != CorrectionMode.Cautious && before==lower &&
+                generic.ByContext(this,text,start,lower,previous) is { } repair) return new(start,before,repair);
+            if (!DictionaryOnly && Mode != CorrectionMode.Cautious &&
+                generic.ProseEdit(this,text,start,end,copied) is { } prose) return prose;
+            var genericEdit = generic.TryEnding(this, text, start, end, ignored, WithCase, previous, last);
             if (genericEdit != null) return genericEdit;
+            if (PersonalAuto && !DictionaryOnly && Mode!=CorrectionMode.Cautious &&
+                Profile is {} profile && before.Length>=6 && before.All(char.IsLower) &&
+                generic.SpellingHint(text,start,end,lower,Mode,profile) is {} learned &&
+                !ignored.Contains(learned.After) && profile.FrequentSwap(before,learned.After))
+                return learned;
         }
         return null;
     }
@@ -291,13 +333,19 @@ public sealed partial class CorrectionEngine
     private static readonly System.Text.RegularExpressions.Regex InlineArgument = new(
         @"\s/[A-Za-zА-Яа-яЁё0-9_-]+[ \t]+$", System.Text.RegularExpressions.RegexOptions.NonBacktracking);
 
+    private static readonly System.Text.RegularExpressions.Regex Declaration = new(
+        @"^(?:let|var|const|class|def|function|import|export|interface|enum|struct)[ \t]+$",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
     internal static bool ProtectedContext(string text, int start, int width = 0)
     {
         if (start < 0 || start > text.Length) return false;
         if (PrecedingWord(text,start) is "ник" or "никнейм" or "логин" or "юзернейм" or
-            "никнеймом" or "никнейма" or "username" or "nickname" or "handle") return true;
+            "никнеймом" or "никнейма" or "username" or "nickname" or "nick" or "handle") return true;
         ReadOnlySpan<char> prefix = text.AsSpan(0, start);
         var line = prefix[(prefix.LastIndexOfAny('\r','\n') + 1)..].TrimStart();
+        // Don't wait for an assignment operator before protecting the first identifier.
+        if (Declaration.IsMatch(line)) return true;
         if (CommandLine.IsMatch(line) || InlineArgument.IsMatch(line) || (!line.Contains('\ufffc') && line.LastIndexOf("](".AsSpan()) > line.LastIndexOf(')'))) return true;
         if (start >= 2 && prefix[^1] is '«' or '“' or '„' or '"' && !char.IsWhiteSpace(prefix[^2]))
             return true;

@@ -68,6 +68,8 @@ internal static class ReviewTests
             var tile = popup.Controls["Hint"]!;
             check("popup stays on negative-coordinate screen above bottom caret",
                 edge.Contains(popup.Bounds) && popup.Bottom < 690 && tile.Text==edit.After);
+            check("hint announces original and proposed value",tile.AccessibleName!=null &&
+                tile.AccessibleName.Contains(edit.Before) && tile.AccessibleName.Contains(edit.After));
             var activation = Message.Create(tile.Handle,0x21,0,0);
             var handler = tile.GetType().GetMethod("WndProc", System.Reflection.BindingFlags.NonPublic |
                 System.Reflection.BindingFlags.Instance)!;

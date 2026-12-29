@@ -61,7 +61,7 @@
   <data name="OptFollowTip" xml:space="preserve"><value>После ghbdtn → привет следующее слово можно печатать по-русски. Работает в обе стороны, если в Windows есть обе раскладки.</value></data>
   <data name="OptDrafts" xml:space="preserve"><value>Хранить версии черновика до выхода</value></data>
   <data name="OptHotkeys" xml:space="preserve"><value>Глобальные сочетания Ctrl + Alt</value></data>
-  <data name="OptHotkeysTip" xml:space="preserve"><value>Пробел открывает капсулу, G проверяет выделение, B берёт текст из буфера, Z отменяет правку, J сохраняет фрагмент, P ставит на паузу.</value></data>
+  <data name="OptHotkeysTip" xml:space="preserve"><value>Пробел открывает капсулу, G проверяет сообщение или выделение, B читает буфер, Z отменяет правку, J сохраняет фрагмент, P ставит на паузу.</value></data>
   <data name="OptExternal" xml:space="preserve"><value>Разрешить доступ к полям других приложений</value></data>
   <data name="AppsAutomation" xml:space="preserve"><value>Имена разрешённых программ</value></data>
   <data name="AccessHint" xml:space="preserve"><value>Имена через запятую. Для чатов, браузеров и Codex используйте вкладку «Приложения».</value></data>
@@ -297,8 +297,8 @@
   <data name="ReviewConfirm" xml:space="preserve"><value>Проверьте результат. Вставка заменит только исходное выделение.</value></data>
   <data name="ReviewCopy" xml:space="preserve"><value>В этом редакторе доступно только копирование.</value></data>
   <data name="RecoveryWarning" xml:space="preserve"><value>Часть данных не удалось восстановить. Остальное открыто.</value></data>
-  <data name="TryExample" xml:space="preserve"><value>Попробовать</value></data>
-  <data name="WelcomeKeys" xml:space="preserve"><value>Здесь проверяется только словарь. Для Ctrl + Alt + Z включите сочетания во «Вводе».</value></data>
+  <data name="TryExample" xml:space="preserve"><value>Проверить</value></data>
+  <data name="WelcomeKeys" xml:space="preserve"><value>В черновике нажмите Ctrl + Alt + G. Для других приложений включите сочетания во «Вводе».</value></data>
   <data name="BrowserChoice" xml:space="preserve"><value>С расширением выключите «Браузеры», чтобы избежать двойных правок.</value></data>
   <data name="ToolsNotice" xml:space="preserve"><value>Всё хранится на этом компьютере.</value></data>
   <data name="BackNotice" xml:space="preserve"><value>Esc вернёт в раздел «Сервис».</value></data>
@@ -306,7 +306,7 @@
   <data name="MyData" xml:space="preserve"><value>Мои данные</value></data>
   <data name="ReportTitle" xml:space="preserve"><value>Сообщить об ошибке</value></data>
   <data name="AboutTitle" xml:space="preserve"><value>О программе</value></data>
-  <data name="SelectionKeys" xml:space="preserve"><value>Ctrl + Alt + G проверяет выделение, если включены горячие клавиши.</value></data>
+  <data name="SelectionKeys" xml:space="preserve"><value>Ctrl + Alt + G проверяет выделение или сообщение. Вне черновика включите сочетания.</value></data>
   <data name="RecentOpt" xml:space="preserve"><value>Показывать последние 20 автозамен</value></data>
   <data name="RecentInfo" xml:space="preserve"><value>Только пары слов до выхода. Ctrl + H в черновике открывает историю.</value></data>
   <data name="SaveOwnDraft" xml:space="preserve"><value>Восстанавливать черновик Untypo</value></data>
@@ -329,7 +329,13 @@
   <data name="UpdateInfo" xml:space="preserve"><value>Установщик проверяет обновления по запросу. Для Portable откроются версии на GitHub.</value></data>
   <data name="ManageBuild" xml:space="preserve"><value>Версии и обновления</value></data>
   <data name="SupportTitle" xml:space="preserve"><value>Поддержать Untypo</value></data>
-  <data name="SupportInfo" xml:space="preserve"><value>Поставьте звезду на GitHub или пришлите пример неудачной замены без личных данных.</value></data>
+  <data name="SupportInfo" xml:space="preserve"><value>Untypo бесплатен. Если хотите поддержать разработку, выберите монету и сеть.</value></data>
+  <data name="SupportAction" xml:space="preserve"><value>Адреса для донатов</value></data>
+  <data name="SupportLinkHint" xml:space="preserve"><value>Открыть список адресов для копирования</value></data>
+  <data name="DonationHint" xml:space="preserve"><value>Нажмите на строку, чтобы скопировать адрес.</value></data>
+  <data name="DonationCheck" xml:space="preserve"><value>Перед отправкой сверьте адрес и сеть.</value></data>
+  <data name="DonationCopy" xml:space="preserve"><value>Скопировать адрес {0} · {1}</value></data>
+  <data name="DonationCopied" xml:space="preserve"><value>Адрес скопирован · {0} · {1}</value></data>
   <data name="OpenProject" xml:space="preserve"><value>Открыть GitHub</value></data>
   <data name="OpenFailed" xml:space="preserve"><value>Не удалось открыть. Проверьте приложение по умолчанию.</value></data>
   <data name="StatusClearFailed" xml:space="preserve"><value>Копии могли остаться. Повторите очистку данных.</value></data>
@@ -347,15 +353,15 @@
   <data name="PackCleared" xml:space="preserve"><value>Сохраните настройки, чтобы удалить свой словарь.</value></data>
   <data name="InvalidTopic" xml:space="preserve"><value>Нужны название и слова по 2–40 символов. Допустимы буквы RU/EN, цифры, дефис и _.</value></data>
   <data name="ProfileEnable" xml:space="preserve"><value>Учиться на принятых подсказках</value></data>
-  <data name="ProfileInfo" xml:space="preserve"><value>Untypo учитывает пропуски, лишние буквы, замены и перестановки. На компьютере остаются только счётчики по типу ошибки и буквам.</value></data>
+  <data name="ProfileInfo" xml:space="preserve"><value>На ПК хранятся только счётчики и буквы. Для автозамены нужны шесть примеров одной перестановки.</value></data>
   <data name="ResetProfile" xml:space="preserve"><value>Сбросить обучение</value></data>
   <data name="PatternCount" xml:space="preserve"><value>Учтено примеров</value></data>
   <data name="TeachExample" xml:space="preserve"><value>Опечатка и правильное слово</value></data>
   <data name="AddExample" xml:space="preserve"><value>Добавить</value></data>
   <data name="BeforeWord" xml:space="preserve"><value>С опечаткой</value></data>
   <data name="AfterWord" xml:space="preserve"><value>Без опечатки</value></data>
-  <data name="TeachHelp" xml:space="preserve"><value>Например, «проврею» → «проверю». После нескольких примеров похожие варианты получат приоритет в подсказках.</value></data>
-  <data name="ProfileNotice" xml:space="preserve"><value>Для обучения включите подсказки. Личные данные не влияют на автозамену.</value></data>
+  <data name="TeachHelp" xml:space="preserve"><value>Пример для обучения — «проврею» → «проверю». Принятые подсказки тоже учитываются.</value></data>
+  <data name="ProfileNotice" xml:space="preserve"><value>Только строчные слова от 6 букв. В осторожном режиме личная автозамена отключена.</value></data>
   <data name="ProfileCleared" xml:space="preserve"><value>Сохраните настройки, чтобы сбросить счётчики.</value></data>
   <data name="ExampleInvalid" xml:space="preserve"><value>Нужны два слова по 4–24 буквы с одной ошибкой. Проверьте пример.</value></data>
   <data name="SurfaceBrowser" xml:space="preserve"><value>Браузеры в Windows</value></data>
@@ -379,4 +385,25 @@
   <data name="DiagnosticExtension" xml:space="preserve"><value>Поле уже обслуживает расширение. Проверьте настройки сайта в его меню.</value></data>
   <data name="DiagnosticProtected" xml:space="preserve"><value>В этом поле правки запрещены. Содержимое защищено.</value></data>
   <data name="TranslitButton" xml:space="preserve"><value>Транслит на русский</value></data>
+  <data name="SmartSpelling" xml:space="preserve"><value>Орфография и раскладка</value></data>
+  <data name="SmartPunctuation" xml:space="preserve"><value>Пунктуация и пробелы</value></data>
+  <data name="SmartTitle" xml:space="preserve"><value>Проверить сообщение</value></data>
+  <data name="SmartAll" xml:space="preserve"><value>Выбрать все</value></data>
+  <data name="SmartClear" xml:space="preserve"><value>Снять выбор</value></data>
+  <data name="SmartCount" xml:space="preserve"><value>Выбрано {0} из {1}</value></data>
+  <data name="SmartPreview" xml:space="preserve"><value>Предпросмотр</value></data>
+  <data name="SmartApply" xml:space="preserve"><value>Применить</value></data>
+  <data name="SmartCopy" xml:space="preserve"><value>Скопировать</value></data>
+  <data name="SmartCopyTip" xml:space="preserve"><value>Здесь доступно копирование. Вставьте результат вручную.</value></data>
+  <data name="SmartReady" xml:space="preserve"><value>Ctrl + Enter применить · Esc закрыть</value></data>
+  <data name="SmartNone" xml:space="preserve"><value>Правки не нужны</value></data>
+  <data name="SmartClose" xml:space="preserve"><value>Закрыть проверку</value></data>
+  <data name="SmartChange" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="SmartSpace" xml:space="preserve"><value>пробел</value></data>
+  <data name="SmartRemove" xml:space="preserve"><value>удалить</value></data>
+  <data name="SmartUnavailable" xml:space="preserve"><value>Выберите доступное поле с текстом до 12 000 знаков.</value></data>
+  <data name="AutoPatterns" xml:space="preserve"><value>Автоматически исправлять частые перестановки</value></data>
+  <data name="SmartGap" xml:space="preserve"><value>Пробел после «{0}»</value></data>
+  <data name="TrialDone" xml:space="preserve"><value>Готово. Выберите приложения, где нужна автозамена, и сохраните настройки.</value></data>
+  <data name="TrialNoEdit" xml:space="preserve"><value>Нет автоматических правок. Попробуйте «ghbdtn» или смените режим.</value></data>
 </root>

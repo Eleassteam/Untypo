@@ -1,3 +1,4 @@
+using System.Windows.Automation.Text;
 using System.Runtime.InteropServices;
 using System.Windows.Automation;
 
@@ -35,7 +36,24 @@ internal static class SelectionReader
         return string.IsNullOrWhiteSpace(selection) || selection.Length > 6000 ? null : selection;
     }
 
-    public static async Task<string?> FromFocus((nint Window, nint Control, uint Pid) origin, Messenger? app = null)
+    // Whole-message access requires the same verified composer as live input.
+    // In particular a browser document must never become the input by default.
+    private static string? ReviewInput(AutomationElement element,uint pid,Messenger? app)
+    {
+        if(ChatReader.BlockingReason(element.Current.ClassName,element.Current.AutomationId,
+            app==Messenger.Browser,element.Current.IsPassword)!=ChatOutcome.None) return null;
+        if(app is not { } adapter) return Read(element,pid);
+        if(ChatReader.Editor(element,pid,adapter) is not { } pattern) return null;
+        var ranges=pattern.GetSelection();
+        if(ranges?.Length!=1) return null;
+        var range=ranges[0];
+        if(range.CompareEndpoints(TextPatternRangeEndpoint.Start,range,TextPatternRangeEndpoint.End)==0)
+            range=pattern.DocumentRange;
+        string value=range.GetText(LanguageReview.Limit+1);
+        return value.Length<=LanguageReview.Limit && !string.IsNullOrWhiteSpace(value) ? value : null;
+    }
+
+    public static async Task<string?> FromFocus((nint Window, nint Control, uint Pid) origin, Messenger? app = null, bool review=false)
     {
         if (origin.Pid == 0 || !pending.Wait(0)) return null;
         var query = Task.Run(() =>
@@ -45,7 +63,7 @@ internal static class SelectionReader
                 if (NativeField.Focus() != origin) return null;
                 var element = AutomationElement.FocusedElement;
                 if (element == null || !element.Current.HasKeyboardFocus) return null;
-                var text = Read(element, origin.Pid, app);
+                var text = review ? ReviewInput(element,origin.Pid,app) : Read(element, origin.Pid, app);
                 return element.Current.HasKeyboardFocus && NativeField.Focus() == origin ? text : null;
             }
             catch (Exception e) when (e is ElementNotAvailableException or InvalidOperationException or

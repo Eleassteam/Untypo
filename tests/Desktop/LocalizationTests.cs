@@ -282,6 +282,15 @@ internal static class LocalizationTests
                     box.ActualWidth > 100 && box.ActualHeight >= 24 && boxLeft >= headRight + 8 && boxRight <= brandLeft - 4 &&
                     boxTop >= 0 && boxBottom <= o.ActualHeight - 63);
             }
+            panel.Options.Detail("about");
+            Layout(panel);
+            var support = panel.Options.SupportButton;
+            var corner = support.TranslatePoint(new W.Point(support.ActualWidth, support.ActualHeight), panel.Options);
+            check($"{lang} support button is labeled and fits above the settings footer",
+                support.ActualHeight >= 28 && support.Focusable &&
+                AutomationProperties.GetName(support) == Loc.T("SupportAction") &&
+                corner.X <= panel.Options.ActualWidth && corner.Y <= panel.Options.ActualHeight - 63);
+            check($"{lang} return from support to tools",panel.Options.BackDetail());
             // Tab label widths fit each tab button cleanly (no clipping).
             C.RadioButton[] tabBtns = { o_InputTab(panel), panel.Options.WordsTab, panel.Options.WritingTab, panel.Options.ChatsTab, panel.Options.ToolsTab };
             bool tabsFit = true;

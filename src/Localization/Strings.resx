@@ -61,7 +61,7 @@
   <data name="OptFollowTip" xml:space="preserve"><value>After ghbdtn is corrected, the next word can be typed in Russian. Works both ways if Windows has both layouts.</value></data>
   <data name="OptDrafts" xml:space="preserve"><value>Keep draft versions until exit</value></data>
   <data name="OptHotkeys" xml:space="preserve"><value>Global Ctrl + Alt shortcuts</value></data>
-  <data name="OptHotkeysTip" xml:space="preserve"><value>Space opens Capsule, G checks a selection, B reads the clipboard, Z undoes a correction, J saves a fragment and P pauses.</value></data>
+  <data name="OptHotkeysTip" xml:space="preserve"><value>Space opens Capsule, G reviews the message or selection, B reads the clipboard, Z undoes a correction, J saves a fragment and P pauses.</value></data>
   <data name="OptExternal" xml:space="preserve"><value>Allow access to fields in other apps</value></data>
   <data name="AppsAutomation" xml:space="preserve"><value>Allowed app names</value></data>
   <data name="AccessHint" xml:space="preserve"><value>Separate names with commas. Use Apps for chats, browsers and Codex.</value></data>
@@ -297,8 +297,8 @@
   <data name="ReviewConfirm" xml:space="preserve"><value>Review the result. Insert replaces only the original selection.</value></data>
   <data name="ReviewCopy" xml:space="preserve"><value>This editor supports copying only.</value></data>
   <data name="RecoveryWarning" xml:space="preserve"><value>Some saved items could not be restored. The rest are available.</value></data>
-  <data name="TryExample" xml:space="preserve"><value>Try it</value></data>
-  <data name="WelcomeKeys" xml:space="preserve"><value>This demo checks the engine only. Enable shortcuts in Typing for Ctrl + Alt + Z.</value></data>
+  <data name="TryExample" xml:space="preserve"><value>Check text</value></data>
+  <data name="WelcomeKeys" xml:space="preserve"><value>Try Ctrl + Alt + G in the draft. For other apps, enable shortcuts under Input.</value></data>
   <data name="BrowserChoice" xml:space="preserve"><value>Using the extension? Turn Browsers off to avoid double corrections.</value></data>
   <data name="ToolsNotice" xml:space="preserve"><value>Your data stays on this computer.</value></data>
   <data name="BackNotice" xml:space="preserve"><value>Esc returns to Tools.</value></data>
@@ -306,7 +306,7 @@
   <data name="MyData" xml:space="preserve"><value>My data</value></data>
   <data name="ReportTitle" xml:space="preserve"><value>Report a bug</value></data>
   <data name="AboutTitle" xml:space="preserve"><value>About</value></data>
-  <data name="SelectionKeys" xml:space="preserve"><value>With global shortcuts on, Ctrl + Alt + G checks selected text.</value></data>
+  <data name="SelectionKeys" xml:space="preserve"><value>Ctrl + Alt + G checks the selection or message. Enable shortcuts for other apps.</value></data>
   <data name="RecentOpt" xml:space="preserve"><value>Show the last 20 corrections</value></data>
   <data name="RecentInfo" xml:space="preserve"><value>Word pairs only, until exit. Press Ctrl + H in the draft to view them.</value></data>
   <data name="SaveOwnDraft" xml:space="preserve"><value>Restore the Untypo draft</value></data>
@@ -329,7 +329,13 @@
   <data name="UpdateInfo" xml:space="preserve"><value>Setup checks for updates on request. For Portable, open GitHub Releases.</value></data>
   <data name="ManageBuild" xml:space="preserve"><value>Versions and updates</value></data>
   <data name="SupportTitle" xml:space="preserve"><value>Support Untypo</value></data>
-  <data name="SupportInfo" xml:space="preserve"><value>Star the project on GitHub or report a wrong correction using a fictional example.</value></data>
+  <data name="SupportInfo" xml:space="preserve"><value>Untypo is free. To support development, choose a coin and a network.</value></data>
+  <data name="SupportAction" xml:space="preserve"><value>Donation addresses</value></data>
+  <data name="SupportLinkHint" xml:space="preserve"><value>Open the list of addresses to copy</value></data>
+  <data name="DonationHint" xml:space="preserve"><value>Select a row to copy the address.</value></data>
+  <data name="DonationCheck" xml:space="preserve"><value>Check the address and network before sending.</value></data>
+  <data name="DonationCopy" xml:space="preserve"><value>Copy {0} address · {1}</value></data>
+  <data name="DonationCopied" xml:space="preserve"><value>Address copied · {0} · {1}</value></data>
   <data name="OpenProject" xml:space="preserve"><value>Open GitHub</value></data>
   <data name="OpenFailed" xml:space="preserve"><value>Could not open. Check the default application.</value></data>
   <data name="StatusClearFailed" xml:space="preserve"><value>Copies may remain. Retry clearing saved data.</value></data>
@@ -347,15 +353,15 @@
   <data name="PackCleared" xml:space="preserve"><value>Save settings to remove the custom dictionary.</value></data>
   <data name="InvalidTopic" xml:space="preserve"><value>Enter a name and terms of 2–40 characters. Use RU/EN letters, digits, hyphens and _.</value></data>
   <data name="ProfileEnable" xml:space="preserve"><value>Learn from accepted suggestions</value></data>
-  <data name="ProfileInfo" xml:space="preserve"><value>Untypo tracks missing, extra, replaced and swapped letters. Only counts by mistake type and letter are stored on this PC.</value></data>
+  <data name="ProfileInfo" xml:space="preserve"><value>Only counts and letters stay on this PC. Auto fixes require six matching examples.</value></data>
   <data name="ResetProfile" xml:space="preserve"><value>Reset learning</value></data>
   <data name="PatternCount" xml:space="preserve"><value>Examples learned</value></data>
   <data name="TeachExample" xml:space="preserve"><value>Typo and correct spelling</value></data>
   <data name="AddExample" xml:space="preserve"><value>Add example</value></data>
   <data name="BeforeWord" xml:space="preserve"><value>Misspelling</value></data>
   <data name="AfterWord" xml:space="preserve"><value>Correct spelling</value></data>
-  <data name="TeachHelp" xml:space="preserve"><value>Try “writign” → “writing”. After several examples, similar fixes get priority in suggestions.</value></data>
-  <data name="ProfileNotice" xml:space="preserve"><value>Enable suggestions to train. Learning only changes suggestions.</value></data>
+  <data name="TeachHelp" xml:space="preserve"><value>Try “writign” → “writing”. You can also learn from accepted suggestions.</value></data>
+  <data name="ProfileNotice" xml:space="preserve"><value>Auto fixes require lowercase words of 6+ letters in Balanced or Aggressive mode.</value></data>
   <data name="ProfileCleared" xml:space="preserve"><value>Save settings to reset the counts.</value></data>
   <data name="ExampleInvalid" xml:space="preserve"><value>Use two words of 4–24 letters that differ by one typing error.</value></data>
   <data name="SurfaceBrowser" xml:space="preserve"><value>Browsers on Windows</value></data>
@@ -379,4 +385,25 @@
   <data name="DiagnosticExtension" xml:space="preserve"><value>The extension handles this field. Check site settings in its menu.</value></data>
   <data name="DiagnosticProtected" xml:space="preserve"><value>Protected field. Corrections are disabled here.</value></data>
   <data name="TranslitButton" xml:space="preserve"><value>Transliterate to Russian</value></data>
+  <data name="SmartSpelling" xml:space="preserve"><value>Spelling and layout</value></data>
+  <data name="SmartPunctuation" xml:space="preserve"><value>Punctuation and spacing</value></data>
+  <data name="SmartTitle" xml:space="preserve"><value>Review message</value></data>
+  <data name="SmartAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="SmartClear" xml:space="preserve"><value>Deselect all</value></data>
+  <data name="SmartCount" xml:space="preserve"><value>Selected {0} of {1}</value></data>
+  <data name="SmartPreview" xml:space="preserve"><value>Preview</value></data>
+  <data name="SmartApply" xml:space="preserve"><value>Apply changes</value></data>
+  <data name="SmartCopy" xml:space="preserve"><value>Copy result</value></data>
+  <data name="SmartCopyTip" xml:space="preserve"><value>Read-only preview. Copy and paste the result yourself.</value></data>
+  <data name="SmartReady" xml:space="preserve"><value>Ctrl + Enter to apply · Esc to close</value></data>
+  <data name="SmartNone" xml:space="preserve"><value>No changes suggested</value></data>
+  <data name="SmartClose" xml:space="preserve"><value>Close review</value></data>
+  <data name="SmartChange" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="SmartSpace" xml:space="preserve"><value>space</value></data>
+  <data name="SmartRemove" xml:space="preserve"><value>remove</value></data>
+  <data name="SmartUnavailable" xml:space="preserve"><value>Use a supported text field with up to 12,000 characters.</value></data>
+  <data name="AutoPatterns" xml:space="preserve"><value>Fix frequent letter swaps automatically</value></data>
+  <data name="SmartGap" xml:space="preserve"><value>Space after “{0}”</value></data>
+  <data name="TrialDone" xml:space="preserve"><value>Updated locally. Choose the apps where you want Untypo to work.</value></data>
+  <data name="TrialNoEdit" xml:space="preserve"><value>No automatic edits. Try “ghbdtn” or change the mode.</value></data>
 </root>

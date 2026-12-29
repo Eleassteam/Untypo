@@ -102,6 +102,22 @@ Equal(null, Last("\u0060\u0060\u0060cs\nvar foo = teh "), "fenced code");
 Equal("Привет, мир!", engine.Correct("Ghbdtn, vbh!"), "EN keys to RU");
 Equal("HELLO", engine.Correct("РУДДЩ"), "RU keys to EN");
 Equal("держи меня за руку", engine.Correct("держи меня за руку"), "real Russian words are not a layout error");
+foreach (var phrase in new[] { "turn on my camera", "we need a ticket", "go to sleep", "пишу из дома",
+    "работаю в офисе", "сегодня не работаю", "загляни", "подвинь", "move a lot" })
+    Equal(phrase,engine.CorrectMessage(CorrectionEngine.SwitchLayout(phrase)),"layout run: " + phrase);
+Equal(new TextEdit(5,"щт ьн сфьукф","on my camera"),engine.AtMessageBoundary("turn щт ьн сфьукф ",17), "layout run supports one-step undo");
+Equal(null,engine.AtMessageBoundary("turn щт ьн сфьукф ",11),"layout anchor may not be a paste");
+Equal("мечтаю. Читаю. отправляю. завершаю!",engine.CorrectMessage("vtxnf.. Xbnf.. jnghfdkz.. pfdthif.!"),"layout period followed by sentence punctuation");
+foreach (var phrase in new[] { "на море", "на связи", "не откроется", "я про музыку", "я за проект",
+    "выйди", "give it", "call me", "good job" })
+    Equal(phrase, engine.CorrectMessage(CorrectionEngine.SwitchLayout(phrase)), "corroborated layout: " + phrase);
+foreach (var safe in new[] { "это не на английском", "Ли и Ян", "Jon и Max на месте", "Tim is in Berlin",
+    "Mark ше", "send гы", "check Ше", "Пётр and Jane", "have you met Иван?", "git switch yf cdzpb" })
+    Equal(safe, engine.CorrectMessage(safe), "protected layout: " + safe);
+Equal("крем для рук camera", engine.CorrectMessage("крем для рук сфьукф"), "do not rewrite a valid short noun");
+Equal("5 шт camera", engine.CorrectMessage("5 шт сфьукф"), "keep units after a number");
+Equal("git add d jabct",engine.CorrectMessage("git add d jabct"),"no layout inside commands");
+Equal("я yt дома",new CorrectionEngine {Ignored = new() { "yt" }}.CorrectMessage("я yt ljvf"),"ignored layout fragment");
 Equal("спасибо", engine.Correct("cgfcb,j"), "punctuation inside a layout error");
 Equal("я работаю, думаю и делаю", engine.Correct("я hf,jnf., levf. и ltkf."), "a period key can finish a Russian word");
 Equal("так; привет!", engine.Correct("nfr; ghbdtn!"), "keep a real separator after a layout prefix");
@@ -230,6 +246,7 @@ Equal("автозамена в кодексе не срабатывает", Mess
 Equal("с дамой иду домой", Message("с дамой иду дамой"), "do not rewrite a valid noun");
 
 total += TopicTests.Run();
+total += ContextTests.Run();
 var profile=new TypoProfile();
 for(int i=0;i<3;i++) Equal(true,profile.Learn("проврею","проверю"),"confirmed letter swap");
 Equal(false,profile.Learn("hello world","hello there"),"ignore phrases");

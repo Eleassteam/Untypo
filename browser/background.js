@@ -46,8 +46,8 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
 });
 
 chrome.commands.onCommand.addListener((command, tab) => {
-  if (command === "undo" && tab?.id != null) {
-    chrome.tabs.sendMessage(tab.id, "undo", { frameId: 0 }).catch(() => {});
+  if ((command === "undo" || command === "review") && tab?.id != null) {
+    chrome.tabs.sendMessage(tab.id, command, { frameId: 0 }).catch(() => {});
   }
 });
 

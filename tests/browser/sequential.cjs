@@ -40,6 +40,6 @@ function score(file,required,shortMinimum,expectedTotal,expectedControl){
     process.exitCode=1;
   }
 }
-score("sequential10.txt",70,13,80,80);
-score("second10.txt",24,0,32,32);
+score("sequential10.txt",78,16,80,80);
+score("second10.txt",30,11,32,32);
 if(process.argv[3])fs.writeFileSync(process.argv[3],records.map(x=>JSON.stringify(x)).join("\n")+"\n");

@@ -7,6 +7,7 @@ namespace Untypo.Desktop;
 
 internal sealed class Preferences
 {
+    public bool PersonalAuto { get; set; }
     public bool LearnPatterns { get; set; }
     public Dictionary<string,int> PatternCounts { get; set; } = new();
     public string Topics { get; set; } = "";
@@ -126,6 +127,7 @@ internal sealed class Preferences
 
     public void Apply(CorrectionEngine engine)
     {
+        engine.PersonalAuto = LearnPatterns && PersonalAuto;
         engine.Profile = LearnPatterns ? new TypoProfile(PatternCounts) : null;
         engine.Mode = Mode;
         engine.AutoLayout = AutoLayout;

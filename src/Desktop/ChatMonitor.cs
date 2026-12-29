@@ -28,6 +28,9 @@ internal sealed class ChatMonitor(CorrectionEngine engine, IChatInput input, Act
 {
     private readonly ChatSession session = new(engine, decline);
     private ChatTarget? owner;
+    private ChatDraft? interrupted;
+    private TypingRate rate;
+    internal int SuggestedInterval => rate.Interval(input.Now);
     private uint? sampled;
     private int generation;
     private long undoUntil;
@@ -71,6 +74,8 @@ internal sealed class ChatMonitor(CorrectionEngine engine, IChatInput input, Act
         if (owner == null) return;
         generation++;
         owner = null;
+        interrupted = null;
+        rate = default;
         sampled = null;
         pending = false;
         undoUntil = 0;
@@ -81,6 +86,7 @@ internal sealed class ChatMonitor(CorrectionEngine engine, IChatInput input, Act
     {
         if (owner != target) return;
         Dismiss();
+        interrupted = null;
         // A key pressed during confirmation belongs to the edit already on screen.
         if (!confirming) generation++;
         undoUntil = input.Now + 750;
@@ -115,9 +121,21 @@ internal sealed class ChatMonitor(CorrectionEngine engine, IChatInput input, Act
         try
         {
             var draft = await Task.Run(() => input.Read(target));
-            if (!Valid()) return;
+            if (!Valid())
+            {
+                // A new input timestamp during a read forbids a write. Keep the
+                // snapshot only as a possible prefix of the next stable read.
+                if (generation == ticket && !undo)
+                {
+                    interrupted = draft != null && session.Continues(draft) && input.Stamp != null ? draft : null;
+                    if (interrupted != null) rate.Activate(input.Now);
+                }
+                return;
+            }
             if (draft == null)
             {
+                rate = default;
+                interrupted = null;
                 sampled = stamp;
                 session.Reset();
                 undoUntil = 0;
@@ -128,6 +146,7 @@ internal sealed class ChatMonitor(CorrectionEngine engine, IChatInput input, Act
             // A slow editor may still expose the pre-keypress text a tick later.
             // Clearing sampled once permits a single retry without an idle read loop.
             bool unchanged = session.Unchanged(draft);
+            if (!unchanged) rate.Activate(input.Now);
             bool lagging = sampled.HasValue && sampled != stamp && !undo && age < 175 && unchanged;
             sampled = age < 35 || lagging ? null : stamp;
             ChatChange? change;
@@ -135,6 +154,9 @@ internal sealed class ChatMonitor(CorrectionEngine engine, IChatInput input, Act
             try
             {
                 engine.Mode = mode ?? originalMode;
+                if (!undo && interrupted is { } part && draft.Extends(part))
+                    session.Observe(part,hints:false);
+                interrupted = null;
                 change = undo ? session.Undo(draft,includeTyping:true) : session.Observe(draft, followLayout,hints);
             }
             finally { engine.Mode = originalMode; }
@@ -190,6 +212,7 @@ internal sealed class ChatMonitor(CorrectionEngine engine, IChatInput input, Act
             if (actual == change.Source) continue;
             if (change.ConfirmedBy(actual) is not { } confirmed) break;
             session.Sent(confirmed, undo);
+            pending = session.Pending;
             sampled = stamp;
             LastOutcome = undo ? ChatOutcome.Undone : ChatOutcome.Corrected;
             if (!undo && change.Feedback is { } note) Corrected?.Invoke(note);

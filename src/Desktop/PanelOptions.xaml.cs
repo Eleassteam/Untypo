@@ -190,6 +190,7 @@ internal partial class PanelOptions : C.UserControl
         return new Preferences
         {
             LearnPatterns=LearnPatterns.IsChecked==true, PatternCounts=patterns.Snapshot(),
+            PersonalAuto=LearnPatterns.IsChecked==true && AutoPatterns.IsChecked==true,
             CustomTopic=pack, Topics=SelectedTopics(),
             ClearStored=clearStored, SaveDraft=SaveDraft.IsChecked==true, SavePockets=SaveClips.IsChecked==true,
             Recent=Recent.IsChecked==true, GrammarFolder=grammarFolder,

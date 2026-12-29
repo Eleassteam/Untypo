@@ -61,12 +61,14 @@ internal static class PersonalTests
                 ui.ShowExtra("profile");
                 ui.BeforeWord.Text=lang=="ru"?"проврею":"writign";
                 ui.AfterWord.Text=lang=="ru"?"проверю":"writing";
+                ui.AutoPatterns.IsChecked=true;
+                check(lang+" auto swaps are staged",ui.Collect()!.PersonalAuto);
                 Snapshot("profile");
                 ui.TeachExampleButton.RaiseEvent(new W.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
                 check(lang+" training is staged without retaining input",ui.Collect()!.PatternCounts.Values.Sum()==1 &&
                     prefs.PatternCounts.Count==0 && ui.BeforeWord.Text=="" && ui.AfterWord.Text=="");
                 ui.ResetExampleButton.RaiseEvent(new W.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
-                check(lang+" can reset profile",ui.Collect()!.PatternCounts.Count==0);
+                check(lang+" can reset profile",ui.Collect()!.PatternCounts.Count==0 && !ui.Collect()!.PersonalAuto);
                 ui.SelectPage(3);Snapshot("apps");
                 ui.ShowExtra("diagnostic");Snapshot("diagnostic");
                 check(lang+" selected reason is localised",ui.LastReason.Text==Loc.T("DiagnosticChanged"));
@@ -75,6 +77,16 @@ internal static class PersonalTests
                 panel.Back();
                 check(lang+" Back leaves diagnostic only",ui.Active==3 && ui.Chats.Visibility==W.Visibility.Visible);
                 ui.Welcome(); Snapshot("welcome");
+                ui.Trial.Text="ghbdtn севодня";
+                ui.TryMessage.RaiseEvent(new W.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                check(lang+" onboarding checks what the user entered",ui.Trial.Text=="привет сегодня");
+                ui.Trial.Text="teh.org";
+                ui.TryMessage.RaiseEvent(new W.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                check(lang+" demo leaves technical text as-is",ui.Trial.Text=="teh.org");
+                ui.Trial.Text="demo";
+                ui.Ignored.Text="севодня";
+                ui.Trial.Text="севодня ";
+                check(lang+" onboarding observes staged dictionary",ui.Trial.Text=="севодня ");
             }
         }
         finally{Loc.SetLanguage(original);}

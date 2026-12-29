@@ -55,8 +55,7 @@ internal sealed class ExternalHint : Form
         expiry.Stop();
         apply = null;
         if (Visible) Hide();
-        card.Text = "";
-        card.AccessibleName = "";
+        card.Forget();
     }
 
     internal void Clear()
@@ -102,7 +101,7 @@ internal sealed class ExternalHint : Form
         bool exclude = feedback && edit.Before == edit.After;
         string value = feedback && !exclude ? edit.Before + " → " + edit.After : edit.After;
         string detail = Loc.T(!feedback ? "ExternalHint" : exclude ? "HintExcept" : "ClickUndo");
-        card.Present(new Rectangle(Point.Empty,area.Size),Point.Empty,0,value,detail,false);
+        card.Present(new Rectangle(Point.Empty,area.Size),Point.Empty,0,value,detail,false,feedback ? null : edit.Before);
         card.Location = Point.Empty;
         ClientSize = card.Size;
         var old = Region;

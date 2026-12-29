@@ -2,9 +2,19 @@ using Untypo.Rules;
 
 namespace Untypo.Desktop;
 
+// Sample partial words while typing, then resume the normal tray timer.
+internal struct TypingRate
+{
+    private long activeUntil;
+    internal void Activate(long now) => activeUntil = now + 350;
+    internal readonly int Interval(long now) => now < activeUntil ? 22 : 95;
+}
+
 internal sealed class LiveSession(CorrectionEngine engine)
 {
     private Field? previous;
+    private TypingRate rate;
+    internal int SuggestedInterval => rate.Interval(Environment.TickCount64);
     private (Field After, int Start, string Original, int Count, int Caret, string? Word,
         IReadOnlyList<(int Start, int Length, string Value)>? RichInverse)? undo;
     private readonly Dictionary<string, int> declined = new(StringComparer.OrdinalIgnoreCase);
@@ -28,7 +38,7 @@ internal sealed class LiveSession(CorrectionEngine engine)
         before.Length is >= 1 and <= 40 && after.Length is >= 1 and <= 40 &&
         before.All(char.IsLetter) && after.All(c => char.IsLetter(c) || c == ' ')
             ? new(start,before,after) : null;
-    public void Reset() { previous = null; undo = null; Feedback = Suggestion = null; Language = TypingLanguage.None; }
+    public void Reset() { previous = null; rate = default; undo = null; Feedback = Suggestion = null; Language = TypingLanguage.None; }
     public void IgnoreNext(Field? field) { Reset(); previous = field; }
 
     public void ApplyPreferences(Preferences options)
@@ -45,11 +55,25 @@ internal sealed class LiveSession(CorrectionEngine engine)
     internal static bool SafeExternalBoundary(int start,int previousEnd,int delta) =>
         start < previousEnd && delta <= 12;
 
+    internal static bool SafeExternalBoundary(TextEdit edit,int previousEnd,int delta) =>
+        SafeExternalBoundary(CorrectionEngine.LastWordStart(edit),previousEnd,delta);
+
+    internal static TextEdit? TypingHint(CorrectionEngine engine,string text,int caret,int previousEnd)
+    {
+        // HintAt checks the left side. Punctuation inside an address is not a separator.
+        if (caret <= previousEnd || caret - previousEnd > 12 ||
+            caret < text.Length && !char.IsWhiteSpace(text[caret-1]) && !char.IsWhiteSpace(text[caret]))
+            return null;
+        var hint = engine.HintAt(text,caret);
+        return hint != null && CorrectionEngine.LastWordStart(hint) < previousEnd ? hint : null;
+    }
+
     public bool Observe(Field current, bool requireFocus = false)
     {
         Language = TypingLanguage.None;
         var old = previous;
         if (old == current) return false;
+        rate = default;
         Feedback = Suggestion = null;
         previous = current;
         var prior = undo;
@@ -60,6 +84,8 @@ internal sealed class LiveSession(CorrectionEngine engine)
         if (delta is <= 0 or > 64 || current.Text.Length - old.Text.Length != delta ||
             !old.Text.AsSpan(0, old.Start).SequenceEqual(current.Text.AsSpan(0, old.Start)) ||
             !old.Text.AsSpan(old.End).SequenceEqual(current.Text.AsSpan(current.End))) return false;
+        if (requireFocus && current.Process != Environment.ProcessId && delta <= 12)
+            rate.Activate(Environment.TickCount64);
 
         // Scan only new boundaries. Right-to-left lets longer phrases win and keeps
         // offsets valid if any previous substitution grew or shrank the text.
@@ -76,7 +102,7 @@ internal sealed class LiveSession(CorrectionEngine engine)
             // A complete word arriving in a single sample could be a paste.
             // The draft is explicit local input and still supports multi-word edits.
             if (requireFocus && current.Process != Environment.ProcessId &&
-                !SafeExternalBoundary(edit.Start,old.End,delta)) continue;
+                !SafeExternalBoundary(edit,old.End,delta)) continue;
             start = edit.Start;
             if (count++ == 0)
             {
@@ -92,8 +118,7 @@ internal sealed class LiveSession(CorrectionEngine engine)
             if (prior is { } last && last.After == old && current.Start - last.Start - last.Count <= 48 &&
                 !current.Text.AsSpan(old.End,delta).ContainsAny('\r','\n'))
                 undo = (current,last.Start,last.Original,last.Count,last.Caret+delta,last.Word,last.RichInverse);
-            if (delta <= 12 && engine.HintAt(current.Text,current.End) is { } hint && hint.Start < old.Start)
-                Suggestion = hint;
+            Suggestion = TypingHint(engine,current.Text,current.End,old.End);
             return false;
         }
 

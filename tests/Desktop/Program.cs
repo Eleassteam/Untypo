@@ -23,16 +23,23 @@ internal static class Program
             if (args.Contains("--fields")) return HiddenFields.Host();
             if (args is ["--messengers"]) return MessengerProbe.Run();
             if (args is ["--tray-smoke"]) return PanelTests.TraySmoke();
+            if (args is ["--donations",var folderPath]) { DonationTests.Run(Check, folderPath); return 0; }
             if (args is ["--personal",var personalDir]) { PersonalTests.Run(Check,personalDir); return 0; }
             if (args is ["--localization"]) { LocalizationTests.Run(Check); Console.WriteLine($"Localization: {passed} passed"); return 0; }
             if (args is ["--shots", var shotsDir]) { LocalizationTests.RenderBoth(shotsDir); return 0; }
+            if (args is ["--score-review",var fixtures]) { SmartReviewTests.Measure(fixtures);return 0; }
+            if (args is ["--smart-shots",var smartFolder]) { SmartReviewTests.Screens(Check,smartFolder);return 0; }
+            if (args is ["--smart"]) { SmartReviewTests.Run(Check); return 0; }
             if (args is ["--review"]) { ReviewTests.Run(Check); return 0; }
             if (args is ["--chat-typing"]) { ChatTypingTests.Run(Check); return 0; }
             if (args is ["--grammar", var path]) { ReviewTests.LocalIntegration(path); return 0; }
             System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
             if (args is ["--render", var folder]) { PanelTests.Render(folder); return 0; }
             PanelTests.Run(Check);
+            DonationTests.Run(Check);
             PreviewTests.Run(Check);
+            SmartReviewTests.Run(Check);
+            SmartReviewTests.Screens(Check);
             PersonalTests.Run(Check);
             ReviewTests.Run(Check);
             Run();

@@ -6,7 +6,7 @@ The original Untypo code is available under MIT. The shared lexicon ships as `br
 
 - Source: https://github.com/rspeer/wordfreq (Robyn Speer) and Luminoso Exquisite Corpus (https://github.com/LuminosoInsight/exquisite-corpus).
 - Code: Apache-2.0, Copyright 2022 Robyn Speer. Wordlist data: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
-- Adaptation notice (CC BY-SA 4.0 section 3(a)(2)): `lexicon.json.gz` is an adaptation of the `wordfreq` frequency lists. Changes made: lowercasing and `ё` to `е` canonicalization, filtering to pure alphabetic words of lengths 4–24, filtering candidate targets against Hunspell dictionaries and excluding proper-name-only entries and curated slang, and compiling Bloom filters for protected words. The adapted lexicon data in `lexicon.json.gz` is licensed under CC BY-SA 4.0.
+- Adaptation notice (CC BY-SA 4.0 section 3(a)(2)): `lexicon.json.gz` is an adaptation of the `wordfreq` frequency lists. Changes made: lowercasing and `ё` to `е` canonicalization, filtering to pure alphabetic words of lengths 4–24, filtering candidate targets against Hunspell dictionaries and excluding proper-name-only entries and curated slang, compiling Bloom filters for protected words and adding exact word-form indexes for spelling suggestions. An extra list of three-letter words protects short words in context. The adapted lexicon data in `lexicon.json.gz` is licensed under CC BY-SA 4.0.
 - Upstream data sources and acknowledgments required by `wordfreq`:
   - Wikipedia — https://www.wikipedia.org/
   - Google Books Ngram Viewer — source acknowledgment with link http://books.google.com/ngrams
@@ -16,7 +16,7 @@ The original Untypo code is available under MIT. The shared lexicon ships as `br
 
 ## 2. Russian Hunspell dictionary ru_RU
 
-[Source files and license](https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/ru_RU). Untypo uses modified data. The builder expands, normalizes and filters entries and encodes protected words in a Bloom filter. The original dictionary is not bundled. The terms below include a requirement to identify modified versions.
+[Source files and license](https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/ru_RU). Untypo uses modified data. The builder expands, normalizes and filters entries and encodes protected words in a Bloom filter. Version 0.9.0 also stores selected forms in sorted blocks and retains spellings with ё. The original dictionary is not bundled. The terms below include a requirement to identify modified versions.
 
 ```text
 * Copyright (c) 1997-2008, Alexander I. Lebedev
@@ -61,7 +61,7 @@ POSSIBILITY OF SUCH DAMAGE.
 
 ## 3. English Hunspell dictionary en_US
 
-[Source files and license](https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/en). Entries are processed for validation and the compiled word protection filter. The following credits come from `README_en_US.txt`.
+[Source files and license](https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/en). Entries are processed for validation and the compiled word protection filter. Version 0.9.0 adds an index of filtered English forms. The following credits come from `README_en_US.txt`.
 
 ```text
 COPYRIGHT, SOURCES, and CREDITS:
